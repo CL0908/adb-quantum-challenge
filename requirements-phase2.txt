@@ -1,0 +1,3 @@
+# Phase 2 extras (on top of requirements.txt). CPU build; on a GPU machine install the CUDA wheel instead:
+#   pip install -U "jax[cuda12]"
+jax[cpu]==0.12.1
