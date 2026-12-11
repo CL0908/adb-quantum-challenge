@@ -30,9 +30,12 @@ def test_table5_reproduced_exactly(name):
 
 
 def test_exact_methods_agree_on_a_small_pool():
-    spec = PoolSpec.from_preset("ring:6")
+    ring = PoolSpec.from_preset("ring:6")
     for q in (Question.exceedance(150e6), Question.stop_loss(150e6)):
-        vals = {m: solve(spec, q, method=m).value for m in ("dense", "junction", "mps")}
+        assert solve(ring, q, method="junction").value == pytest.approx(solve(ring, q, method="dense").value, rel=1e-9)
+    chain = PoolSpec.from_preset("chain:6")                     # small bond dimension: MPS is cheap on chains
+    for q in (Question.exceedance(150e6), Question.stop_loss(150e6)):
+        vals = {m: solve(chain, q, method=m).value for m in ("dense", "junction", "mps")}
         assert vals["junction"] == pytest.approx(vals["dense"], rel=1e-9)
         assert vals["mps"] == pytest.approx(vals["dense"], rel=1e-6)
 
@@ -88,5 +91,7 @@ def test_capital_for_reliability_is_a_quantile():
         assert solve(spec, Question.exceedance(cap)).value <= 1 - p + 1e-12
         assert solve(spec, Question.exceedance(cap - 2.5e6)).value > 1 - p
         assert a.method in ("dense", "junction")
-    assert solve(spec, Question.capital_for_reliability(0.99), method="junction").value == solve(spec, Question.capital_for_reliability(0.99), method="dense").value
-    assert solve(spec, Question.capital_for_reliability(0.99), method="mps").value == solve(spec, Question.capital_for_reliability(0.99), method="dense").value
+    q = Question.capital_for_reliability(0.99)
+    assert solve(spec, q, method="junction").value == solve(spec, q, method="dense").value
+    chain = PoolSpec.from_preset("chain:6")
+    assert solve(chain, q, method="mps").value == solve(chain, q, method="dense").value

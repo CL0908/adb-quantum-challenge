@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import __version__
 from .answer import Answer
-from .methods import Ctx, raw, EXACT_METHODS, SAMPLE_METHODS, ALL_METHODS
+from .methods import Ctx, raw, SAMPLE_METHODS, ALL_METHODS
 from .methods import exact as E
 from .methods import sample as S
 from .questions import Question
@@ -131,7 +131,15 @@ def _compute(ctx: Ctx):
 def _solve_one(spec, q, budget, method, seed, t0) -> Answer:
     how, eng, notes = plan(spec, q, budget, method)
     ctx = Ctx(spec, q, how, budget, seed, eng, notes, method)
-    r = _compute(ctx)
+    try:
+        r = _compute(ctx)
+    except E.ExactInfeasible as e:                     # an exact engine ran out of budget at query time
+        if method != "auto":
+            raise ValueError(f"method {method!r} is not feasible: {e}")
+        notes.append(f"{how}: {e}")
+        ctx = Ctx(spec, q, _sampler_for(q, spec), budget, seed, None, notes, method)
+        r = _compute(ctx)
+        eng = None
     extra = dict(r["extra"])
     extra.setdefault("pool", spec.name)
     extra["n"] = spec.n

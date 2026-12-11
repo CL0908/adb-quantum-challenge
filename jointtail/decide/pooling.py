@@ -12,9 +12,8 @@ from __future__ import annotations
 import numpy as np
 
 from jointtail.methods import raw
-from jointtail.methods.exact import expected_loss_exact, Beyond, ExactInfeasible
+from jointtail.methods.exact import expected_loss_exact
 from jointtail.methods import sample as S
-from jointtail.questions import Question
 
 
 def pooled_limit(ctx):

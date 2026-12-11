@@ -9,7 +9,7 @@ from typing import Optional
 
 import numpy as np
 
-from src.rdpo.problem import PortfolioProblem, UNIT
+from src.rdpo.problem import PortfolioProblem
 from src.rdpo.train import rdpo_estimate, RDPOConfig
 from src.rdpo.experiments_v2 import final_config
 from src.rdpo.tilt import TiltSampler, tilt_estimate, _best_twist_sources

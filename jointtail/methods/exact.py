@@ -49,12 +49,16 @@ class LossLaw:
     def exceedance(self, T):
         t = T / self.unit
         if t > self.Tc - 1 + 1e-9:
+            if self.O == 0.0:                   # the pmf covers the whole support
+                return 0.0
             raise Beyond
         return float(self.pmf[self.l > t + 1e-9].sum() + self.O)
 
     def stop_loss(self, T):
         t = T / self.unit
         if t > self.Tc - 1 + 1e-9:
+            if self.O == 0.0:
+                return 0.0
             raise Beyond
         return float(((self.l - t).clip(min=0) @ self.pmf + self.M + self.O * (self.Tc - t)) * self.unit)
 

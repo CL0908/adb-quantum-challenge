@@ -14,7 +14,7 @@ import itertools
 import numpy as np
 
 from jointtail.methods import raw
-from jointtail.methods.exact import country_laws, loss_of_codes, UNIT
+from jointtail.methods.exact import country_laws, loss_of_codes
 from jointtail.questions import Question
 
 BOUND_TYPES = ("exceedance", "stop_loss", "joint_attachment", "joint_exhaustion", "expected_loss")
