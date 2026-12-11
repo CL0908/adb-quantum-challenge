@@ -1,0 +1,16 @@
+# Cached derived files for jointtail.data (Phase 2). No raw global files are kept.
+#
+# gpcp_daily_kgtj_box.npz
+#   source : https://noaa-cdr-precip-gpcp-daily-pds.s3.amazonaws.com  (GPCP Daily CDR v01r03, 1 degree, mm/day)
+#   licence: NOAA Climate Data Record; "No constraints on data access or use"
+#   subset : 35-44 N, 66-81 E (135 cells), 1996-10-01 to 2026-06-30 (10,865 days), float16
+#   cite   : Adler et al. 2017, GPCP Daily Analysis C-ATBD; Huffman et al. 2001, GPCP One-Degree Daily
+# persiann_daily_kgtj_cells.npz
+#   source : https://noaa-cdr-precip-persiann-pds.s3.amazonaws.com  (PERSIANN-CDR v01r01, 0.25 degree, mm/day)
+#   licence: NOAA Climate Data Record; "No constraints on data access or use"
+#   subset : grid cells whose centre lies inside Kyrgyzstan or Tajikistan, 1983-01-01 to 2026-06-30 (15,887 days),
+#            uint16 in 0.01 mm, 65535 = missing
+#   cite   : Ashouri et al. 2015, Bull. Amer. Meteor. Soc. 96, 69-83, doi:10.1175/BAMS-D-13-00068.1
+# Each file also stores its provenance as a JSON `meta` entry (see jointtail/data/cache.py).
+# Rebuild: python -m jointtail.data.rain_grid gpcp ; python -m jointtail.data.rain_grid persiann
+#   (streams about 3 GB and 16 GB of daily files through memory, keeps only the subsets above)

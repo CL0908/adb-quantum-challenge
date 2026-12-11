@@ -1,0 +1,1579 @@
+{
+ "meta": {
+  "description": "Trigger-level dependence of the Kyrgyz-Tajik bond: shared shares with intervals and data-constrained ranges for the pool payout probability",
+  "milestone": "M2: both shared shares at trigger level with intervals; data-constrained range for Pr(L > 80m) narrower than the model-free range",
+  "sources": {
+   "rain_grid": {
+    "gpcp": {
+     "url": "https://noaa-cdr-precip-gpcp-daily-pds.s3.amazonaws.com",
+     "licence": "NOAA CDR, no constraints on access or use"
+    },
+    "persiann": {
+     "url": "https://noaa-cdr-precip-persiann-pds.s3.amazonaws.com",
+     "licence": "NOAA CDR, no constraints on access or use"
+    },
+    "stations": {
+     "url": "https://noaa-ghcn-pds.s3.amazonaws.com",
+     "licence": "NOAA GHCN-Daily, public domain"
+    }
+   },
+   "earthquake": "data/real/usgs_m55_central_asia_wide_1965_2016.csv (USGS NEIC via plotly/datasets mirror), declustered",
+   "gmpe": "Boore, Joyner and Fumal 1997 (PGA) with Wells and Coppersmith 1994 rupture length; see eq_trigger.py",
+   "boundaries": "data/real/kg_tj_boundaries.geojson (Natural Earth derived, datasets/geo-countries)",
+   "finance": "results/finance.json (model-free coupling range), src/finance/analysis.py (exact term law, LP objectives)"
+  },
+  "licences": "GPCP and PERSIANN-CDR: NOAA CDR, no constraints on use; GHCN-Daily: public domain; USGS catalogue: public domain; Natural Earth: public domain",
+  "choices": {
+   "rain_index": "21-day sum of daily rainfall, area-weighted country mean over grid cells (cell to the country holding most of it)",
+   "rain_level": "annual exceedance 0.02 (1-in-50) by GEV (L-moments, shape in [-0.1, 0.3]); shares measured at q in 0.5..0.05 and extrapolated by expit(a + g ln q)",
+   "eq_boxes": "country bounding box with margin 0, 0.5, 1.0 degrees, and boxes around the main population centres (+-1, +-2 degrees); thresholds tuned to 3.883% / 3.925%",
+   "pairing": "1000 independent draws of (eq share, rain share) with replacement from the bootstrap draws",
+   "symmetric_share": "mean of P(other triggers | own triggers) over the two directions; model multiplier m = share / 0.0745"
+  },
+  "seeds": {
+   "pairing": 20261211,
+   "rain_bootstrap_base": 2026,
+   "eq_bootstrap_base": 11
+  },
+  "n_pairs": 1000,
+  "model_free_range_prob_exceed": [
+   0.0,
+   0.08982173105633026
+  ]
+ },
+ "shares": {
+  "earthquake": {
+   "brief": 0.0745,
+   "phase1_loss_years": {
+    "point": 0.55,
+    "ci95": [
+     0.25409386787461596,
+     0.8270322433271518
+    ],
+    "basis": "5 coincident loss years, Jeffreys Beta"
+   },
+   "trigger_primary": {
+    "design": "bbox+0.5",
+    "point": 0.36984567025959725,
+    "ci95": [
+     0.2786175693501034,
+     0.46413235513770634
+    ],
+    "KG_to_TJ": [
+     0.3718752485651715,
+     [
+      0.2801465210717984,
+      0.46667934442175407
+     ]
+    ],
+    "TJ_to_KG": [
+     0.367816091954023,
+     [
+      0.27708861762840836,
+      0.4615853658536585
+     ]
+    ]
+   },
+   "trigger_ground_motion": {
+    "point": 0.017699676375404528,
+    "ci95": [
+     0.006425853713114727,
+     0.04499979675855959
+    ]
+   },
+   "design_envelope_ci95": [
+    0.0,
+    0.5302080448589358
+   ],
+   "core_designs_ci95": [
+    0.014481553398058254,
+    0.5048383268244779
+   ]
+  },
+  "rain": {
+   "brief": 0.25,
+   "phase1_stations_q20": {
+    "point": 0.027472527472527472,
+    "ci95": [
+     0.004645964729405221,
+     0.06937266030741875
+    ],
+    "basis": "48 stations pooled over neighbour pairs, 1-in-5-year level"
+   },
+   "trigger_primary": {
+    "config": "gpcp_mean_k10",
+    "point": 0.09288311097388027,
+    "ci95": [
+     9.526883643343142e-05,
+     0.6498819165456191
+    ]
+   },
+   "by_config": {
+    "gpcp_mean_k10": {
+     "point": 0.09288311097388027,
+     "ci95": [
+      9.526883643343142e-05,
+      0.6498819165456191
+     ],
+     "years": [
+      1997,
+      2025,
+      29
+     ]
+    },
+    "gpcp_mean_k0": {
+     "point": 0.011173077165879305,
+     "ci95": [
+      4.4965731050140204e-05,
+      0.5558301117968064
+     ],
+     "years": [
+      1997,
+      2025,
+      29
+     ]
+    },
+    "gpcp_mean_k21": {
+     "point": 0.09288311097388027,
+     "ci95": [
+      8.95830476713377e-05,
+      0.6666666690840266
+     ],
+     "years": [
+      1997,
+      2025,
+      29
+     ]
+    },
+    "gpcp_max_cell_k10": {
+     "point": 0.6097561025145595,
+     "ci95": [
+      0.006848113055801125,
+      0.8795731848343232
+     ],
+     "years": [
+      1997,
+      2025,
+      29
+     ]
+    },
+    "gpcp_mean_fractional_k10": {
+     "point": 0.3206870270232606,
+     "ci95": [
+      0.00016648842154548212,
+      0.7538630301480994
+     ],
+     "years": [
+      1997,
+      2025,
+      29
+     ]
+    },
+    "gpcp_mean_warm_season_k10": {
+     "point": 0.5476190559993983,
+     "ci95": [
+      0.0003320363047369613,
+      0.8082894753059091
+     ],
+     "years": [
+      1997,
+      2025,
+      29
+     ]
+    },
+    "persiann_mean_k10": {
+     "point": 0.4451598925977943,
+     "ci95": [
+      0.011978252390178743,
+      0.6577840844844877
+     ],
+     "years": [
+      1983,
+      2025,
+      40
+     ]
+    },
+    "persiann_max_cell_k10": {
+     "point": 0.04149053544824689,
+     "ci95": [
+      0.00019425999310087826,
+      0.41058403347742706
+     ],
+     "years": [
+      1983,
+      2025,
+      40
+     ]
+    },
+    "stations_mean_k10": {
+     "point": 5.1481662194310295e-05,
+     "ci95": [
+      1.940112871198272e-06,
+      0.000891558432982096
+     ],
+     "years": [
+      1951,
+      1995,
+      42
+     ]
+    }
+   },
+   "grid_variants_ci95": [
+    0.00011280541986702415,
+    0.7894736335021215
+   ]
+  }
+ },
+ "ranges": {
+  "eq_primary__rain_primary": {
+   "prob_exceed": {
+    "median": 0.02801603415588684,
+    "ci95": [
+     0.02294995258282651,
+     0.03309024393553707
+    ],
+    "min": 0.01964095097968866,
+    "max": 0.03797751843747802
+   },
+   "joint_attachment": {
+    "median": 0.06917103408348735,
+    "ci95": [
+     0.0530683697853237,
+     0.09054951024499404
+    ],
+    "min": 0.04642902877562039,
+    "max": 0.10121249958667995
+   },
+   "joint_exhaustion": {
+    "median": 7.686537091586923e-05,
+    "ci95": [
+     1.522396560713001e-05,
+     0.00019424681170246736
+    ],
+    "min": 1.1661726551367959e-05,
+    "max": 0.0002533892007255594
+   },
+   "delivered_fraction": {
+    "median": 0.9314677234062486,
+    "ci95": [
+     0.9182724126928233,
+     0.9436450148968508
+    ],
+    "min": 0.9066384838631859,
+    "max": 0.9515956870628342
+   },
+   "shares": {
+    "eq_median": 0.36903191543664104,
+    "eq_ci95": [
+     0.28391094099339687,
+     0.46597171717920277
+    ],
+    "rain_median": 0.2317598632938316,
+    "rain_ci95": [
+     0.00011273508408533258,
+     0.6410256387670904
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.022389770789282615,
+    "max": 0.03382471304430131
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.039331519357916234,
+      0.05757555622636971
+     ],
+     "joint_rain_trigger": [
+      0.003463495790481331,
+      0.03904631919158931
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06154638091319278
+     },
+     "joint_attachment": {
+      "min": 0.039331519357916234,
+      "max": 0.16194717016499616
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.061099082355625396
+     },
+     "joint_attachment": {
+      "min": 0.039331519357916234,
+      "max": 0.16194717016499602
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "box bbox+0.5",
+    "rain": "GPCP 1 degree, area-mean index, +-10 days"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.2786175693501034,
+     0.46413235513770634
+    ],
+    "rain": [
+     9.526883643343142e-05,
+     0.6498819165456191
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.02294995258282651,
+     0.03309024393553707
+    ],
+    "structural_box": [
+     0.022389770789282615,
+     0.03382471304430131
+    ],
+    "lp_range": [
+     0.0,
+     0.06154638091319278
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.061099082355625396
+    ],
+    "width_ratio_lp_positive_association": 0.6348118252550045,
+    "width_ratio_structural_ci95": 0.11289351956879165,
+    "width_ratio_lp": 0.6852059094095498,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_primary__rain_grid_variants": {
+   "prob_exceed": {
+    "median": 0.02808072531730079,
+    "ci95": [
+     0.022986092751866354,
+     0.03325613539971707
+    ],
+    "min": 0.019760446855486596,
+    "max": 0.037445308779225674
+   },
+   "joint_attachment": {
+    "median": 0.07109461486445946,
+    "ci95": [
+     0.052999168004556924,
+     0.09563350086810189
+    ],
+    "min": 0.04796610313681481,
+    "max": 0.10864495356708362
+   },
+   "joint_exhaustion": {
+    "median": 8.307724054584495e-05,
+    "ci95": [
+     1.5024699468737241e-05,
+     0.00022561274243804055
+    ],
+    "min": 1.2626772050807863e-05,
+    "max": 0.00030288591806012377
+   },
+   "delivered_fraction": {
+    "median": 0.9314589810454021,
+    "ci95": [
+     0.9182789345676796,
+     0.9433915718278358
+    ],
+    "min": 0.9074854330078502,
+    "max": 0.9514769453553862
+   },
+   "shares": {
+    "eq_median": 0.36903191543664104,
+    "eq_ci95": [
+     0.28391094099339687,
+     0.46597171717920277
+    ],
+    "rain_median": 0.26093506478263434,
+    "rain_ci95": [
+     0.00010672665449944445,
+     0.7879186158991459
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.02238981591112688,
+    "max": 0.03413048051328808
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.03933151935791624,
+      0.05757555622636971
+     ],
+     "joint_rain_trigger": [
+      0.003464437322308372,
+      0.04687505108523634
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06154638091319278
+     },
+     "joint_attachment": {
+      "min": 0.03933151935791625,
+      "max": 0.16194717016499616
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.061099082355625396
+     },
+     "joint_attachment": {
+      "min": 0.03933151935791624,
+      "max": 0.16194717016499624
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "box bbox+0.5",
+    "rain": "all GPCP and PERSIANN-CDR variants"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.2786175693501034,
+     0.46413235513770634
+    ],
+    "rain": [
+     0.00011280541986702415,
+     0.7894736335021215
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.022986092751866354,
+     0.03325613539971707
+    ],
+    "structural_box": [
+     0.02238981591112688,
+     0.03413048051328808
+    ],
+    "lp_range": [
+     0.0,
+     0.06154638091319278
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.061099082355625396
+    ],
+    "width_ratio_lp_positive_association": 0.6348118252550045,
+    "width_ratio_structural_ci95": 0.11433806192635082,
+    "width_ratio_lp": 0.6852059094095498,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_primary__rain_all_sources": {
+   "prob_exceed": {
+    "median": 0.028050720371797636,
+    "ci95": [
+     0.02286061630375619,
+     0.033157774293740255
+    ],
+    "min": 0.019640545037255666,
+    "max": 0.03826016691936874
+   },
+   "joint_attachment": {
+    "median": 0.06843291024856235,
+    "ci95": [
+     0.05307599124051471,
+     0.09584985674045203
+    ],
+    "min": 0.04642250681638153,
+    "max": 0.10714816729948173
+   },
+   "joint_exhaustion": {
+    "median": 6.738655042402329e-05,
+    "ci95": [
+     1.4477083102779682e-05,
+     0.0002276045444796017
+    ],
+    "min": 1.163461348555783e-05,
+    "max": 0.0002909839483423754
+   },
+   "delivered_fraction": {
+    "median": 0.9314375683466157,
+    "ci95": [
+     0.9186064315301139,
+     0.9434611019188648
+    ],
+    "min": 0.9063576192465358,
+    "max": 0.9515960904432629
+   },
+   "shares": {
+    "eq_median": 0.36903191543664104,
+    "eq_ci95": [
+     0.28391094099339687,
+     0.46597171717920277
+    ],
+    "rain_median": 0.19458742143772167,
+    "rain_ci95": [
+     2.6328585933436555e-06,
+     0.7894736815809826
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.022389531353912594,
+    "max": 0.03409865651878921
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.039331519357916234,
+      0.057575556226369715
+     ],
+     "joint_rain_trigger": [
+      0.00345849962897428,
+      0.0460602439327878
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06154638091319277
+     },
+     "joint_attachment": {
+      "min": 0.039331519357916234,
+      "max": 0.16194717016499613
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.061099082355625396
+     },
+     "joint_attachment": {
+      "min": 0.039331519357916234,
+      "max": 0.16194717016499618
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "box bbox+0.5",
+    "rain": "grid variants and the station network"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.2786175693501034,
+     0.46413235513770634
+    ],
+    "rain": [
+     2.212081220860432e-06,
+     0.7749999964492655
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.02286061630375619,
+     0.033157774293740255
+    ],
+    "structural_box": [
+     0.022389531353912594,
+     0.03409865651878921
+    ],
+    "lp_range": [
+     0.0,
+     0.06154638091319277
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.061099082355625396
+    ],
+    "width_ratio_lp_positive_association": 0.6348118252550045,
+    "width_ratio_structural_ci95": 0.11463994145833559,
+    "width_ratio_lp": 0.6852059094095497,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_core_designs__rain_primary": {
+   "prob_exceed": {
+    "median": 0.027683642979309572,
+    "ci95": [
+     0.008476843066857245,
+     0.035449161498122043
+    ],
+    "min": 0.0075653438728670525,
+    "max": 0.038007413356123586
+   },
+   "joint_attachment": {
+    "median": 0.06588145690436868,
+    "ci95": [
+     0.03120906538327038,
+     0.0935875877288599
+    ],
+    "min": 0.027853875457844807,
+    "max": 0.10242714335030342
+   },
+   "joint_exhaustion": {
+    "median": 5.532521329139772e-05,
+    "ci95": [
+     8.79142646980822e-06,
+     0.00020176027890597345
+    ],
+    "min": 4.237538877229218e-06,
+    "max": 0.00024357243639592805
+   },
+   "delivered_fraction": {
+    "median": 0.9323017337570494,
+    "ci95": [
+     0.912717647209223,
+     0.9802890363397705
+    ],
+    "min": 0.906852428149608,
+    "max": 0.9820811744183674
+   },
+   "shares": {
+    "eq_median": 0.3646383651494866,
+    "eq_ci95": [
+     0.01446950244390881,
+     0.5113137132933103
+    ],
+    "rain_median": 0.2317598632938316,
+    "rain_ci95": [
+     0.00011273508408533258,
+     0.6410256387670904
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.007979711024551714,
+    "max": 0.03595141460811977
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.014043504926699705,
+      0.06163307457348758
+     ],
+     "joint_rain_trigger": [
+      0.0034634957904813315,
+      0.039046319191589296
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06560389926031064
+     },
+     "joint_attachment": {
+      "min": 0.014043504926699707,
+      "max": 0.16424525965444386
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.06515660070274328
+     },
+     "joint_attachment": {
+      "min": 0.027156372630856778,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "bbox 0/0.5/1.0, cities+2.0, ground-motion proxy",
+    "rain": "GPCP 1 degree, area-mean index, +-10 days"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.014481553398058254,
+     0.5048383268244779
+    ],
+    "rain": [
+     9.526883643343142e-05,
+     0.6498819165456191
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.008476843066857245,
+     0.035449161498122043
+    ],
+    "structural_box": [
+     0.007979711024551714,
+     0.03595141460811977
+    ],
+    "lp_range": [
+     0.0,
+     0.06560389926031064
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.06515660070274328
+    ],
+    "width_ratio_lp_positive_association": 0.6799848396180128,
+    "width_ratio_structural_ci95": 0.30028722575330397,
+    "width_ratio_lp": 0.730378923772558,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_core_designs__rain_grid_variants": {
+   "prob_exceed": {
+    "median": 0.027733049690823307,
+    "ci95": [
+     0.008618499230079056,
+     0.035709945442361224
+    ],
+    "min": 0.0075065479381030845,
+    "max": 0.038651184945023315
+   },
+   "joint_attachment": {
+    "median": 0.06707923090806495,
+    "ci95": [
+     0.03108598415825637,
+     0.09784453702859358
+    ],
+    "min": 0.0276930047986173,
+    "max": 0.11447520874884229
+   },
+   "joint_exhaustion": {
+    "median": 6.101474506912175e-05,
+    "ci95": [
+     7.625874152572956e-06,
+     0.0002312649682081928
+    ],
+    "min": 4.142467465376337e-06,
+    "max": 0.0003324130215459455
+   },
+   "delivered_fraction": {
+    "median": 0.9322427116651417,
+    "ci95": [
+     0.9122393041446748,
+     0.9800376237162929
+    ],
+    "min": 0.9059690690334086,
+    "max": 0.9822606023143712
+   },
+   "shares": {
+    "eq_median": 0.3646383651494866,
+    "eq_ci95": [
+     0.01446950244390881,
+     0.5113137132933103
+    ],
+    "rain_median": 0.26093506478263434,
+    "rain_ci95": [
+     0.00010672665449944445,
+     0.7879186158991459
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.007979768280869015,
+    "max": 0.03624211771459432
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.014043504926699705,
+      0.06163307457348759
+     ],
+     "joint_rain_trigger": [
+      0.0034644373223083713,
+      0.04687505108523636
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06560389926031064
+     },
+     "joint_attachment": {
+      "min": 0.014043504926699705,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.06515660070274329
+     },
+     "joint_attachment": {
+      "min": 0.027156372630856778,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "bbox 0/0.5/1.0, cities+2.0, ground-motion proxy",
+    "rain": "all GPCP and PERSIANN-CDR variants"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.014481553398058254,
+     0.5048383268244779
+    ],
+    "rain": [
+     0.00011280541986702415,
+     0.7894736335021215
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.008618499230079056,
+     0.035709945442361224
+    ],
+    "structural_box": [
+     0.007979768280869015,
+     0.03624211771459432
+    ],
+    "lp_range": [
+     0.0,
+     0.06560389926031064
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.06515660070274329
+    ],
+    "width_ratio_lp_positive_association": 0.6799848396180129,
+    "width_ratio_structural_ci95": 0.3016134947932834,
+    "width_ratio_lp": 0.730378923772558,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_core_designs__rain_all_sources": {
+   "prob_exceed": {
+    "median": 0.027651468522677504,
+    "ci95": [
+     0.008507609248523411,
+     0.03549916475897561
+    ],
+    "min": 0.0074742274695784785,
+    "max": 0.038443621138476734
+   },
+   "joint_attachment": {
+    "median": 0.06613495126916469,
+    "ci95": [
+     0.030758442797291695,
+     0.09846266751182167
+    ],
+    "min": 0.027692161098127974,
+    "max": 0.11220588572448008
+   },
+   "joint_exhaustion": {
+    "median": 5.2490280728633435e-05,
+    "ci95": [
+     7.124531829843812e-06,
+     0.00023258011837362064
+    ],
+    "min": 4.141185544533886e-06,
+    "max": 0.0003236500210209327
+   },
+   "delivered_fraction": {
+    "median": 0.932450996922942,
+    "ci95": [
+     0.9122503353563496,
+     0.9802083410861328
+    ],
+    "min": 0.9059290477762627,
+    "max": 0.9822927188003377
+   },
+   "shares": {
+    "eq_median": 0.3646383651494866,
+    "eq_ci95": [
+     0.01446950244390881,
+     0.5113137132933103
+    ],
+    "rain_median": 0.19458742143772167,
+    "rain_ci95": [
+     2.6328585933436555e-06,
+     0.7894736815809826
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.00797940719859457,
+    "max": 0.036211861604969885
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.014043504926699705,
+      0.06163307457348759
+     ],
+     "joint_rain_trigger": [
+      0.0034584996289742796,
+      0.0460602439327878
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06560389926031064
+     },
+     "joint_attachment": {
+      "min": 0.014043504926699705,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.06515660070274329
+     },
+     "joint_attachment": {
+      "min": 0.027156372630856778,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "bbox 0/0.5/1.0, cities+2.0, ground-motion proxy",
+    "rain": "grid variants and the station network"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.014481553398058254,
+     0.5048383268244779
+    ],
+    "rain": [
+     2.212081220860432e-06,
+     0.7749999964492655
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.008507609248523411,
+     0.03549916475897561
+    ],
+    "structural_box": [
+     0.00797940719859457,
+     0.036211861604969885
+    ],
+    "lp_range": [
+     0.0,
+     0.06560389926031064
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.06515660070274329
+    ],
+    "width_ratio_lp_positive_association": 0.6799848396180129,
+    "width_ratio_structural_ci95": 0.3005013952973683,
+    "width_ratio_lp": 0.730378923772558,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_all_designs__rain_primary": {
+   "prob_exceed": {
+    "median": 0.024233931069161867,
+    "ci95": [
+     0.0072280910421051465,
+     0.03433299037124045
+    ],
+    "min": 0.0071860984554846215,
+    "max": 0.038163380067882356
+   },
+   "joint_attachment": {
+    "median": 0.05983637853782438,
+    "ci95": [
+     0.027695915756005905,
+     0.09189082022497552
+    ],
+    "min": 0.027158465598229892,
+    "max": 0.09998750446494199
+   },
+   "joint_exhaustion": {
+    "median": 3.7331600500395e-05,
+    "ci95": [
+     4.417401456147852e-06,
+     0.00019429093644916104
+    ],
+    "min": 3.926933558657837e-06,
+    "max": 0.00024936821968903213
+   },
+   "delivered_fraction": {
+    "median": 0.9412433590864804,
+    "ci95": [
+     0.9146812461445936,
+     0.9829395559339326
+    ],
+    "min": 0.9062446304181823,
+    "max": 0.9829812834948394
+   },
+   "shares": {
+    "eq_median": 0.2990254135660743,
+    "eq_ci95": [
+     0.0,
+     0.4905108030196376
+    ],
+    "rain_median": 0.2317598632938316,
+    "rain_ci95": [
+     0.00011273508408533258,
+     0.6410256387670904
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.007186249632129331,
+    "max": 0.035566509568460684
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.012680000193741946,
+      0.06089682241470603
+     ],
+     "joint_rain_trigger": [
+      0.00346349579048133,
+      0.03904631919158932
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06486764710152905
+     },
+     "joint_attachment": {
+      "min": 0.012680000193741946,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.06442034854396171
+     },
+     "joint_attachment": {
+      "min": 0.027156372630856778,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "core designs plus the tight city boxes and ground-motion variants",
+    "rain": "GPCP 1 degree, area-mean index, +-10 days"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.0,
+     0.4974667584511494
+    ],
+    "rain": [
+     9.526883643343142e-05,
+     0.6498819165456191
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.0072280910421051465,
+     0.03433299037124045
+    ],
+    "structural_box": [
+     0.007186249632129331,
+     0.035566509568460684
+    ],
+    "lp_range": [
+     0.0,
+     0.06486764710152905
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.06442034854396171
+    ],
+    "width_ratio_lp_positive_association": 0.6717880241021791,
+    "width_ratio_structural_ci95": 0.30176327054014246,
+    "width_ratio_lp": 0.722182108256724,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_all_designs__rain_grid_variants": {
+   "prob_exceed": {
+    "median": 0.024530401038636736,
+    "ci95": [
+     0.0072379317949245025,
+     0.034678196558720384
+    ],
+    "min": 0.007186115728013936,
+    "max": 0.03849098130918287
+   },
+   "joint_attachment": {
+    "median": 0.06171242443948194,
+    "ci95": [
+     0.027817130403170996,
+     0.0976272195053422
+    ],
+    "min": 0.0271586866640025,
+    "max": 0.10816578357515962
+   },
+   "joint_exhaustion": {
+    "median": 4.3034827407554575e-05,
+    "ci95": [
+     4.521523804329325e-06,
+     0.00022283134181874556
+    ],
+    "min": 3.927252078727108e-06,
+    "max": 0.00029990372406836084
+   },
+   "delivered_fraction": {
+    "median": 0.941205801985582,
+    "ci95": [
+     0.9146144521413875,
+     0.9829297772885648
+    ],
+    "min": 0.9059190967502267,
+    "max": 0.9829812663313214
+   },
+   "shares": {
+    "eq_median": 0.2990254135660743,
+    "eq_ci95": [
+     0.0,
+     0.4905108030196376
+    ],
+    "rain_median": 0.26093506478263434,
+    "rain_ci95": [
+     0.00010672665449944445,
+     0.7879186158991459
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.0071863075618238265,
+    "max": 0.03585993618549645
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.012680000193741946,
+      0.060896822414706016
+     ],
+     "joint_rain_trigger": [
+      0.0034644373223083717,
+      0.046875051085236354
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06486764710152905
+     },
+     "joint_attachment": {
+      "min": 0.012680000193741946,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.0644203485439617
+     },
+     "joint_attachment": {
+      "min": 0.027156372630856778,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "core designs plus the tight city boxes and ground-motion variants",
+    "rain": "all GPCP and PERSIANN-CDR variants"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.0,
+     0.4974667584511494
+    ],
+    "rain": [
+     0.00011280541986702415,
+     0.7894736335021215
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.0072379317949245025,
+     0.034678196558720384
+    ],
+    "structural_box": [
+     0.0071863075618238265,
+     0.03585993618549645
+    ],
+    "lp_range": [
+     0.0,
+     0.06486764710152905
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.0644203485439617
+    ],
+    "width_ratio_lp_positive_association": 0.671788024102179,
+    "width_ratio_structural_ci95": 0.3054969486903693,
+    "width_ratio_lp": 0.722182108256724,
+    "narrower_than_model_free": true
+   }
+  },
+  "eq_all_designs__rain_all_sources": {
+   "prob_exceed": {
+    "median": 0.024258256911739585,
+    "ci95": [
+     0.007221240831250539,
+     0.034593450396163405
+    ],
+    "min": 0.007185941305167559,
+    "max": 0.03779556879882279
+   },
+   "joint_attachment": {
+    "median": 0.06088377803366883,
+    "ci95": [
+     0.02751926894616689,
+     0.09637425422055994
+    ],
+    "min": 0.027156454279816406,
+    "max": 0.1090098160590952
+   },
+   "joint_exhaustion": {
+    "median": 3.597613404474918e-05,
+    "ci95": [
+     4.250526431257926e-06,
+     0.00022559544028376229
+    ],
+    "min": 3.924035573715005e-06,
+    "max": 0.0003043427853384599
+   },
+   "delivered_fraction": {
+    "median": 0.9412452841161292,
+    "ci95": [
+     0.9146720762443968,
+     0.9829463629113937
+    ],
+    "min": 0.907201721211498,
+    "max": 0.9829814396533416
+   },
+   "shares": {
+    "eq_median": 0.2990254135660743,
+    "eq_ci95": [
+     0.0,
+     0.4905108030196376
+    ],
+    "rain_median": 0.19458742143772167,
+    "rain_ci95": [
+     2.6328585933436555e-06,
+     0.7894736815809826
+    ]
+   },
+   "box_corners_prob_exceed": {
+    "min": 0.0071859422329512606,
+    "max": 0.03582939661541952
+   },
+   "lp_data_constrained": {
+    "constraints": {
+     "joint_eq_attachment": [
+      0.012680000193741948,
+      0.06089682241470603
+     ],
+     "joint_rain_trigger": [
+      0.003458499628974279,
+      0.046060243932787806
+     ]
+    },
+    "targets": {
+     "prob_exceed": {
+      "min": 0.0,
+      "max": 0.06486764710152905
+     },
+     "joint_attachment": {
+      "min": 0.01268000019374195,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 0.0,
+      "max": 0.0018514562214262073
+     },
+     "shortfall_usd": {
+      "min": 0.0,
+      "max": 2340000.734480567
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231777,
+      "max": 1.0
+     }
+    },
+    "targets_positive_association": {
+     "prob_exceed": {
+      "min": 0.004079185316192267,
+      "max": 0.06442034854396171
+     },
+     "joint_attachment": {
+      "min": 0.027156372630856778,
+      "max": 0.16424525965444384
+     },
+     "joint_exhaustion": {
+      "min": 3.923917930753035e-06,
+      "max": 0.0018514562214259674
+     },
+     "shortfall_usd": {
+      "min": 171266.4454338067,
+      "max": 2340000.734480558
+     },
+     "delivered_fraction": {
+      "min": 0.7674767595231786,
+      "max": 0.9829814459925562
+     }
+    }
+   },
+   "labels": {
+    "earthquake": "core designs plus the tight city boxes and ground-motion variants",
+    "rain": "grid variants and the station network"
+   },
+   "shares_ci95": {
+    "eq": [
+     0.0,
+     0.4974667584511494
+    ],
+    "rain": [
+     2.212081220860432e-06,
+     0.7749999964492655
+    ]
+   },
+   "m2": {
+    "model_free_range": [
+     0.0,
+     0.08982173105633026
+    ],
+    "structural_ci95": [
+     0.007221240831250539,
+     0.034593450396163405
+    ],
+    "structural_box": [
+     0.0071859422329512606,
+     0.03582939661541952
+    ],
+    "lp_range": [
+     0.0,
+     0.06486764710152905
+    ],
+    "lp_range_positive_association": [
+     0.004079185316192267,
+     0.06442034854396171
+    ],
+    "width_ratio_lp_positive_association": 0.6717880241021791,
+    "width_ratio_structural_ci95": 0.3047392790475929,
+    "width_ratio_lp": 0.722182108256724,
+    "narrower_than_model_free": true
+   }
+  }
+ }
+}

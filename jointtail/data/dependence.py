@@ -111,14 +111,31 @@ def joint_probs(P):
     return float((P * EQ_JOINT).sum()), float((P * RAIN_JOINT).sum())
 
 
-def lp_constrained(p1, p2, f, eq_joint, rain_joint):
+def pqd_rows(p1, p2):
+    """Positive association of the two countries' losses: Pr(L1 >= x, L2 >= y) >= Pr(L1 >= x) Pr(L2 >= y) for every pair
+    of loss levels (positive quadrant dependence), written as rows `-sum_{loss1>=x, loss2>=y} P <= -product`.  Shared
+    shocks and common weather cannot make simultaneous losses less likely than under independence."""
+    levels = np.unique(A.LOSS)
+    rows, rhs = [], []
+    for x in levels:
+        for y in levels:
+            ind = np.outer(A.LOSS >= x, A.LOSS >= y).astype(float)
+            rows.append(-ind.ravel())
+            rhs.append(-float(p1[A.LOSS >= x].sum() * p2[A.LOSS >= y].sum()))
+    return np.array(rows), np.array(rhs)
+
+
+def lp_constrained(p1, p2, f, eq_joint, rain_joint, pqd=False):
     """min/max of E[f] over couplings with the given marginals and interval constraints on the joint EQ attachment
-    probability and the joint rain trigger probability (each given as (lo, hi))."""
+    probability and the joint rain trigger probability (each given as (lo, hi)); `pqd` adds positive association."""
     n = 10
     Aeq = A._marginal_constraints(n)
     beq = np.concatenate([p1, p2])
     Aub = np.vstack([EQ_JOINT.ravel(), -EQ_JOINT.ravel(), RAIN_JOINT.ravel(), -RAIN_JOINT.ravel()])
     bub = np.array([eq_joint[1], -eq_joint[0], rain_joint[1], -rain_joint[0]])
+    if pqd:
+        R, b = pqd_rows(p1, p2)
+        Aub, bub = np.vstack([Aub, R]), np.concatenate([bub, b])
     c = f.reshape(-1)
     lo = linprog(c, A_ub=Aub, b_ub=bub, A_eq=Aeq, b_eq=beq, bounds=(0, None), method="highs")
     hi = linprog(-c, A_ub=Aub, b_ub=bub, A_eq=Aeq, b_eq=beq, bounds=(0, None), method="highs")
@@ -138,12 +155,14 @@ def lp_block(eq_ci, rain_ci):
     EL = float((P0 * A.LSUM).sum())
     objs = {"prob_exceed": A.OBJ["prob_exceed"], "joint_attachment": A.OBJ["joint_attachment"],
             "joint_exhaustion": A.OBJ["joint_exhaustion"], "shortfall_usd": np.maximum(A.LSUM - A.THRESH, 0)}
-    out = {"constraints": {"joint_eq_attachment": list(eq_joint), "joint_rain_trigger": list(rain_joint)}, "targets": {}}
-    for k, f in objs.items():
-        r = lp_constrained(p1, p2, f, eq_joint, rain_joint)
-        out["targets"][k] = {"min": r[0], "max": r[1]} if r else None
-    s = out["targets"]["shortfall_usd"]
-    out["targets"]["delivered_fraction"] = {"min": 1 - s["max"] / EL, "max": 1 - s["min"] / EL}
+    out = {"constraints": {"joint_eq_attachment": list(eq_joint), "joint_rain_trigger": list(rain_joint)}}
+    for name, pqd in (("targets", False), ("targets_positive_association", True)):
+        out[name] = {}
+        for k, f in objs.items():
+            r = lp_constrained(p1, p2, f, eq_joint, rain_joint, pqd)
+            out[name][k] = {"min": r[0], "max": r[1]} if r else None
+        s = out[name]["shortfall_usd"]
+        out[name]["delivered_fraction"] = {"min": 1 - s["max"] / EL, "max": 1 - s["min"] / EL}
     return out
 
 
@@ -184,9 +203,11 @@ def combine(n=N_PAIRS):
             res["labels"] = {"earthquake": elab, "rain": rlab}
             res["shares_ci95"] = {"eq": ci_e, "rain": ci_r}
             lpx = res["lp_data_constrained"]["targets"]["prob_exceed"]
+            lpp = res["lp_data_constrained"]["targets_positive_association"]["prob_exceed"]
             res["m2"] = {"model_free_range": [mf["min"], mf["max"]],
                          "structural_ci95": res["prob_exceed"]["ci95"], "structural_box": [min(vals), max(vals)],
-                         "lp_range": [lpx["min"], lpx["max"]],
+                         "lp_range": [lpx["min"], lpx["max"]], "lp_range_positive_association": [lpp["min"], lpp["max"]],
+                         "width_ratio_lp_positive_association": (lpp["max"] - lpp["min"]) / (mf["max"] - mf["min"]),
                          "width_ratio_structural_ci95": (res["prob_exceed"]["ci95"][1] - res["prob_exceed"]["ci95"][0]) / (mf["max"] - mf["min"]),
                          "width_ratio_lp": (lpx["max"] - lpx["min"]) / (mf["max"] - mf["min"]),
                          "narrower_than_model_free": bool((lpx["max"] - lpx["min"]) < (mf["max"] - mf["min"])

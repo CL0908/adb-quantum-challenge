@@ -135,6 +135,18 @@ def test_data_constrained_lp_is_inside_the_model_free_range():
     assert out[1] - out[0] < free[1] - free[0]
 
 
+def test_positive_association_lower_bound_is_independence_for_joint_attachment():
+    P0 = D.A.term_law()
+    p1, p2 = P0.sum(1), P0.sum(0)
+    f = D.A.OBJ["joint_attachment"]
+    ind = float((np.outer(p1, p2) * f).sum())
+    r = D.lp_constrained(p1, p2, f, (0.0, 1.0), (0.0, 1.0), pqd=True)
+    assert r[0] == pytest.approx(ind, rel=1e-6)           # the indicator of a joint event is supermodular
+    q = D.lp_constrained(p1, p2, D.A.OBJ["prob_exceed"], (0.0, 1.0), (0.0, 1.0), pqd=True)
+    assert 0 < q[0] <= float((np.outer(p1, p2) * D.A.OBJ["prob_exceed"]).sum()) <= q[1]
+    assert q[1] <= D.A.lp_range(p1, p2, D.A.OBJ["prob_exceed"])[1] + 1e-9
+
+
 def test_cache_roundtrip(tmp_path):
     p = tmp_path / "x.npz"
     C.save_npz(p, {"source": "s", "licence": "l"}, a=np.arange(3))
