@@ -18,3 +18,4 @@ docs/slides/slides.filled.html
 docs/slides/pdf.js
 repro/logs/*.log
 repro/out/
+build/

@@ -1,0 +1,159 @@
+"""QCentroid entry point: exact targets, sampled comparison and decision outputs for ADB disaster-risk bonds.
+
+run(input_data, solver_params, extra_arguments) -> JSON-serialisable dict.
+"""
+import json
+import logging
+import subprocess
+import time
+from pathlib import Path
+
+try:
+    from . import schema
+    from .engine import model as em, sampler, decisions as dec
+except ImportError:  # flat layout (hosted repository root)
+    import schema
+    from engine import model as em, sampler, decisions as dec
+
+log = logging.getLogger("qcentroid-user-log")
+NAME, VERSION = "adb-drb-joint-tail", "0.1.0"
+TARGET_KEYS = em.TARGETS
+
+
+def _commit():
+    here = Path(__file__).resolve().parent
+    info = here / "BUILD_INFO.json"
+    if info.is_file():
+        return json.loads(info.read_text()).get("git_commit")
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=here, capture_output=True,
+                             text=True, timeout=2)
+        return out.stdout.strip() or None if out.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _params(sp):
+    sp = dict(sp or {})
+    p = {"compare": bool(sp.get("compare", True)), "paths": int(sp.get("paths", 16384)),
+         "seed": int(sp.get("seed", 0)), "decisions": bool(sp.get("decisions", True)),
+         "facility_usd": float(sp.get("facility_usd", 40e6)),
+         "pool_limits_usd": [float(x) for x in sp.get("pool_limits_usd", [80e6, 100e6, 120e6])],
+         "reliabilities": [float(x) for x in sp.get("reliabilities", [0.95, 0.99])]}
+    if not 16 <= p["paths"] <= 20_000_000:
+        raise ValueError("solver_params.paths must be in 16..20000000")
+    for a in p["reliabilities"]:
+        if not 0 < a < 1:
+            raise ValueError("solver_params.reliabilities must lie in (0, 1)")
+    return p
+
+
+def _jointtail(prob):
+    try:
+        import jointtail
+    except ImportError as e:
+        raise NotImplementedError(
+            f"{len(prob.countries) or 'n'}-country input needs the 'jointtail' library, which is not "
+            "installed in this environment; this solver build covers the two-country ADB model only") from e
+    raise NotImplementedError("routing n-country inputs to jointtail is not wired in this build "
+                              f"(jointtail {getattr(jointtail, '__version__', '?')} found)")
+
+
+def _answers(prob, md, term, annual, exact, pr):
+    """jointtail-v1: answer each requested question from the exact law."""
+    out = []
+    for q in prob.questions:
+        t0 = time.perf_counter()
+        ty = q["type"]
+        thr = float(q.get("threshold", md.threshold))
+        f = em.target_table(md, thr)
+        extra = {}
+        if ty == "expected_loss":
+            v = float(term @ f[0])
+        elif ty == "exceedance":
+            v = float(term @ f[2])
+        elif ty == "stop_loss":
+            v = float(term @ f[3])
+        elif ty == "joint_attachment":
+            v = float(term @ f[1])
+        elif ty == "joint_exhaustion":
+            v = float(term @ f[4])
+        else:
+            d = dec.decisions(md, annual, term, [float(x) for x in q.get("limits", pr["pool_limits_usd"])],
+                              [float(q.get("reliability", 0.99))] if ty == "capital_for_reliability" else pr["reliabilities"],
+                              float(q.get("facility", pr["facility_usd"])))
+            key = {"pooled_limit": "pooled_limit", "capital_for_reliability": "capital", "contingency": "contingency"}[ty]
+            extra = d[key]
+            v = None
+        out.append({"question": q, "value": v, "ci95": None, "exact": True, "method": "exact-two-country",
+                    "paths": None, "seconds": time.perf_counter() - t0, "extra": extra,
+                    "provenance": {"engine": f"{NAME} {VERSION}", "commit": _commit(), "seed": prob.seed}})
+    return out
+
+
+def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = None) -> dict:
+    t_all = time.perf_counter()
+    pr = _params(solver_params)
+    prob = schema.parse(input_data)
+    log.info("parsed input: schema=%s countries=%s", prob.schema, list(prob.countries))
+    if prob.external:
+        return _jointtail(prob)
+    if prob.schema == "jointtail-v1":
+        pr["paths"] = int(prob.budget.get("paths", pr["paths"]))
+        if prob.seed is not None:
+            pr["seed"] = int(prob.seed)
+    md = prob.model
+    t_parse = time.perf_counter() - t_all
+
+    t0 = time.perf_counter()
+    annual, term, exact = em.solve_exact(md)
+    t_exact = time.perf_counter() - t0
+    log.info("exact targets computed in %.4f s", t_exact)
+    for k in TARGET_KEYS:
+        log.info("  %s = %.10g", k, exact[k])
+
+    samples, t_sample = None, 0.0
+    if pr["compare"]:
+        t0 = time.perf_counter()
+        samples = sampler.compare(md, exact, paths=pr["paths"], seed=pr["seed"])
+        t_sample = time.perf_counter() - t0
+        log.info("sampled comparison (%d paths) in %.3f s", pr["paths"], t_sample)
+
+    t0 = time.perf_counter()
+    decs = (dec.decisions(md, annual, term, pr["pool_limits_usd"], pr["reliabilities"], pr["facility_usd"])
+            if pr["decisions"] else None)
+    t_dec = time.perf_counter() - t0
+
+    out = {k: float(exact[k]) for k in TARGET_KEYS}
+    out["estimates"] = {}
+    for k in TARGET_KEYS:
+        e = {"exact": float(exact[k])}
+        if samples:
+            e["mc"] = samples["mc"][k]
+            e["exponential_twisting"] = {**samples["twist"][k], "theta_x_threshold": samples["twist_theta_k"][k]}
+        out["estimates"][k] = e
+    if decs is not None:
+        out["decisions"] = decs
+    if prob.schema == "jointtail-v1":
+        out["schema"] = "jointtail-v1"
+        out["answers"] = _answers(prob, md, term, annual, exact, pr)
+    out["inputs_used"] = {
+        "schema": prob.schema, "name": prob.name, "countries": list(prob.countries),
+        "term_years": md.years, "earthquake_annual_exceedance_probabilities":
+            {c: list(t) for c, t in zip(prob.countries, md.tails)},
+        "earthquake_conditional_trigger_probabilities":
+            {f"{prob.countries[1]}_given_{prob.countries[0]}": md.cond[0],
+             f"{prob.countries[0]}_given_{prob.countries[1]}": md.cond[1]},
+        "earthquake_common_rate_multiplier": md.m,
+        "earthquake_sublimit_usd": list(md.eq_limit), "precipitation_sublimit_usd": list(md.rain_limit),
+        "precipitation_annual_trigger_probability": list(md.rain_q),
+        "precipitation_common_rate_share": md.rain_share, "precipitation_rate_multiplier": md.rain_mult,
+        "portfolio_threshold_usd": md.threshold, "terms_source": prob.terms_source,
+        "solver_params": pr}
+    log.info("terms: tiers from %s, conditional from %s", prob.terms_source.get("tiers"),
+             prob.terms_source.get("conditional"))
+    out["timing"] = {"parse_s": t_parse, "exact_s": t_exact, "sampling_s": t_sample,
+                     "decisions_s": t_dec, "total_s": time.perf_counter() - t_all}
+    out["solver"] = {"name": NAME, "version": VERSION, "git_commit": _commit()}
+    log.info("done in %.3f s", out["timing"]["total_s"])
+    return out

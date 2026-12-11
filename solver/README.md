@@ -1,0 +1,38 @@
+# ADB disaster-risk bond solver (QCentroid)
+
+
+`qcentroid.py` exposes `run(input_data, solver_params, extra_arguments)`. It solves the two-country
+(Kyrgyz Republic, Tajikistan) earthquake + precipitation bond portfolio exactly and returns the five
+benchmark targets, a sampled comparison with intervals, and decision outputs.
+
+## What it computes
+Compound-Poisson earthquake rates fitted to the tier probabilities, a 25-state CTMC with a shared-event
+rate, matrix exponential (one year), an independent/shared precipitation law, and a capped three-year
+convolution. The targets are exact (matches the brief's Table 5 to machine precision).
+The sampled comparison uses plain Monte Carlo and exponential twisting (defensive mixture, tilt chosen by a
+short charged pilot) on the same path budget, with normal 95% intervals.
+
+## Input (`track: "adb_drb"`)
+`countries`, `term_years`, `earthquake_sublimit_usd`, `precipitation_sublimit_usd`,
+`earthquake_common_rate_multiplier`, `precipitation_annual_trigger_probability`,
+`precipitation_common_rate_share`, `precipitation_rate_multiplier`, `portfolio_threshold_usd`.
+The earthquake terms are not part of the dataset (it only names `terms_file`); the brief's values are
+embedded. They are overridden by `earthquake_annual_exceedance_probabilities` (`{"KGZ": [4 values], "TJK": [4 values]}`),
+`earthquake_conditional_trigger_probabilities` (`{"TJK_given_KGZ": 0.075, "KGZ_given_TJK": 0.074}`) or an inline
+`terms` object with the same keys. `inputs_used.terms_source` says which were used.
+Also accepted: `{"schema": "jointtail-v1", ...}` (two-country portfolios; larger ones need the `jointtail` library).
+
+## solver_params
+`compare` (true), `paths` (16384), `seed` (0), `decisions` (true), `facility_usd` (40e6),
+`pool_limits_usd` ([80e6, 100e6, 120e6]), `reliabilities` ([0.95, 0.99]).
+
+## Output
+Top level: the five `term_*` targets (exact). `estimates` (per target: `exact`, `mc`, `exponential_twisting` with
+`value`, `ci95`, `rel_error`, `paths`, `seconds`), `decisions` (pooled-limit payout share, capital for 95/99%
+reliability, contingency: probability both countries draw in the same term and liquidity-gap quantiles),
+`inputs_used`, `timing`, `solver`.
+
+## Limits
+Designed for 1/4 vCPU, 512 MB: the default call takes well under a second and a few tens of MB.
+Only numpy and scipy are imported. The twisted interval for the rarest target (both bonds exhausted,
+about 4e-6 in the independent scenario) is optimistic at the default budget; use the exact value.
