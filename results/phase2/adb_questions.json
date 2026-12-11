@@ -1,0 +1,1538 @@
+{
+ "q1_carec_pooled_limit": {
+  "question": "How large a shared limit should the ten-country CAREC pool buy, and what does it give up against separate covers?",
+  "pool": {
+   "preset": "carec10",
+   "countries": [
+    "GE",
+    "AZ",
+    "TM",
+    "KZ",
+    "UZ",
+    "AF",
+    "PK",
+    "TJ",
+    "KG",
+    "MN"
+   ],
+   "separate_covers_total_usd": 800000000.0,
+   "term_years": 3.0
+  },
+  "pooled_limit": {
+   "question": {
+    "type": "pooled_limit",
+    "limits": [
+     100000000.0,
+     150000000.0,
+     200000000.0,
+     300000000.0,
+     400000000.0
+    ]
+   },
+   "value": 0.8937977236790436,
+   "ci95": null,
+   "exact": true,
+   "method": "junction",
+   "paths": null,
+   "seconds": 2.3543580450000263,
+   "extra": {
+    "expected_loss": 35271647.09486749,
+    "separate_cover_total": 800000000.0,
+    "per_limit": [
+     {
+      "limit": 100000000.0,
+      "capital_saving_vs_separate": 700000000.0,
+      "share": 0.8937977236790436,
+      "ci95": null,
+      "shortfall": 3745929.211064373,
+      "prob_exceed": 0.09422023230221138,
+      "shortfall_per_usd_saved": 0.005351327444377676
+     },
+     {
+      "limit": 150000000.0,
+      "capital_saving_vs_separate": 650000000.0,
+      "share": 0.9763251880020652,
+      "ci95": null,
+      "shortfall": 835049.6138284894,
+      "prob_exceed": 0.024061967038927348,
+      "shortfall_per_usd_saved": 0.0012846917135822915
+     },
+     {
+      "limit": 200000000.0,
+      "capital_saving_vs_separate": 600000000.0,
+      "share": 0.9951992075185785,
+      "ci95": null,
+      "shortfall": 169331.8581803939,
+      "prob_exceed": 0.006264230467712119,
+      "shortfall_per_usd_saved": 0.0002822197636339898
+     },
+     {
+      "limit": 300000000.0,
+      "capital_saving_vs_separate": 500000000.0,
+      "share": 0.9999141441402464,
+      "ci95": null,
+      "shortfall": 3028.277586257813,
+      "prob_exceed": 0.00011053834510278269,
+      "shortfall_per_usd_saved": 6.0565551725156256e-06
+     },
+     {
+      "limit": 400000000.0,
+      "capital_saving_vs_separate": 400000000.0,
+      "share": 0.9999992593587259,
+      "ci95": null,
+      "shortfall": 26.1236376420039,
+      "prob_exceed": 1.4349312453674899e-06,
+      "shortfall_per_usd_saved": 6.530909410500975e-08
+     }
+    ],
+    "definition": "share = E[min(L, limit)] / E[L] over the term",
+    "pool": "carec10",
+    "n": 10,
+    "engine": {
+     "frontier_width": 2,
+     "edges": 10,
+     "solves": 5,
+     "solve_seconds": 0.6544953579996218,
+     "loss_bins": 161
+    },
+    "backend": "numpy"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "pooled_limit_independent_countries": {
+   "question": {
+    "type": "pooled_limit",
+    "limits": [
+     100000000.0,
+     150000000.0,
+     200000000.0,
+     300000000.0,
+     400000000.0
+    ]
+   },
+   "value": 0.9417670561241956,
+   "ci95": null,
+   "exact": true,
+   "method": "junction",
+   "paths": null,
+   "seconds": 1.6409516980002081,
+   "extra": {
+    "expected_loss": 35271647.09486749,
+    "separate_cover_total": 800000000.0,
+    "per_limit": [
+     {
+      "limit": 100000000.0,
+      "capital_saving_vs_separate": 700000000.0,
+      "share": 0.9417670561241956,
+      "ci95": null,
+      "shortfall": 2053971.8456825956,
+      "prob_exceed": 0.06107498286326838,
+      "shortfall_per_usd_saved": 0.0029342454938322796
+     },
+     {
+      "limit": 150000000.0,
+      "capital_saving_vs_separate": 650000000.0,
+      "share": 0.9916278744451804,
+      "ci95": null,
+      "shortfall": 295298.65800352,
+      "prob_exceed": 0.010669334689252527,
+      "shortfall_per_usd_saved": 0.00045430562769772307
+     },
+     {
+      "limit": 200000000.0,
+      "capital_saving_vs_separate": 600000000.0,
+      "share": 0.9988982341304752,
+      "ci95": null,
+      "shortfall": 38861.09693104803,
+      "prob_exceed": 0.0019555296684614577,
+      "shortfall_per_usd_saved": 6.476849488508005e-05
+     },
+     {
+      "limit": 300000000.0,
+      "capital_saving_vs_separate": 500000000.0,
+      "share": 0.9999940359690059,
+      "ci95": null,
+      "shortfall": 210.36119648665934,
+      "prob_exceed": 8.925841315782322e-06,
+      "shortfall_per_usd_saved": 4.207223929733187e-07
+     },
+     {
+      "limit": 400000000.0,
+      "capital_saving_vs_separate": 400000000.0,
+      "share": 0.9999999821770873,
+      "ci95": null,
+      "shortfall": 0.6286434866030705,
+      "prob_exceed": 4.141189023838648e-08,
+      "shortfall_per_usd_saved": 1.5716087165076761e-09
+     }
+    ],
+    "definition": "share = E[min(L, limit)] / E[L] over the term",
+    "pool": "carec10",
+    "n": 10,
+    "engine": {
+     "frontier_width": 2,
+     "edges": 10,
+     "solves": 5,
+     "solve_seconds": 0.6020310380004048,
+     "loss_bins": 161
+    },
+    "backend": "numpy"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "capital_for_reliability": {
+   "0.95": {
+    "question": {
+     "type": "capital_for_reliability",
+     "reliability": 0.95
+    },
+    "value": 132500000.0,
+    "ci95": null,
+    "exact": true,
+    "method": "junction",
+    "paths": null,
+    "seconds": 1.5308685380000497,
+    "extra": {
+     "reliability": 0.95,
+     "prob_exceed_capital": 0.046066814280752995,
+     "expected_shortfall_at_capital": 1495879.6032595716,
+     "expected_loss": 35271647.09486749,
+     "share_of_claims_paid": 0.9575897434209347,
+     "grid_usd": 2500000.0,
+     "pool": "carec10",
+     "n": 10,
+     "engine": {
+      "frontier_width": 2,
+      "edges": 10,
+      "solves": 1,
+      "solve_seconds": 0.060937778999687,
+      "loss_bins": 81
+     },
+     "backend": "numpy"
+    },
+    "provenance": {
+     "engine": "jointtail 0.1.0",
+     "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+     "seed": 0
+    }
+   },
+   "0.99": {
+    "question": {
+     "type": "capital_for_reliability",
+     "reliability": 0.99
+    },
+    "value": 180000000.0,
+    "ci95": null,
+    "exact": true,
+    "method": "junction",
+    "paths": null,
+    "seconds": 1.2522509670002364,
+    "extra": {
+     "reliability": 0.99,
+     "prob_exceed_capital": 0.009988602404506872,
+     "expected_shortfall_at_capital": 330583.11982417305,
+     "expected_loss": 35271647.09486749,
+     "share_of_claims_paid": 0.9906275111299728,
+     "grid_usd": 2500000.0,
+     "pool": "carec10",
+     "n": 10,
+     "engine": {
+      "frontier_width": 2,
+      "edges": 10,
+      "solves": 1,
+      "solve_seconds": 0.057254721999925096,
+      "loss_bins": 81
+     },
+     "backend": "numpy"
+    },
+    "provenance": {
+     "engine": "jointtail 0.1.0",
+     "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+     "seed": 0
+    }
+   },
+   "0.995": {
+    "question": {
+     "type": "capital_for_reliability",
+     "reliability": 0.995
+    },
+    "value": 210000000.0,
+    "ci95": null,
+    "exact": true,
+    "method": "junction",
+    "paths": null,
+    "seconds": 1.9449133329999313,
+    "extra": {
+     "reliability": 0.995,
+     "prob_exceed_capital": 0.0037784024389245032,
+     "expected_shortfall_at_capital": 114263.29424222198,
+     "expected_loss": 35271647.09486749,
+     "share_of_claims_paid": 0.9967604775037895,
+     "grid_usd": 2500000.0,
+     "pool": "carec10",
+     "n": 10,
+     "engine": {
+      "frontier_width": 2,
+      "edges": 10,
+      "solves": 2,
+      "solve_seconds": 0.3915327170002456,
+      "loss_bins": 161
+     },
+     "backend": "numpy"
+    },
+    "provenance": {
+     "engine": "jointtail 0.1.0",
+     "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+     "seed": 0
+    }
+   }
+  },
+  "capital_for_reliability_independent_countries": {
+   "0.95": {
+    "question": {
+     "type": "capital_for_reliability",
+     "reliability": 0.95
+    },
+    "value": 107500000.0,
+    "ci95": null,
+    "exact": true,
+    "method": "junction",
+    "paths": null,
+    "seconds": 0.6025362269997458,
+    "extra": {
+     "reliability": 0.95,
+     "prob_exceed_capital": 0.04692182263755867,
+     "expected_shortfall_at_capital": 1621273.7574213983,
+     "expected_loss": 35271647.09486749,
+     "share_of_claims_paid": 0.9540346456443959,
+     "grid_usd": 2500000.0,
+     "pool": "carec10",
+     "n": 10,
+     "engine": {
+      "frontier_width": 2,
+      "edges": 10,
+      "solves": 1,
+      "solve_seconds": 0.09956285599992043,
+      "loss_bins": 81
+     },
+     "backend": "numpy"
+    },
+    "provenance": {
+     "engine": "jointtail 0.1.0",
+     "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+     "seed": 0
+    }
+   },
+   "0.99": {
+    "question": {
+     "type": "capital_for_reliability",
+     "reliability": 0.99
+    },
+    "value": 157500000.0,
+    "ci95": null,
+    "exact": true,
+    "method": "junction",
+    "paths": null,
+    "seconds": 0.8081061329999102,
+    "extra": {
+     "reliability": 0.99,
+     "prob_exceed_capital": 0.00803058539679073,
+     "expected_shortfall_at_capital": 216129.53902382526,
+     "expected_loss": 35271647.09486749,
+     "share_of_claims_paid": 0.9938724285134029,
+     "grid_usd": 2500000.0,
+     "pool": "carec10",
+     "n": 10,
+     "engine": {
+      "frontier_width": 2,
+      "edges": 10,
+      "solves": 1,
+      "solve_seconds": 0.10766555400005018,
+      "loss_bins": 81
+     },
+     "backend": "numpy"
+    },
+    "provenance": {
+     "engine": "jointtail 0.1.0",
+     "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+     "seed": 0
+    }
+   },
+   "0.995": {
+    "question": {
+     "type": "capital_for_reliability",
+     "reliability": 0.995
+    },
+    "value": 170000000.0,
+    "ci95": null,
+    "exact": true,
+    "method": "junction",
+    "paths": null,
+    "seconds": 0.9001304950002122,
+    "extra": {
+     "reliability": 0.995,
+     "prob_exceed_capital": 0.004820704648031305,
+     "expected_shortfall_at_capital": 134123.99519092846,
+     "expected_loss": 35271647.09486749,
+     "share_of_claims_paid": 0.9961973991509332,
+     "grid_usd": 2500000.0,
+     "pool": "carec10",
+     "n": 10,
+     "engine": {
+      "frontier_width": 2,
+      "edges": 10,
+      "solves": 1,
+      "solve_seconds": 0.07978642499983835,
+      "loss_bins": 81
+     },
+     "backend": "numpy"
+    },
+    "provenance": {
+     "engine": "jointtail 0.1.0",
+     "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+     "seed": 0
+    }
+   }
+  },
+  "reading": [
+   "A shared limit of US$100.000m (instead of US$800.000m of separate covers) pays 89.38% of expected claims and leaves Pr(L > limit) = 9.42%",
+   "A shared limit of US$150.000m (instead of US$800.000m of separate covers) pays 97.63% of expected claims and leaves Pr(L > limit) = 2.41%",
+   "A shared limit of US$200.000m (instead of US$800.000m of separate covers) pays 99.52% of expected claims and leaves Pr(L > limit) = 0.626%",
+   "A shared limit of US$300.000m (instead of US$800.000m of separate covers) pays 99.99% of expected claims and leaves Pr(L > limit) = 0.0111%",
+   "A shared limit of US$400.000m (instead of US$800.000m of separate covers) pays 100% of expected claims and leaves Pr(L > limit) = 0.000143%"
+  ],
+  "capital_reading": [
+   "Reliability 0.95: smallest shared limit US$132.500m with dependence, US$107.500m if the countries were independent",
+   "Reliability 0.99: smallest shared limit US$180.000m with dependence, US$157.500m if the countries were independent",
+   "Reliability 0.995: smallest shared limit US$210.000m with dependence, US$170.000m if the countries were independent"
+  ]
+ },
+ "q2_bond_dependence_stress": {
+  "question": "How much does the dependence assumption move the pool tail of the Kyrgyz-Tajik bond, the pooled limit and the loading?",
+  "pool": {
+   "preset": "adb-base",
+   "grid": {
+    "eq_share": [
+     0.075,
+     0.25,
+     0.48
+    ],
+    "rain_share": [
+     0.02,
+     0.25
+    ]
+   }
+  },
+  "exceedance_80m": {
+   "question": {
+    "type": "stress",
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "inner": {
+     "type": "exceedance",
+     "threshold": 80000000.0
+    }
+   },
+   "value": 0.03363836262495857,
+   "ci95": null,
+   "exact": true,
+   "method": "dense",
+   "paths": null,
+   "seconds": 0.38452801699986594,
+   "extra": {
+    "inner": {
+     "type": "exceedance",
+     "threshold": 80000000.0
+    },
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "table": [
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.02,
+      "value": 0.011326395134207527,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.04817831699983799
+     },
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.25,
+      "value": 0.012046720907534038,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.04774378299998716
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.02,
+      "value": 0.02079663085624222,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.04795358700039287
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.25,
+      "value": 0.02141149180210771,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.044017806999818276
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.02,
+      "value": 0.033159564622845195,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.02393387399979474
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.25,
+      "value": 0.03363836262495857,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.027923473999635462
+     }
+    ],
+    "worst_cell": {
+     "eq_share": 0.48,
+     "rain_share": 0.25
+    },
+    "best_value": 0.011326395134207527,
+    "headline": "worst cell of the grid",
+    "coupling_bounds": {
+     "basis": "linear program over all joint laws with the pool's marginals fixed (src/finance/analysis.lp_range)",
+     "full_coupling": {
+      "min": 0.0,
+      "max": 0.08982173105633029
+     },
+     "eq_coupled_rain_independent": {
+      "min": 0.000233516258182678,
+      "max": 0.08882098946626266
+     },
+     "rain_coupled_eq_independent": {
+      "min": 0.006973150884672608,
+      "max": 0.010591434808931047
+     },
+     "independent_countries": 0.007185934925690396
+    },
+    "pool": "adb-base",
+    "n": 2,
+    "engine": {
+     "states": 100,
+     "total_mass": 0.9999999999999999,
+     "build_seconds": 0.09434161999979551
+    },
+    "backend": "numpy",
+    "method_requested": "auto"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "joint_exhaustion": {
+   "question": {
+    "type": "stress",
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "inner": {
+     "type": "joint_exhaustion",
+     "pair": [
+      "KG",
+      "TJ"
+     ]
+    }
+   },
+   "value": 9.848364216928103e-05,
+   "ci95": null,
+   "exact": true,
+   "method": "pair",
+   "paths": null,
+   "seconds": 0.13429621299974315,
+   "extra": {
+    "inner": {
+     "type": "joint_exhaustion",
+     "pair": [
+      "KG",
+      "TJ"
+     ]
+    },
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "table": [
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.02,
+      "value": 8.443013107022253e-06,
+      "ci95": null,
+      "exact": true,
+      "method": "pair",
+      "seconds": 0.01230642699965756
+     },
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.25,
+      "value": 3.163304630917912e-05,
+      "ci95": null,
+      "exact": true,
+      "method": "pair",
+      "seconds": 0.011926903000130551
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.02,
+      "value": 1.6147826032400876e-05,
+      "ci95": null,
+      "exact": true,
+      "method": "pair",
+      "seconds": 0.011918717000298784
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.25,
+      "value": 6.05003121753603e-05,
+      "ci95": null,
+      "exact": true,
+      "method": "pair",
+      "seconds": 0.011937541999941459
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.02,
+      "value": 2.6285760578842803e-05,
+      "ci95": null,
+      "exact": true,
+      "method": "pair",
+      "seconds": 0.012025162000099954
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.25,
+      "value": 9.848364216928103e-05,
+      "ci95": null,
+      "exact": true,
+      "method": "pair",
+      "seconds": 0.0119370769998568
+     }
+    ],
+    "worst_cell": {
+     "eq_share": 0.48,
+     "rain_share": 0.25
+    },
+    "best_value": 8.443013107022253e-06,
+    "headline": "worst cell of the grid",
+    "coupling_bounds": {
+     "basis": "linear program over all joint laws with the pool's marginals fixed (src/finance/analysis.lp_range)",
+     "full_coupling": {
+      "min": 0.0,
+      "max": 0.001851456221426048
+     },
+     "eq_coupled_rain_independent": {
+      "min": 0.0,
+      "max": 0.00010888043746961883
+     },
+     "rain_coupled_eq_independent": {
+      "min": 0.0,
+      "max": 6.672422001688605e-05
+     },
+     "independent_countries": 3.923917930753042e-06
+    },
+    "pool": "adb-base",
+    "n": 2,
+    "engine": {
+     "states": 100,
+     "total_mass": 0.9999999999999999,
+     "build_seconds": 0.021725273999891215
+    },
+    "backend": "numpy",
+    "method_requested": "auto"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "pooled_limit_80m": {
+   "question": {
+    "type": "stress",
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "inner": {
+     "type": "pooled_limit",
+     "limits": [
+      80000000.0
+     ]
+    }
+   },
+   "value": 0.9169341914540684,
+   "ci95": null,
+   "exact": true,
+   "method": "dense",
+   "paths": null,
+   "seconds": 0.4042745230003675,
+   "extra": {
+    "inner": {
+     "type": "pooled_limit",
+     "limits": [
+      80000000.0
+     ]
+    },
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "table": [
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.02,
+      "value": 0.9726585108707118,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.0763728900001297,
+      "per_limit": [
+       {
+        "limit": 80000000.0,
+        "capital_saving_vs_separate": 80000000.0,
+        "share": 0.9726585108707118,
+        "ci95": null,
+        "shortfall": 275151.44083287584,
+        "prob_exceed": 0.011326395134207527,
+        "shortfall_per_usd_saved": 0.003439393010410948
+       }
+      ]
+     },
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.25,
+      "value": 0.9719427312534458,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.04772574499975235,
+      "per_limit": [
+       {
+        "limit": 80000000.0,
+        "capital_saving_vs_separate": 80000000.0,
+        "share": 0.9719427312534458,
+        "ci95": null,
+        "shortfall": 282354.69856614096,
+        "prob_exceed": 0.012046720907534038,
+        "shortfall_per_usd_saved": 0.003529433732076762
+       }
+      ]
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.02,
+      "value": 0.9487564150112597,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.052049276000161626,
+      "per_limit": [
+       {
+        "limit": 80000000.0,
+        "capital_saving_vs_separate": 80000000.0,
+        "share": 0.9487564150112597,
+        "ci95": null,
+        "shortfall": 515690.50158245186,
+        "prob_exceed": 0.02079663085624222,
+        "shortfall_per_usd_saved": 0.006446131269780648
+       }
+      ]
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.25,
+      "value": 0.9481454346065591,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.051927656999851024,
+      "per_limit": [
+       {
+        "limit": 80000000.0,
+        "capital_saving_vs_separate": 80000000.0,
+        "share": 0.9481454346065591,
+        "ci95": null,
+        "shortfall": 521839.1110411068,
+        "prob_exceed": 0.02141149180210771,
+        "shortfall_per_usd_saved": 0.006522988888013835
+       }
+      ]
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.02,
+      "value": 0.9174099676422752,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.07600222299970483,
+      "per_limit": [
+       {
+        "limit": 80000000.0,
+        "capital_saving_vs_separate": 80000000.0,
+        "share": 0.9174099676422752,
+        "ci95": null,
+        "shortfall": 831145.8931225146,
+        "prob_exceed": 0.033159564622845195,
+        "shortfall_per_usd_saved": 0.010389323664031433
+       }
+      ]
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.25,
+      "value": 0.9169341914540684,
+      "ci95": null,
+      "exact": true,
+      "method": "dense",
+      "seconds": 0.07612584500020603,
+      "per_limit": [
+       {
+        "limit": 80000000.0,
+        "capital_saving_vs_separate": 80000000.0,
+        "share": 0.9169341914540684,
+        "ci95": null,
+        "shortfall": 835933.8731436485,
+        "prob_exceed": 0.03363836262495857,
+        "shortfall_per_usd_saved": 0.010449173414295606
+       }
+      ]
+     }
+    ],
+    "worst_cell": {
+     "eq_share": 0.48,
+     "rain_share": 0.25
+    },
+    "best_value": 0.9726585108707118,
+    "headline": "worst cell of the grid",
+    "coupling_bounds": null,
+    "pool": "adb-base",
+    "n": 2,
+    "engine": {
+     "states": 100,
+     "total_mass": 0.9999999999999999,
+     "build_seconds": 0.02346679199990831
+    },
+    "backend": "numpy",
+    "method_requested": "auto"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "pricing": {
+   "risk_margin_multiple": 2.798415335861819,
+   "multiple_by_country": {
+    "KG": 2.6132404181184667,
+    "TJ": 2.9835902536051715
+   },
+   "anchor": "results/finance.json anchor (risk margin / cited expected loss)",
+   "bonds": [
+    {
+     "country": "KG",
+     "expected_loss_year": 1773343.6218201192,
+     "expected_loss_rate": 0.02216679527275149,
+     "indicative_spread": 0.08419869511092853
+    },
+    {
+     "country": "TJ",
+     "expected_loss_year": 1581160.8278312504,
+     "expected_loss_rate": 0.01976451034789063,
+     "indicative_spread": 0.07507381921122738
+    }
+   ],
+   "tranches": [
+    {
+     "attach": 0,
+     "detach": 40000000.0,
+     "width": 40000000.0,
+     "expected_loss_term": 7203668.147844814,
+     "expected_loss_term_ci95": null,
+     "expected_loss_year": 2401222.715948271,
+     "expected_loss_rate": 0.060030567898706776,
+     "indicative_spread": 0.22802102972694202,
+     "risk_margin": 0.16799046182823527,
+     "prob_attach": null,
+     "prob_exhaust": 0.09525583268448673
+    },
+    {
+     "attach": 40000000.0,
+     "detach": 80000000.0,
+     "width": 40000000.0,
+     "expected_loss_term": 2577490.5025431532,
+     "expected_loss_term_ci95": null,
+     "expected_loss_year": 859163.5008477177,
+     "expected_loss_rate": 0.021479087521192944,
+     "indicative_spread": 0.0815864954408175,
+     "risk_margin": 0.06010740791962456,
+     "prob_attach": 0.09525583268448673,
+     "prob_exhaust": 0.016886481946777807
+    },
+    {
+     "attach": 80000000.0,
+     "detach": 120000000.0,
+     "width": 40000000.0,
+     "expected_loss_term": 237765.9711647643,
+     "expected_loss_term_ci95": null,
+     "expected_loss_year": 79255.32372158811,
+     "expected_loss_rate": 0.001981383093039703,
+     "indicative_spread": 0.007526115926819333,
+     "risk_margin": 0.00554473283377963,
+     "prob_attach": 0.012046720907534038,
+     "prob_exhaust": 0.003251331293851867
+    },
+    {
+     "attach": 120000000.0,
+     "detach": 160000000.0,
+     "width": 40000000.0,
+     "expected_loss_term": 44588.72740137666,
+     "expected_loss_term_ci95": null,
+     "expected_loss_year": 14862.90913379222,
+     "expected_loss_rate": 0.0003715727283448055,
+     "indicative_spread": 0.0014113875497329268,
+     "risk_margin": 0.0010398148213881214,
+     "prob_attach": 0.0032513312938518666,
+     "prob_exhaust": 3.163304630917903e-05
+    }
+   ],
+   "pool_expected_loss_term": 10063513.348954108,
+   "stress": {
+    "grid": {
+     "eq_share": [
+      0.075,
+      0.25,
+      0.48
+     ],
+     "rain_share": [
+      0.02,
+      0.25
+     ]
+    },
+    "rows": [
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.02,
+      "tranches": [
+       {
+        "attach": 0,
+        "detach": 40000000.0,
+        "expected_loss_rate": 0.06004470666040407,
+        "indicative_spread": 0.22807473461620312,
+        "spread_vs_base": 1.0002355260360214
+       },
+       {
+        "attach": 40000000.0,
+        "detach": 80000000.0,
+        "expected_loss_rate": 0.02152497590727285,
+        "indicative_spread": 0.08176079859024137,
+        "spread_vs_base": 1.0021364215791118
+       },
+       {
+        "attach": 80000000.0,
+        "detach": 120000000.0,
+        "expected_loss_rate": 0.0019222808557361891,
+        "indicative_spread": 0.0073016210822619216,
+        "spread_vs_base": 0.9701712215516873
+       },
+       {
+        "attach": 120000000.0,
+        "detach": 160000000.0,
+        "expected_loss_rate": 0.00037064781787110926,
+        "indicative_spread": 0.0014078743556053398,
+        "spread_vs_base": 0.9975108225035344
+       }
+      ]
+     },
+     {
+      "eq_share": 0.075,
+      "rain_share": 0.25,
+      "tranches": [
+       {
+        "attach": 0,
+        "detach": 40000000.0,
+        "expected_loss_rate": 0.060030567898706776,
+        "indicative_spread": 0.22802102972694202,
+        "spread_vs_base": 1.0
+       },
+       {
+        "attach": 40000000.0,
+        "detach": 80000000.0,
+        "expected_loss_rate": 0.021479087521192944,
+        "indicative_spread": 0.0815864954408175,
+        "spread_vs_base": 1.0
+       },
+       {
+        "attach": 80000000.0,
+        "detach": 120000000.0,
+        "expected_loss_rate": 0.001981383093039703,
+        "indicative_spread": 0.007526115926819333,
+        "spread_vs_base": 1.0
+       },
+       {
+        "attach": 120000000.0,
+        "detach": 160000000.0,
+        "expected_loss_rate": 0.0003715727283448055,
+        "indicative_spread": 0.0014113875497329268,
+        "spread_vs_base": 1.0
+       }
+      ]
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.02,
+      "tranches": [
+       {
+        "attach": 0,
+        "detach": 40000000.0,
+        "expected_loss_rate": 0.05729269908468091,
+        "indicative_spread": 0.21762146683616837,
+        "spread_vs_base": 0.9543920887330996
+       },
+       {
+        "attach": 40000000.0,
+        "detach": 80000000.0,
+        "expected_loss_rate": 0.02227249131008289,
+        "indicative_spread": 0.08460017256006794,
+        "spread_vs_base": 1.0369384308391643
+       },
+       {
+        "attach": 80000000.0,
+        "detach": 120000000.0,
+        "expected_loss_rate": 0.0035903667759015732,
+        "indicative_spread": 0.013637704222953292,
+        "spread_vs_base": 1.8120507783244872
+       },
+       {
+        "attach": 120000000.0,
+        "detach": 160000000.0,
+        "expected_loss_rate": 0.0007070540706188589,
+        "indicative_spread": 0.002685685025122199,
+        "spread_vs_base": 1.902868581794139
+       }
+      ]
+     },
+     {
+      "eq_share": 0.25,
+      "rain_share": 0.25,
+      "tranches": [
+       {
+        "attach": 0,
+        "detach": 40000000.0,
+        "expected_loss_rate": 0.05727916628728281,
+        "indicative_spread": 0.21757006365099432,
+        "spread_vs_base": 0.9541666569593916
+       },
+       {
+        "attach": 40000000.0,
+        "detach": 80000000.0,
+        "expected_loss_rate": 0.022234785695325526,
+        "indicative_spread": 0.08445695097472548,
+        "spread_vs_base": 1.03518297382917
+       },
+       {
+        "attach": 80000000.0,
+        "detach": 120000000.0,
+        "expected_loss_rate": 0.0036398536121598334,
+        "indicative_spread": 0.01382567578071995,
+        "spread_vs_base": 1.8370266835051157
+       },
+       {
+        "attach": 120000000.0,
+        "detach": 160000000.0,
+        "expected_loss_rate": 0.0007088056465160561,
+        "indicative_spread": 0.002692338237872039,
+        "spread_vs_base": 1.9075825335015202
+       }
+      ]
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.02,
+      "tranches": [
+       {
+        "attach": 0,
+        "detach": 40000000.0,
+        "expected_loss_rate": 0.053664154692601294,
+        "indicative_spread": 0.20383874817043776,
+        "spread_vs_base": 0.8939471434478529
+       },
+       {
+        "attach": 40000000.0,
+        "detach": 80000000.0,
+        "expected_loss_rate": 0.023272240772661948,
+        "indicative_spread": 0.08839763625074785,
+        "spread_vs_base": 1.0834836791693194
+       },
+       {
+        "attach": 80000000.0,
+        "detach": 120000000.0,
+        "expected_loss_rate": 0.00577676081156792,
+        "indicative_spread": 0.021942536858265155,
+        "spread_vs_base": 2.915519382324802
+       },
+       {
+        "attach": 120000000.0,
+        "detach": 160000000.0,
+        "expected_loss_rate": 0.0011494549644530349,
+        "indicative_spread": 0.00436610736486091,
+        "spread_vs_base": 3.0934858152086555
+       }
+      ]
+     },
+     {
+      "eq_share": 0.48,
+      "rain_share": 0.25,
+      "tranches": [
+       {
+        "attach": 0,
+        "detach": 40000000.0,
+        "expected_loss_rate": 0.053651197045831205,
+        "indicative_spread": 0.20378952964622957,
+        "spread_vs_base": 0.8937312926367802
+       },
+       {
+        "attach": 40000000.0,
+        "detach": 80000000.0,
+        "expected_loss_rate": 0.023245298585922607,
+        "indicative_spread": 0.08829529863545549,
+        "spread_vs_base": 1.08222933413661
+       },
+       {
+        "attach": 80000000.0,
+        "detach": 120000000.0,
+        "expected_loss_rate": 0.005813818997013629,
+        "indicative_spread": 0.022083299238181347,
+        "spread_vs_base": 2.9342225728263704
+       },
+       {
+        "attach": 120000000.0,
+        "detach": 160000000.0,
+        "expected_loss_rate": 0.0011522966125167746,
+        "indicative_spread": 0.004376901124445341,
+        "spread_vs_base": 3.101133437994101
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "reading": [
+   "Pr(L > US$80m) over the grid: 1.133% to 3.364%; over ALL couplings: [0%, 8.98%]",
+   "Shared US$80m limit keeps 91.69% (worst cell) to 97.27% of expected payouts"
+  ]
+ },
+ "q3_elt_contingency": {
+  "question": "From an event loss table (the public-data demo event set), what is the chance of simultaneous draws on a contingent facility, how large is the liquidity gap, and who drives it?",
+  "pool": {
+   "input": "data/elt/central_asia_stochastic_elt.csv",
+   "countries": [
+    "KG",
+    "TJ",
+    "UZ",
+    "KZ",
+    "TM"
+   ],
+   "events": 2411,
+   "footprint_edges": [
+    [
+     "KG",
+     "TJ"
+    ],
+    [
+     "KG",
+     "UZ"
+    ],
+    [
+     "KG",
+     "KZ"
+    ],
+    [
+     "KG",
+     "TM"
+    ],
+    [
+     "TJ",
+     "UZ"
+    ],
+    [
+     "TJ",
+     "KZ"
+    ],
+    [
+     "TJ",
+     "TM"
+    ],
+    [
+     "UZ",
+     "KZ"
+    ],
+    [
+     "UZ",
+     "TM"
+    ],
+    [
+     "KZ",
+     "TM"
+    ]
+   ],
+   "note": "illustrative public-data event set, not a vendor model"
+  },
+  "contingency": {
+   "question": {
+    "type": "contingency",
+    "facility": 100000000.0,
+    "trigger": 35000000.0
+   },
+   "value": 0.10925749485093653,
+   "ci95": null,
+   "exact": true,
+   "method": "dense",
+   "paths": null,
+   "seconds": 1.5390669410003284,
+   "extra": {
+    "count_pmf": [
+     0.765702337678208,
+     0.12504016747085647,
+     0.06591998341582071,
+     0.03564670598988164,
+     0.007301209957766036,
+     0.00038959548746814144
+    ],
+    "prob_gap": 0.09226654523219624,
+    "expected_gap": 5718490.57822152,
+    "gap_quantiles": {
+     "p50": 0.0,
+     "p90": 0.0,
+     "p99": 120000000.0
+    },
+    "expected_draws": 23050733.21305788,
+    "attribution": {
+     "basis": "exact",
+     "given": "liquidity gap > 0",
+     "prob_given": 0.09226654523219624,
+     "countries": {
+      "KG": {
+       "prob_draw": 0.8202225247443523,
+       "share_of_draws": 0.3211191622537161,
+       "share_of_eq": 0.3181371940339883,
+       "share_of_rain": 0.0029819682197277653
+      },
+      "TJ": {
+       "prob_draw": 0.7408533303192102,
+       "share_of_draws": 0.29110728396180924,
+       "share_of_eq": 0.2884137568428055,
+       "share_of_rain": 0.0026935271190037563
+      },
+      "UZ": {
+       "prob_draw": 0.5106722838015271,
+       "share_of_draws": 0.1962002254382034,
+       "share_of_eq": 0.19434533612426386,
+       "share_of_rain": 0.0018548893139395126
+      },
+      "KZ": {
+       "prob_draw": 0.3406334846829989,
+       "share_of_draws": 0.13553171665388297,
+       "share_of_eq": 0.13429277653720426,
+       "share_of_rain": 0.0012389401166787448
+      },
+      "TM": {
+       "prob_draw": 0.14489417168647828,
+       "share_of_draws": 0.05604161169238813,
+       "share_of_eq": 0.05551455531323309,
+       "share_of_rain": 0.0005270563791550432
+      }
+     },
+     "peril_share": {
+      "earthquake": 0.9907036188514947,
+      "rain": 0.009296381148504824
+     },
+     "top_pairs": [
+      {
+       "pair": [
+        "KG",
+        "TJ"
+       ],
+       "prob_both_draw": 0.6056943090293972
+      },
+      {
+       "pair": [
+        "TJ",
+        "UZ"
+       ],
+       "prob_both_draw": 0.4478975577416082
+      },
+      {
+       "pair": [
+        "KG",
+        "UZ"
+       ],
+       "prob_both_draw": 0.38036940654137835
+      },
+      {
+       "pair": [
+        "KG",
+        "KZ"
+       ],
+       "prob_both_draw": 0.28935697813896366
+      },
+      {
+       "pair": [
+        "TJ",
+        "KZ"
+       ],
+       "prob_both_draw": 0.1272572956757899
+      }
+     ]
+    },
+    "facility": 100000000.0,
+    "trigger": 35000000.0,
+    "years": 3.0,
+    "definition": "draw_i = L_i if L_i >= trigger_i (any payout when no trigger); gap = max(0, sum draw - facility)",
+    "pool": "central-asia-demo-elt",
+    "n": 5,
+    "engine": {
+     "states": 100000,
+     "total_mass": 1.0000000000000004,
+     "build_seconds": 0.7676042620000771
+    },
+    "backend": "numpy"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "exceedance_160m": {
+   "question": {
+    "type": "exceedance",
+    "threshold": 160000000.0
+   },
+   "value": 0.034927096445035,
+   "ci95": null,
+   "exact": true,
+   "method": "dense",
+   "paths": null,
+   "seconds": 0.7773702350000349,
+   "extra": {
+    "engine": {
+     "states": 100000,
+     "total_mass": 1.0000000000000004,
+     "build_seconds": 0.7772580549999475
+    },
+    "pool": "central-asia-demo-elt",
+    "n": 5,
+    "backend": "numpy"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "pooled_limit": {
+   "question": {
+    "type": "pooled_limit",
+    "limits": [
+     100000000.0,
+     160000000.0,
+     240000000.0
+    ]
+   },
+   "value": 0.7992090104881074,
+   "ci95": null,
+   "exact": true,
+   "method": "dense",
+   "paths": null,
+   "seconds": 0.7768679769997107,
+   "extra": {
+    "expected_loss": 30264044.15340703,
+    "separate_cover_total": 400000000.0,
+    "per_limit": [
+     {
+      "limit": 100000000.0,
+      "capital_saving_vs_separate": 300000000.0,
+      "share": 0.7992090104881074,
+      "ci95": null,
+      "shortfall": 6076747.372194204,
+      "prob_exceed": 0.09649754751139543,
+      "shortfall_per_usd_saved": 0.020255824573980678
+     },
+     {
+      "limit": 160000000.0,
+      "capital_saving_vs_separate": 240000000.0,
+      "share": 0.9315517699145364,
+      "ci95": null,
+      "shortfall": 2071520.257529033,
+      "prob_exceed": 0.034927096445035,
+      "shortfall_per_usd_saved": 0.00863133440637097
+     },
+     {
+      "limit": 240000000.0,
+      "capital_saving_vs_separate": 160000000.0,
+      "share": 0.991368642139379,
+      "ci95": null,
+      "shortfall": 261219.79539768826,
+      "prob_exceed": 0.006617020274899109,
+      "shortfall_per_usd_saved": 0.0016326237212355517
+     }
+    ],
+    "definition": "share = E[min(L, limit)] / E[L] over the term",
+    "pool": "central-asia-demo-elt",
+    "n": 5,
+    "engine": {
+     "states": 100000,
+     "total_mass": 1.0000000000000004,
+     "build_seconds": 0.7716045040001518
+    },
+    "backend": "numpy"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "capital_99": {
+   "question": {
+    "type": "capital_for_reliability",
+    "reliability": 0.99
+   },
+   "value": 220000000.0,
+   "ci95": null,
+   "exact": true,
+   "method": "dense",
+   "paths": null,
+   "seconds": 0.789187308000237,
+   "extra": {
+    "reliability": 0.99,
+    "prob_exceed_capital": 0.008993038643612158,
+    "expected_shortfall_at_capital": 417433.26412563655,
+    "expected_loss": 30264044.15340703,
+    "share_of_claims_paid": 0.9862069569417198,
+    "grid_usd": 2500000.0,
+    "pool": "central-asia-demo-elt",
+    "n": 5,
+    "engine": {
+     "states": 100000,
+     "total_mass": 1.0000000000000004,
+     "build_seconds": 0.7825329669999519
+    },
+    "backend": "numpy"
+   },
+   "provenance": {
+    "engine": "jointtail 0.1.0",
+    "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+    "seed": 0
+   }
+  },
+  "reading": [
+   "Facility US$100.000m, draw trigger US$35m per country: Pr(at least two countries draw) = 10.93%; Pr(gap > 0) = 9.227%; 99% gap quantile US$120.000m",
+   "Joint tail driven by KG, TJ (32.1%, 29.1% of draws); earthquake share 99.07%"
+  ]
+ },
+ "meta": {
+  "description": "The three M4 questions of the ADB Quantum Challenge answered end to end by `python -m jointtail adb-questions`.",
+  "command": "python -m jointtail adb-questions --paths 65536 --seed 0",
+  "units": "US$ and probabilities per 3-year term; shares are of expected claims paid",
+  "engine": "jointtail 0.1.0",
+  "commit": "4b5583f7ba38563eb90fb3bfef005e34a5a747cd",
+  "seed": 0,
+  "paths": 65536,
+  "methods_used": [
+   "dense",
+   "junction",
+   "pair"
+  ],
+  "all_exact": true,
+  "runtime_s": 16.719369450999693,
+  "inputs": {
+   "carec10": "results/wp2_carec.json calibration (via jointtail/presets.json)",
+   "adb-base": "brief Table 1-3 (src/model)",
+   "elt": "data/elt/central_asia_stochastic_elt.csv",
+   "risk_margin_anchor": "results/finance.json"
+  },
+  "caveats": [
+   "Public proxies, not the bond's trigger definitions or payout history; indicative, not a re-pricing.",
+   "The ELT is an illustrative public-data event set, not a vendor model.",
+   "Capital for reliability is on the US$2.5m loss grid of the engine."
+  ]
+ }
+}
