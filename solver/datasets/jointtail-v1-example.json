@@ -1,0 +1,31 @@
+{
+  "schema": "jointtail-v1",
+  "portfolio": {
+    "preset": "adb-base"
+  },
+  "questions": [
+    {
+      "type": "exceedance",
+      "threshold": 80000000
+    },
+    {
+      "type": "joint_exhaustion",
+      "pair": [
+        "KGZ",
+        "TJK"
+      ]
+    },
+    {
+      "type": "pooled_limit",
+      "limits": [
+        80000000,
+        100000000,
+        120000000
+      ]
+    }
+  ],
+  "budget": {
+    "paths": 16384
+  },
+  "seed": 0
+}
