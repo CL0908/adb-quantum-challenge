@@ -1,0 +1,142 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from solver import schema  # noqa: E402
+from solver.qcentroid import run  # noqa: E402
+from solver.engine.terms import DEFAULT_COND, DEFAULT_TIERS  # noqa: E402
+
+NAMES = ["adb-base", "adb-independent", "adb-common-shock", "adb-rain-stress", "adb-rain-cover"]
+EXACT = json.loads((ROOT / "results" / "exact.json").read_text())["scenarios"]
+KEYS = list(EXACT["adb-base"]["values"])
+
+
+def load(name):
+    return json.loads((ROOT / "solver" / "datasets" / f"{name}.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def outputs():
+    return {n: run(load(n), {"paths": 16384, "seed": 3}, {}) for n in NAMES}
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_table5_reproduced(outputs, name):
+    for k in KEYS:
+        assert outputs[name][k] == pytest.approx(EXACT[name]["values"][k], rel=1e-9)
+
+
+def test_base_dataset_exact_content():
+    d = load("adb-base")
+    assert d["track"] == "adb_drb" and d["portfolio_threshold_usd"] == 80000000
+    assert d["earthquake_sublimit_usd"] == [70000000, 70000000]
+
+
+def test_embedded_terms_match_model_code():
+    from src.model.poisson_fit import TAILS, P_TJ_GIVEN_KG, P_KG_GIVEN_TJ
+    assert DEFAULT_TIERS["KGZ"] == tuple(TAILS["KG"]) and DEFAULT_TIERS["TJK"] == tuple(TAILS["TJ"])
+    assert DEFAULT_COND[("KGZ", "TJK")] == P_TJ_GIVEN_KG and DEFAULT_COND[("TJK", "KGZ")] == P_KG_GIVEN_TJ
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_json_serialisable_and_keys(outputs, name):
+    o = json.loads(json.dumps(outputs[name]))
+    for k in ("estimates", "decisions", "inputs_used", "timing", "solver"):
+        assert k in o
+    assert o["solver"]["name"]
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_sampled_within_3_sigma(outputs, name):
+    for k, e in outputs[name]["estimates"].items():
+        for m in ("mc", "exponential_twisting"):
+            r = e[m]
+            if r["stderr"] > 0:
+                assert abs(r["value"] - e["exact"]) <= 3 * r["stderr"], (name, k, m)
+            assert r["ci95"][0] <= r["ci95"][1] and r["paths"] == 16384 and r["seconds"] >= 0
+
+
+def test_decisions_sane(outputs):
+    d = outputs["adb-base"]["decisions"]
+    sh = [d["pooled_limit"][k]["payout_share"] for k in ("80000000", "100000000", "120000000")]
+    assert sh == sorted(sh) and 0.9 < sh[0] < sh[2] <= 1
+    assert d["capital"]["0.95"]["capital_usd"] <= d["capital"]["0.99"]["capital_usd"]
+    c = d["contingency"]
+    assert c["prob_both_countries_draw_same_term"] == pytest.approx(outputs["adb-base"][KEYS[1]])
+    assert c["facility_usd"] == 40e6
+
+
+def test_params_off():
+    o = run(load("adb-base"), {"compare": False, "decisions": False})
+    assert "decisions" not in o and "mc" not in o["estimates"][KEYS[0]]
+
+
+def test_terms_override():
+    d = load("adb-base")
+    d["earthquake_conditional_trigger_probabilities"] = {"TJK_given_KGZ": 0.0, "KGZ_given_TJK": 0.0}
+    o = run(d, {"compare": False, "decisions": False})
+    assert o["inputs_used"]["terms_source"]["conditional"] == "input"
+    assert o[KEYS[1]] < run(load("adb-base"), {"compare": False})[KEYS[1]]
+    d = load("adb-base")
+    d["terms"] = {"earthquake_annual_exceedance_probabilities": {"KGZ": [0.04, 0.03, 0.02, 0.01],
+                                                                 "TJK": [0.04, 0.03, 0.02, 0.01]}}
+    assert run(d, {"compare": False})["inputs_used"]["terms_source"]["tiers"] == "input"
+
+
+def test_jointtail_v1_input():
+    o = run(json.loads((ROOT / "solver/datasets/jointtail-v1-example.json").read_text()), {})
+    assert o[KEYS[2]] == pytest.approx(EXACT["adb-base"]["values"][KEYS[2]], rel=1e-9)
+    assert o["answers"][0]["value"] == pytest.approx(o[KEYS[2]])
+    json.dumps(o)
+
+
+@pytest.mark.parametrize("mutate,msg", [
+    (lambda d: d.update(track="nope"), "unknown track"),
+    (lambda d: d.update(term_years=0), "term_years"),
+    (lambda d: d.update(precipitation_annual_trigger_probability=[1.5, 0.02]), "precipitation_annual"),
+    (lambda d: d.update(earthquake_sublimit_usd=[70e6]), "expected 2 values"),
+    (lambda d: d.update(portfolio_threshold_usd="x"), "portfolio_threshold_usd"),
+    (lambda d: d.update(earthquake_common_rate_multiplier=-1), "earthquake_common_rate_multiplier"),
+    (lambda d: d.update(countries=["KGZ", "KGZ"]), "distinct"),
+    (lambda d: d.update(earthquake_annual_exceedance_probabilities={"KGZ": [0.01, 0.02, 0.03, 0.04], "TJK": [0.04, 0.03, 0.02, 0.01]}), "decreasing"),
+    (lambda d: d.update(countries=["KGZ", "XXX"]), "no earthquake terms"),
+])
+def test_schema_errors(mutate, msg):
+    d = load("adb-base")
+    mutate(d)
+    with pytest.raises(ValueError, match=msg):
+        schema.parse(d)
+
+
+def test_bad_params_and_json_input():
+    with pytest.raises(ValueError):
+        run(load("adb-base"), {"paths": 1})
+    with pytest.raises(ValueError, match="JSON"):
+        schema.parse(5)
+    assert run(json.dumps(load("adb-base")), {"compare": False})[KEYS[0]] > 0
+
+
+def test_n_country_not_implemented():
+    d = load("adb-base")
+    d["countries"] = ["KGZ", "TJK", "UZB"]
+    with pytest.raises(NotImplementedError):
+        run(d, {})
+
+
+def test_built_flat_tree_runs():
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "build_solver.py")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    out = ROOT / "build" / "qcentroid-solver"
+    assert (out / "qcentroid.py").is_file() and (out / "engine" / "model.py").is_file()
+    code = ("import sys,os,json;sys.path.insert(0,os.getcwd());from qcentroid import run;"
+            "o=run(json.load(open('datasets/adb-base.json')),{});print(o['term_joint_attachment_probability'])")
+    p = subprocess.run([sys.executable, "-I", "-c", code], cwd=out, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert float(p.stdout) == pytest.approx(EXACT["adb-base"]["values"][KEYS[1]], rel=1e-9)
