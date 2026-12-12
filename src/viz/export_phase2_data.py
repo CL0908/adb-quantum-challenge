@@ -1,0 +1,399 @@
+"""Phase 2 progress against the organisers' four objectives: frontend/public/data/phase2.json (page /phase2/) and
+docs/phase2/REPORT.md.
+
+Every figure is read from committed results files; only labels and sentence frames are typed here.
+Run: PYTHONPATH=. python -m src.viz.export_phase2_data
+"""
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+R = ROOT / "results"
+P2 = R / "phase2"
+OUT = ROOT / "frontend" / "public" / "data" / "phase2.json"
+REPORT = ROOT / "docs" / "phase2" / "REPORT.md"
+REPO = "https://github.com/CL0908/adb-quantum-challenge/blob/main/"
+
+TARGETS = ["expected_loss", "joint_attachment", "exceedance", "stop_loss", "joint_exhaustion"]
+TARGET_LABEL = {"expected_loss": "Expected loss", "joint_attachment": "Joint attachment", "exceedance": "Pool exceedance",
+                "stop_loss": "Stop-loss", "joint_exhaustion": "Joint exhaustion"}
+SOLVER_KEY = dict(zip(TARGETS, ["term_expected_principal_loss_usd", "term_joint_attachment_probability",
+                                "term_portfolio_loss_exceedance_probability", "term_portfolio_stop_loss_usd",
+                                "term_both_bonds_exhausted_probability"]))
+SCEN_LABEL = {"adb-base": "Base", "adb-independent": "Independent", "adb-common-shock": "Common shock",
+              "adb-rain-stress": "Rain stress", "adb-rain-cover": "Rain cover"}
+BRIEF4 = ["mc", "sobol", "stratified", "importance"]
+METHOD_LABEL = {"mc": "Monte Carlo", "sobol": "Sobol QMC", "stratified": "Stratified", "importance": "Importance (twist)",
+                "smc": "SMC on twist", "twist": "Exponential twisting", "rdpo_cold": "RDPO (cold)",
+                "rdpo_amortised": "RDPO (amortised)", "rdpo_transfer": "RDPO (transfer)"}
+FILES = {
+    "m1": "phase2/bench_benchmark_numpy.json", "m1_before": "phase2/archive/bench_benchmark_numpy_pre_ce_ess.json",
+    "m2": "phase2/dependence_trigger.json", "m2_finance": "finance.json",
+    "m3_platform": "phase2/platform/job_10102_validation.json", "m3_quantum": "phase2/quantum_stage.json",
+    "m3_regional": "phase2/solver_regional.json", "m4": "phase2/adb_questions.json",
+}
+SUITES = ["dense", "scaling", "pools"]
+
+
+def git(*a):
+    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def load(rel):
+    p = R / rel
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def provenance(rel):
+    log = git("log", "-1", "--format=%h %cs", "--", f"results/{rel}")
+    commit, date = (log.split() + [None, None])[:2] if log else ("uncommitted", None)
+    return {"file": f"results/{rel}", "url": REPO + f"results/{rel}", "commit": commit, "date": date}
+
+
+# ---------------------------------------------------------------------------------------------- M1
+def m1():
+    d, before = load(FILES["m1"]), load(FILES["m1_before"])
+    blk = d["M1"]["auto"]
+    cold, amo = blk["all_cells"]["rdpo_cold"], blk["all_cells"]["rdpo_amortised"]
+    cells = []
+    for c in d["cells"]:
+        rr = c["rel_rmse"]
+        best = min(BRIEF4, key=lambda m: rr[m])
+        sc, t = c["cell"].split("|")
+        cells.append({"scenario": sc, "scenario_label": SCEN_LABEL.get(sc, sc), "target": t,
+                      "rel_rmse": {m: rr.get(m) for m in BRIEF4 + ["smc", "rdpo_cold", "rdpo_amortised"]},
+                      "best_brief4": best, "ratio_cold": rr["rdpo_cold"] / rr[best],
+                      "ratio_amortised": rr["rdpo_amortised"] / rr[best], "seconds": c["S_seconds"],
+                      "coverage_cold": c["ci_coverage"]["rdpo_cold"], "reps": c["reps"]})
+    out = {
+        "provenance": [provenance(FILES["m1"]), provenance(FILES["m1_before"])],
+        "machine": d["meta"]["machine"], "versions": d["meta"]["versions"], "protocol": d["protocol"],
+        "criterion": {"cells": blk["M1_criterion"]["cells"], "required": blk["M1_criterion"]["required_wins_vs_brief4"],
+                      "cold": cold["wins_vs_brief4"], "amortised": amo["wins_vs_brief4"],
+                      "cold_time_normalised": blk.get("time_normalised", {}).get("rdpo_cold", {}).get("wins_vs_brief4"),
+                      "cold_before": before["M1"]["auto"]["all_cells"]["rdpo_cold"]["wins_vs_brief4"] if before else None,
+                      "amortised_before": before["M1"]["auto"]["all_cells"]["rdpo_amortised"]["wins_vs_brief4"] if before else None},
+        "by_target": [{"target": t, "label": TARGET_LABEL[t], "cold": cold["wins_vs_brief4_by_target"][t],
+                       "amortised": amo["wins_vs_brief4_by_target"][t]} for t in TARGETS],
+        "vs_twist_cold": cold["vs_twist"], "vs_twist_amortised": amo["vs_twist"],
+        "reps": d["cells"][0]["reps"], "cells": cells, "suites": {},
+        "anchor_paths": d["cells"][0]["size"]["rdpo_cold"],
+    }
+    if before:
+        bc = {c["cell"]: c for c in before["cells"]}
+        out["before_after"] = [{"cell": c["scenario"] + "|" + c["target"], "label": c["scenario_label"],
+                                "before": bc[c["scenario"] + "|" + c["target"]]["rel_rmse"]["rdpo_cold"],
+                                "after": c["rel_rmse"]["rdpo_cold"]} for c in cells if c["target"] == "joint_exhaustion"]
+    for s in SUITES:
+        sd = load(f"phase2/bench_{s}_numpy.json")
+        if not sd:
+            out["suites"][s] = None
+            continue
+        b = next(iter(sd["M1"].values()))
+        main = b.get("all_cells") or b.get("dense_threshold_cells") or {}
+        out["suites"][s] = {"provenance": provenance(f"phase2/bench_{s}_numpy.json"),
+                            "budget_s": next(iter(sd["M1"])), "cells": len(sd["cells"]),
+                            "summary": main, "time_normalised": b.get("time_normalised"),
+                            "rows": [{"cell": c["cell"], "rel_rmse": c["rel_rmse"], "seconds": c["S_seconds"]}
+                                     for c in sd["cells"]]}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- M2
+def m2():
+    d, fin = load(FILES["m2"]), load(FILES["m2_finance"])
+    sh = d["shares"]
+    eq, rain = sh["earthquake"], sh["rain"]
+    rng = d["ranges"]
+    mf = d["meta"]["model_free_range_prob_exceed"]
+    brief_exc = fin["coupling_bounds"]["targets"]["prob_exceed"]["points"]["brief"]["value"]
+    prim = rng["eq_primary__rain_primary"]
+    widest = max(rng.values(), key=lambda r: r["prob_exceed"]["ci95"][1] - r["prob_exceed"]["ci95"][0])
+    widest_key = next(k for k, v in rng.items() if v is widest)
+    return {
+        "provenance": [provenance(FILES["m2"]), provenance(FILES["m2_finance"])],
+        "shares": {
+            "earthquake": {"brief": eq["brief"], "phase1": eq["phase1_loss_years"],
+                           "trigger": {"point": eq["trigger_primary"]["point"], "ci95": eq["trigger_primary"]["ci95"],
+                                       "design": eq["trigger_primary"]["design"]},
+                           "ground_motion": eq["trigger_ground_motion"], "design_envelope_ci95": eq["design_envelope_ci95"]},
+            "rain": {"brief": rain["brief"], "phase1": rain["phase1_stations_q20"],
+                     "trigger": {"point": rain["trigger_primary"]["point"], "ci95": rain["trigger_primary"]["ci95"],
+                                 "config": rain["trigger_primary"]["config"]}},
+        },
+        "prob_exceed_80m": {"brief": brief_exc, "model_free": mf, "primary": prim["prob_exceed"],
+                            "widest_variant": {"key": widest_key, **widest["prob_exceed"]},
+                            "joint_exhaustion_primary": prim["joint_exhaustion"],
+                            "joint_exhaustion_brief": load("exact.json")["scenarios"]["adb-base"]["values"][SOLVER_KEY["joint_exhaustion"]],
+                            "delivered_fraction_primary": prim["delivered_fraction"]},
+        "sources": d["meta"]["sources"], "choices": d["meta"]["choices"],
+    }
+
+
+# ---------------------------------------------------------------------------------------------- M3
+def m3():
+    job, q, reg = load(FILES["m3_platform"]), load(FILES["m3_quantum"]), load(FILES["m3_regional"])
+    v = job["validation"]
+    platform = {"job": 10102, "provenance": provenance(FILES["m3_platform"]), "solver_version": job["solver"]["version"],
+                "runtime": job["solver"]["runtime"], "seeds": v["runs"], "seconds_one_run": job["timing"]["sampling_s"],
+                "seconds_total": job["timing"]["total_s"],
+                "pooled": {m: {k: v["pooled"][m][k] for k in ("covered", "intervals", "coverage", "coverage_ci95",
+                                                              "max_abs_rel_error")} for m in v["pooled"]},
+                "median_half_width": {t: {m: v["targets"][SOLVER_KEY[t]][m]["median_rel_half_width"] for m in v["pooled"]}
+                                      for t in TARGETS}}
+    rows, acc, rep = [], {}, {}
+    for sc, s in q["scenarios"].items():
+        for t in TARGETS:
+            qt = s["quantum"]["targets"][SOLVER_KEY[t]]
+            ideal = qt["runs"][0]
+            rows.append({"scenario": sc, "target": t, "amplitude": qt["amplitude"], "gain": qt["amplitude_gain"],
+                         "covers": ideal["covers_exact"], "rel_error": ideal["rel_error"], "a_calls": ideal["A_calls"],
+                         "rdpo_paths": ideal["classical_paths_same_half_width"]["rdpo"],
+                         "mc_paths": ideal["classical_paths_same_half_width"]["mc"],
+                         "break_even_us": ideal["break_even_seconds_per_A"] * 1e6})
+            for r in qt["runs"]:
+                acc.setdefault(r["two_qubit_error"], []).append(r["guard"] == "accepted")
+                rep.setdefault(r["two_qubit_error"], []).append(r["reported_rel_error"])
+    by_t = {t: [r for r in rows if r["target"] == t] for t in TARGETS}
+    quantum = {"provenance": provenance(FILES["m3_quantum"]), "solver": q["meta"]["solver"],
+               "definition": next(iter(q["scenarios"].values()))["quantum"]["definition"],
+               "eps_rel": next(iter(q["scenarios"].values()))["quantum"]["eps_rel"],
+               "ideal_covered": sum(r["covers"] for r in rows), "cases": len(rows),
+               "ideal_max_rel_error": max(r["rel_error"] for r in rows),
+               "per_target": [{"target": t, "label": TARGET_LABEL[t],
+                               "ratio": [min(r["rdpo_paths"] / r["a_calls"] for r in by_t[t]),
+                                         max(r["rdpo_paths"] / r["a_calls"] for r in by_t[t])],
+                               "mc_ratio": [min(r["mc_paths"] / r["a_calls"] for r in by_t[t]),
+                                            max(r["mc_paths"] / r["a_calls"] for r in by_t[t])],
+                               "gain": [min(r["gain"] for r in by_t[t]), max(r["gain"] for r in by_t[t])],
+                               "a_calls": [min(r["a_calls"] for r in by_t[t]), max(r["a_calls"] for r in by_t[t])]}
+                              for t in TARGETS],
+               "break_even_us": [min(r["break_even_us"] for r in rows), max(r["break_even_us"] for r in rows)],
+               "noise": [{"p2": p, "accepted": sum(a), "cases": len(a), "max_reported_rel_error": max(rep[p])}
+                         for p, a in sorted(acc.items())],
+               "rows": rows}
+    st = load("structured.json")
+    if st:
+        ex = st["scaling"][0]["exceedance"]
+        quantum["ft_seconds_per_call"] = ex["qae_runtime_s"] / ex["qae_calls"]
+        quantum["ft_source"] = provenance("structured.json")
+        quantum["ft_logical_qubits"] = st["scaling"][0]["A"]["logical_qubits"]
+        quantum["ft_toffoli_per_A"] = st["scaling"][0]["A"]["toffoli"]
+        quantum["ft_physical_qubits"] = ex["qae_phys_qubits"]
+    regional = {"provenance": provenance(FILES["m3_regional"]), "solver": reg["meta"]["solver"],
+                "runs": [{"dataset": k, "pool": r["pool"], "n": r["n"], "wall_s": r["wall_s"], "peak_rss_mb": r["peak_rss_mb"],
+                          "questions": len(r["answers"]), "exact": sum(a["exact"] for a in r["answers"]),
+                          "answers": [{"type": a["question"]["type"], "method": a["method"], "exact": a["exact"],
+                                       "value": a["value"] if isinstance(a["value"], (int, float)) else None,
+                                       "ci95": a["ci95"], "seconds": a["seconds"]} for a in r["answers"]]}
+                         for k, r in reg["runs"].items()]}
+    gpu = []
+    for f in sorted(P2.glob("bench_*_jax.json")):
+        dev = json.loads(f.read_text())["meta"].get("backend", {}).get("device")
+        gpu.append({"file": f"results/phase2/{f.name}", "device": dev})
+    return {"platform": platform, "quantum": quantum, "regional": regional,
+            "accelerator_runs": gpu, "gpu_run": any(g["device"] not in (None, "cpu") for g in gpu)}
+
+
+# ---------------------------------------------------------------------------------------------- M4
+def m4():
+    d = load(FILES["m4"])
+    q1, q2, q3 = d["q1_carec_pooled_limit"], d["q2_bond_dependence_stress"], d["q3_elt_contingency"]
+    lim = q1["pooled_limit"]["extra"]["per_limit"]
+    cap = {k: {"dependent": v["value"], "independent": q1["capital_for_reliability_independent_countries"][k]["value"]}
+           for k, v in q1["capital_for_reliability"].items()}
+    exc_tab = q2["exceedance_80m"]["extra"]["table"]
+    pl_tab = q2["pooled_limit_80m"]["extra"]["table"]
+    jx_tab = q2["joint_exhaustion"]["extra"]["table"]
+    c = q3["contingency"]["extra"]
+    att = c["attribution"]["countries"]
+    top = sorted(att.items(), key=lambda kv: -kv[1]["share_of_draws"])[:2]
+    return {
+        "provenance": [provenance(FILES["m4"])], "command": d["meta"]["command"], "all_exact": d["meta"]["all_exact"],
+        "runtime_s": d["meta"]["runtime_s"], "methods_used": d["meta"]["methods_used"],
+        "q1": {"question": q1["question"], "countries": q1["pool"]["countries"],
+               "separate_total": q1["pool"]["separate_covers_total_usd"], "expected_loss": q1["pooled_limit"]["extra"]["expected_loss"],
+               "limits": [{"limit": x["limit"], "share": x["share"], "prob_exceed": x["prob_exceed"]} for x in lim],
+               "capital": cap},
+        "q2": {"question": q2["question"], "grid": q2["pool"]["grid"],
+               "exceedance": [{"eq_share": r["eq_share"], "rain_share": r["rain_share"], "value": r["value"]} for r in exc_tab],
+               "pooled_80m": [{"eq_share": r["eq_share"], "rain_share": r["rain_share"], "value": r["value"]} for r in pl_tab],
+               "joint_exhaustion": [{"eq_share": r["eq_share"], "rain_share": r["rain_share"], "value": r["value"]} for r in jx_tab],
+               "model_free": load(FILES["m2"])["meta"]["model_free_range_prob_exceed"],
+               "spreads": [{"country": b["country"], "el_rate": b["expected_loss_rate"], "spread": b["indicative_spread"]}
+                           for b in q2["pricing"]["bonds"]], "risk_margin_multiple": q2["pricing"]["risk_margin_multiple"]},
+        "q3": {"question": q3["question"], "countries": q3["pool"]["countries"], "events": q3["pool"]["events"],
+               "note": q3["pool"]["note"], "facility": q3["contingency"]["question"]["facility"],
+               "trigger": q3["contingency"]["question"]["trigger"], "prob_two_or_more": q3["contingency"]["value"],
+               "prob_gap": c["prob_gap"], "expected_gap": c["expected_gap"], "gap_p99": c["gap_quantiles"]["p99"],
+               "drivers": [{"country": k, "share": v["share_of_draws"]} for k, v in top],
+               "earthquake_share": c["attribution"]["peril_share"]["earthquake"]},
+    }
+
+
+# ---------------------------------------------------------------------------------------------- report
+def pct(x, d=1):
+    return f"{100 * x:.{d}f}%"
+
+
+def musd(x):
+    return f"US${x / 1e6:,.0f}m" if x >= 1e7 else f"US${x / 1e6:,.1f}m"
+
+
+def report(o):
+    a, b, c, d = o["m1"], o["m2"], o["m3"], o["m4"]
+    cr = a["criterion"]
+    L = [f"# Phase 2 report: progress against the four objectives",
+         "",
+         f"Generated by `PYTHONPATH=. python -m src.viz.export_phase2_data` from the results files listed under each "
+         f"section (data as of {o['asof']['date']}, commit {o['asof']['commit']}). Do not edit numbers by hand: rerun "
+         f"the script. The same numbers feed the site's Phase 2 page (`/phase2/`).",
+         "",
+         "## 1. Benchmark against classical methods (M1)",
+         "",
+         f"Equal CPU time, everything charged: each baseline gets as many paths as it can run in the time RDPO needs "
+         f"to train and estimate at {a['anchor_paths']:,} paths ({a['reps']} replications per cell, one thread, "
+         f"{a['machine']['cpu']}). Relative RMSE against exact values.",
+         "",
+         f"* **RDPO trained inside the budget (cold) beats the best of the brief's four methods in {cr['cold']} of "
+         f"{cr['cells']} cells** (milestone: {cr['required']}); {cr['cold_time_normalised']} of {cr['cells']} when each "
+         f"run is normalised to the same time. With a policy trained once and reused (amortised): {cr['amortised']} of "
+         f"{cr['cells']}.",
+         f"* Before the Phase 2 refit rule (keep refitting at the target level until the weights are spread, found on "
+         f"the QCentroid Platform): {cr['cold_before']} of {cr['cells']} cold, {cr['amortised_before']} amortised.",
+         "* By target: " + "; ".join(f"{t['label']} {t['cold']} cold, {t['amortised']} amortised" for t in a["by_target"]) + ".",
+         f"* Against exponential twisting on the {a['vs_twist_cold']['cells']} threshold cells: median RMSE ratio "
+         f"{a['vs_twist_cold']['median_ratio']:.2f} (cold), {a['vs_twist_amortised']['median_ratio']:.2f} (amortised); "
+         f"within 2x in {a['vs_twist_cold']['within_2x']}/{a['vs_twist_cold']['cells']} cells.",
+         "* Where RDPO does not win: expected loss and joint attachment are common events, where Sobol and stratified "
+         "sampling are cheap and already accurate; RDPO's training cost does not pay off there.",
+         ""]
+    if a.get("before_after"):
+        L += ["Joint exhaustion, relative RMSE of cold RDPO before and after the refit rule:", "",
+              "| scenario | before | after |", "|---|---|---|"]
+        L += [f"| {r['label']} | {pct(r['before'], 2)} | {pct(r['after'], 2)} |" for r in a["before_after"]]
+        L += [""]
+    for s in SUITES:
+        sd = a["suites"].get(s)
+        if not sd:
+            L += [f"* `{s}` suite: not finished yet in this report."]
+            continue
+        cold = sd["summary"].get("rdpo_cold", {})
+        tw = cold.get("vs_twist") or {}
+        L += [f"* `{s}` suite ({sd['cells']} cells, {sd['budget_s']} s budget): cold RDPO best of all methods in "
+              f"{cold.get('wins_vs_all_baselines', '-')}/{cold.get('cells', '-')}; against twisting median ratio "
+              f"{tw.get('median_ratio', float('nan')):.2f}, within 2x in {tw.get('within_2x', '-')}/{tw.get('cells', '-')}."]
+    L += ["", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in a["provenance"]) + "; details in "
+          "`docs/phase2/BENCH.md`.", ""]
+
+    eq, rn, pe = b["shares"]["earthquake"], b["shares"]["rain"], b["prob_exceed_80m"]
+    L += ["## 2. Extreme events across borders (M2)", "",
+          "Trigger-level dependence of the two countries, from public data (gridded rainfall, the USGS catalogue with "
+          "a ground-motion proxy), each with a bootstrap interval:", "",
+          "| shared share | brief | Phase 1 (loss records / stations) | Phase 2 trigger level (95% CI) |", "|---|---|---|---|",
+          f"| earthquake | {pct(eq['brief'])} | {pct(eq['phase1']['point'], 0)} [{pct(eq['phase1']['ci95'][0], 0)}, {pct(eq['phase1']['ci95'][1], 0)}] | "
+          f"{pct(eq['trigger']['point'])} [{pct(eq['trigger']['ci95'][0])}, {pct(eq['trigger']['ci95'][1])}] |",
+          f"| rain | {pct(rn['brief'])} | {pct(rn['phase1']['point'])} [{pct(rn['phase1']['ci95'][0])}, {pct(rn['phase1']['ci95'][1])}] | "
+          f"{pct(rn['trigger']['point'])} [{pct(rn['trigger']['ci95'][0], 2)}, {pct(rn['trigger']['ci95'][1])}] |", "",
+          f"* Pool payout probability Pr(L > US$80m): brief {pct(pe['brief'], 2)}; over all couplings of the brief's "
+          f"marginals [{pct(pe['model_free'][0])}, {pct(pe['model_free'][1], 2)}]; **constrained by the data: median "
+          f"{pct(pe['primary']['median'], 2)}, 95% range [{pct(pe['primary']['ci95'][0], 2)}, {pct(pe['primary']['ci95'][1], 2)}]**, "
+          f"and [{pct(pe['widest_variant']['ci95'][0], 2)}, {pct(pe['widest_variant']['ci95'][1], 2)}] under the widest set "
+          f"of design variants. The milestone asked for a range narrower than the model-free one.",
+          f"* Joint exhaustion under the data-constrained law: median {pe['joint_exhaustion_primary']['median']:.2e} "
+          f"(brief model {pe['joint_exhaustion_brief']:.2e} is inside its 95% range [{pe['joint_exhaustion_primary']['ci95'][0]:.2e}, "
+          f"{pe['joint_exhaustion_primary']['ci95'][1]:.2e}]).",
+          "* These are public proxies of the triggers, not the bond's calculation-agent definitions: indicative, not a "
+          "re-pricing.", "",
+          "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in b["provenance"]) + "; method in `docs/phase2/DATA.md`.", ""]
+
+    pl, qu, rg = c["platform"], c["quantum"], c["regional"]
+    rd = pl["pooled"]["rdpo"]
+    tw = pl["pooled"]["exponential_twisting"]
+    L += ["## 3. Feasibility and scalability (M3)", "",
+          f"* **QCentroid Platform.** The solver runs as a Platform job (1/4 vCPU, 512 MB, 2-minute limit; Python "
+          f"{pl['runtime']['python']}, numpy {pl['runtime']['numpy']}, scipy {pl['runtime']['scipy']}). Job {pl['job']} "
+          f"(solver {pl['solver_version']}) re-ran the three samplers on {pl['seeds']} fresh seeds of the base case: RDPO's "
+          f"intervals contained the exact value {rd['covered']} times in {rd['intervals']} (Wilson 95% "
+          f"[{pct(rd['coverage_ci95'][0])}, {pct(rd['coverage_ci95'][1])}]), worst relative error {pct(rd['max_abs_rel_error'])}; "
+          f"exponential twisting {tw['covered']}/{tw['intervals']}, worst {pct(tw['max_abs_rel_error'])}. One full run "
+          f"took {pl['seconds_one_run']:.1f} s. A local run with the same library versions reproduces the job exactly.",
+          f"* **Regional pools on the Platform.** From solver 0.3.0 the build carries the jointtail library: "
+          + "; ".join(f"{r['pool']} ({r['n']} countries): {r['questions']} questions in {r['wall_s']:.1f} s, "
+                      f"{r['exact']} exact, peak {r['peak_rss_mb']:.0f} MB" for r in rg["runs"])
+          + " (local run with the Platform's library versions; an exact solve over 150 MB of working memory is sampled "
+            "instead).",
+          f"* **Guarded quantum stage (emulated).** Every job also runs Q-RDPO's amplitude-estimation stage on a CPU "
+          f"emulation (no quantum hardware): tilted product-form loading with the amplitude exact from all 100^3 paths, "
+          f"iterative amplitude estimation to {pct(qu['eps_rel'], 0)} relative half-width, a depolarising-noise sweep and "
+          f"a guard that falls back to RDPO. Noise-free, it covers the exact value in {qu['ideal_covered']} of "
+          f"{qu['cases']} cases (worst error {pct(qu['ideal_max_rel_error'], 2)}).",
+          "", "| target | amplitude gain from tilting | RDPO paths per oracle call, same accuracy | plain-MC paths per oracle call |",
+          "|---|---|---|---|"]
+    L += [f"| {t['label']} | {t['gain'][0]:.1f}-{t['gain'][1]:.1f}x | {t['ratio'][0]:.2f}-{t['ratio'][1]:.2f} | "
+          f"{t['mc_ratio'][0]:.3g}-{t['mc_ratio'][1]:.3g} |" for t in qu["per_target"]]
+    L += ["",
+          f"  Against plain Monte Carlo the ideal algorithm needs far fewer oracle calls than samples (the quadratic "
+          f"speed-up); against RDPO, whose per-path variance is already small, the ratio is "
+          f"{min(t['ratio'][0] for t in qu['per_target']):.2f}-{max(t['ratio'][1] for t in qu['per_target']):.1f}, and below one "
+          f"for joint exhaustion. To break even with RDPO on this machine one application of the state preparation "
+          f"would have to take {qu['break_even_us'][0]:.0f}-{qu['break_even_us'][1]:.0f} microseconds"
+          + (f"; the Phase 1 fault-tolerant estimate is about {qu['ft_seconds_per_call']:.2f} s per call "
+             f"({qu['ft_logical_qubits']} logical qubits, {qu['ft_toffoli_per_A']} Toffoli gates per call, "
+             f"~{qu['ft_physical_qubits']:,} physical qubits)" if "ft_seconds_per_call" in qu else "")
+          + ". The guard accepts "
+          + ", ".join(f"{n['accepted']}/{n['cases']} " + ("without noise" if n["p2"] == 0 else f"at two-qubit error {n['p2']:g}")
+                      for n in qu["noise"])
+          + f"; the reported value stays within {pct(max(n['max_reported_rel_error'] for n in qu['noise']), 1)} of the "
+            f"exact one. No quantum advantage is claimed for this bond.",
+          ("* GPU: a GPU run is recorded in " + ", ".join(g["file"] for g in c["accelerator_runs"] if g["device"] != "cpu")
+           if c["gpu_run"] else
+           "* GPU: no GPU was available to the team in this phase; the jax backend ran on CPU only ("
+           + ", ".join(f"`{g['file']}`" for g in c["accelerator_runs"]) + "), so its GPU path is untested."),
+          "", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in (pl["provenance"], qu["provenance"], rg["provenance"]))
+          + "; deployment in `docs/phase2/SOLVER.md`.", ""]
+
+    q1, q2, q3 = d["q1"], d["q2"], d["q3"]
+    ex = [r["value"] for r in q2["exceedance"]]
+    pl80 = [r["value"] for r in q2["pooled_80m"]]
+    L += ["## 4. Real decisions (M4)", "",
+          f"Three ADB questions answered end to end by one command (`{d['command']}`, {d['runtime_s']:.0f} s, "
+          f"{'all exact' if d['all_exact'] else 'partly sampled'}: {', '.join(d['methods_used'])}).", "",
+          f"1. *{q1['question']}* The ten countries' separate covers total {musd(q1['separate_total'])}; expected loss "
+          f"{musd(q1['expected_loss'])} per term. A shared limit of "
+          + "; ".join(f"{musd(x['limit'])} pays {pct(x['share'])} of expected claims "
+                      f"(Pr(L > limit) {pct(x['prob_exceed'], 2)})" for x in q1["limits"][:3])
+          + ". For 99% reliability the pool needs "
+          f"{musd(q1['capital']['0.99']['dependent'])} with dependence against {musd(q1['capital']['0.99']['independent'])} "
+          f"if the countries were independent.",
+          f"2. *{q2['question']}* Over the plausible grid of shared shares, Pr(L > US$80m) runs from {pct(min(ex), 2)} to "
+          f"{pct(max(ex), 2)} (all couplings: [{pct(q2['model_free'][0])}, {pct(q2['model_free'][1], 2)}]); a shared "
+          f"US$80m limit keeps {pct(min(pl80))}-{pct(max(pl80))} of expected payouts. Indicative spreads at the issued "
+          f"notes' risk-margin multiple ({q2['risk_margin_multiple']:.2f}x expected loss): "
+          + ", ".join(f"{s['country']} {pct(s['spread'], 2)}" for s in q2["spreads"]) + ".",
+          f"3. *{q3['question']}* For a {musd(q3['facility'])} facility drawn when a country's loss reaches "
+          f"{musd(q3['trigger'])}: Pr(at least two countries draw in the same term) = {pct(q3['prob_two_or_more'], 2)}, "
+          f"Pr(liquidity gap) = {pct(q3['prob_gap'], 2)}, 99% gap quantile {musd(q3['gap_p99'])}; the joint tail is driven by "
+          + " and ".join(f"{x['country']} ({pct(x['share'])} of draws)" for x in q3["drivers"])
+          + f", {pct(q3['earthquake_share'])} earthquake. ({q3['note']}.)",
+          "", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in d["provenance"]) + "; API in "
+          "`docs/phase2/JOINTTAIL.md`.", ""]
+    return "\n".join(L) + "\n"
+
+
+def main():
+    o = {"m1": m1(), "m2": m2(), "m3": m3(), "m4": m4()}
+    provs = [p for k in ("m1", "m2", "m4") for p in o[k]["provenance"]] + \
+            [o["m3"][k]["provenance"] for k in ("platform", "quantum", "regional")]
+    dated = [p for p in provs if p["date"]]
+    latest = max(dated, key=lambda p: p["date"]) if dated else {"date": None, "commit": None}
+    o["asof"] = {"date": latest["date"], "commit": latest["commit"], "uncommitted": [p["file"] for p in provs if not p["date"]]}
+    OUT.write_text(json.dumps(o, indent=1))
+    REPORT.write_text(report(o))
+    return o
+
+
+if __name__ == "__main__":
+    o = main()
+    print("wrote", OUT, "and", REPORT, "asof", o["asof"])

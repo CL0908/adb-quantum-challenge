@@ -132,6 +132,7 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
   back to RDPO. On the five brief datasets (`results/phase2/quantum_stage.json`, Platform library versions): the
   noise-free estimate covers the exact value for all 25 targets; for the same half-width RDPO needs 0.45-18 times as
   many paths as the ideal algorithm needs applications of A (joint exhaustion 0.45-0.96: RDPO's per-path variance is
-  already close to zero), so one application of A would have to take 8-134 microseconds to break even. With noise the
+  already close to zero), so one application of A would have to take some tens of microseconds to break even
+  (`break_even_seconds_per_A`, which scales with this machine's RDPO time). With noise the
   guard accepts 24 of 25 estimates at a two-qubit error of 1e-5, 7 of 25 at 1e-4 and none at 1e-3, and the reported
   value stays within 1.6% of the exact one.

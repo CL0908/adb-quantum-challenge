@@ -1,0 +1,317 @@
+{
+ "meta": {
+  "command": "python tools/solver_regional.py",
+  "note": "each dataset in a fresh interpreter with the solver's default parameters; wall time includes imports; peak memory is the process's maximum resident set",
+  "solver": {
+   "name": "adb-drb-joint-tail",
+   "version": "0.3.0",
+   "runtime": {
+    "python": "3.13.18",
+    "numpy": "2.3.3",
+    "scipy": "1.16.2",
+    "blas_single_thread": [
+     "libscipy_openblas64_-8fb3d286.so",
+     "libscipy_openblas-b75cc656.so"
+    ]
+   },
+   "engine": "jointtail 0.1.0"
+  }
+ },
+ "runs": {
+  "jointtail-v1-carec10": {
+   "pool": "carec10",
+   "countries": [
+    "GE",
+    "AZ",
+    "TM",
+    "KZ",
+    "UZ",
+    "AF",
+    "PK",
+    "TJ",
+    "KG",
+    "MN"
+   ],
+   "n": 10,
+   "budget": {
+    "paths": 16384,
+    "exact_seconds": 10.0
+   },
+   "guards": {
+    "max_junction_mb": 150,
+    "time_limit_s": 75.0
+   },
+   "wall_s": 0.8447212949999994,
+   "peak_rss_mb": 106.6328125,
+   "skipped": [],
+   "answers": [
+    {
+     "question": {
+      "type": "expected_loss"
+     },
+     "value": 35271647.09486749,
+     "ci95": null,
+     "exact": true,
+     "method": "pair",
+     "paths": null,
+     "seconds": 0.03375714200001312,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "exceedance",
+      "threshold": 120000000.0
+     },
+     "value": 0.06529311246660299,
+     "ci95": null,
+     "exact": true,
+     "method": "junction",
+     "paths": null,
+     "seconds": 0.013446053999814467,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "stop_loss",
+      "threshold": 120000000.0
+     },
+     "value": 2187383.6852706415,
+     "ci95": null,
+     "exact": true,
+     "method": "junction",
+     "paths": null,
+     "seconds": 0.012449322000065877,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "joint_exhaustion",
+      "pair": [
+       "GE",
+       "AZ"
+      ]
+     },
+     "value": 9.942843995106882e-07,
+     "ci95": null,
+     "exact": true,
+     "method": "pair",
+     "paths": null,
+     "seconds": 0.003069530000175291,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "pooled_limit",
+      "limits": [
+       80000000.0,
+       120000000.0,
+       160000000.0
+      ]
+     },
+     "value": 0.8219072200997108,
+     "ci95": null,
+     "exact": true,
+     "method": "junction",
+     "paths": null,
+     "seconds": 0.07451198699982342,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "capital_for_reliability",
+      "reliability": 0.99
+     },
+     "value": 180000000.0,
+     "ci95": null,
+     "exact": true,
+     "method": "junction",
+     "paths": null,
+     "seconds": 0.07838730399998894,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "contingency",
+      "facility": 40000000.0
+     },
+     "value": 0.3719920576626617,
+     "ci95": null,
+     "exact": true,
+     "method": "junction",
+     "paths": null,
+     "seconds": 0.22623828399991908,
+     "router_notes": []
+    }
+   ]
+  },
+  "jointtail-v1-asia-pacific28": {
+   "pool": "asia-pacific28",
+   "countries": [
+    "SB",
+    "PG",
+    "ID",
+    "TL",
+    "AZ",
+    "GE",
+    "AM",
+    "KZ",
+    "KG",
+    "VN",
+    "UZ",
+    "TJ",
+    "TM",
+    "LA",
+    "TH",
+    "AF",
+    "MM",
+    "PK",
+    "NP",
+    "BD",
+    "IN",
+    "BT",
+    "TO",
+    "VU",
+    "PH",
+    "MY",
+    "MN",
+    "FJ"
+   ],
+   "n": 28,
+   "budget": {
+    "paths": 16384,
+    "exact_seconds": 10.0
+   },
+   "guards": {
+    "max_junction_mb": 150,
+    "time_limit_s": 75.0
+   },
+   "wall_s": 2.4033723100001225,
+   "peak_rss_mb": 260.75390625,
+   "skipped": [],
+   "answers": [
+    {
+     "question": {
+      "type": "expected_loss"
+     },
+     "value": 141091018.13049567,
+     "ci95": null,
+     "exact": true,
+     "method": "pair",
+     "paths": null,
+     "seconds": 0.19267150499990748,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "exceedance",
+      "threshold": 400000000.0
+     },
+     "value": 0.00595781812774974,
+     "ci95": [
+      0.00576950264603206,
+      0.00614613360946742
+     ],
+     "exact": false,
+     "method": "twist",
+     "paths": 16384,
+     "seconds": 0.05083798200030287,
+     "router_notes": [
+      "junction: junction solve would take ~14s (> 10s)"
+     ]
+    },
+    {
+     "question": {
+      "type": "stop_loss",
+      "threshold": 400000000.0
+     },
+     "value": 256622.82429618298,
+     "ci95": [
+      250462.99107046184,
+      262782.65752190416
+     ],
+     "exact": false,
+     "method": "twist",
+     "paths": 16384,
+     "seconds": 0.042697524999766756,
+     "router_notes": [
+      "junction: junction solve would take ~14s (> 10s)"
+     ]
+    },
+    {
+     "question": {
+      "type": "joint_exhaustion",
+      "pair": [
+       "SB",
+       "PG"
+      ]
+     },
+     "value": 5.5506861740670665e-06,
+     "ci95": null,
+     "exact": true,
+     "method": "pair",
+     "paths": null,
+     "seconds": 0.007539362999978039,
+     "router_notes": []
+    },
+    {
+     "question": {
+      "type": "pooled_limit",
+      "limits": [
+       200000000.0,
+       300000000.0,
+       400000000.0
+      ]
+     },
+     "value": 0.8999303772363717,
+     "ci95": [
+      0.897971042165136,
+      0.9018897123076073
+     ],
+     "exact": false,
+     "method": "twist",
+     "paths": 49152,
+     "seconds": 0.41512202900003103,
+     "router_notes": [
+      "junction: junction solve would need ~188 MB (> 150 MB)"
+     ]
+    },
+    {
+     "question": {
+      "type": "capital_for_reliability",
+      "reliability": 0.99
+     },
+     "value": 377500000.0,
+     "ci95": [
+      367500000.0,
+      382500000.0
+     ],
+     "exact": false,
+     "method": "mc",
+     "paths": 16384,
+     "seconds": 0.32379306499979066,
+     "router_notes": [
+      "junction: junction solve would take ~20s (> 10s)"
+     ]
+    },
+    {
+     "question": {
+      "type": "contingency",
+      "facility": 150000000.0
+     },
+     "value": 0.94891357421875,
+     "ci95": [
+      0.9454356791680407,
+      0.952181002701767
+     ],
+     "exact": false,
+     "method": "mc",
+     "paths": 16384,
+     "seconds": 0.9708114310001292,
+     "router_notes": [
+      "junction: junction solve too large for the exact budget"
+     ]
+    }
+   ]
+  }
+ }
+}
