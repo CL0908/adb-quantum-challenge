@@ -24,7 +24,7 @@ Joint exhaustion, relative RMSE of cold RDPO before and after the refit rule:
 
 * `dense` suite (10 cells, 2.0 s budget): cold RDPO best of all methods in 0/10; against twisting median ratio 63.33, within 2x in 0/10.
 * `scaling` suite (16 cells, 2.0 s budget): cold RDPO best of all methods in 3/16; against twisting median ratio 14.30, within 2x in 3/16.
-* `pools` suite (9 cells, auto s budget): cold RDPO best of all methods in 2/9; against twisting median ratio 3.95, within 2x in 1/7.
+* `pools` suite (9 cells, each cell's budget is RDPO's time at its anchor): cold RDPO best of all methods in 2/9; against twisting median ratio 3.95, within 2x in 1/7.
 
 **Milestone M1.** Benchmark part met (11 of 25 against 10 required). Dense part (within 2x of twisting on the dense threshold cells) not met: 0 of 10. On these graphs (exceedance probabilities 9.3e-13 to 4.7e-06) RDPO's training does not reach the target level inside the budget, and in the same CPU time twisting runs 340 times as many paths (median); see BENCH.md, "Dense cells".
 

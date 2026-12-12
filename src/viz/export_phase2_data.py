@@ -355,7 +355,8 @@ def report(o):
             continue
         cold = sd["summary"].get("rdpo_cold", {})
         tw = cold.get("vs_twist") or {}
-        L += [f"* `{s}` suite ({sd['cells']} cells, {sd['budget_s']} s budget): cold RDPO best of all methods in "
+        bud = "each cell's budget is RDPO's time at its anchor" if sd["budget_s"] == "auto" else f"{sd['budget_s']} s budget"
+        L += [f"* `{s}` suite ({sd['cells']} cells, {bud}): cold RDPO best of all methods in "
               f"{cold.get('wins_vs_all_baselines', '-')}/{cold.get('cells', '-')}; against twisting median ratio "
               f"{tw.get('median_ratio', float('nan')):.2f}, within 2x in {tw.get('within_2x', '-')}/{tw.get('cells', '-')}."]
     dn = (a["suites"].get("dense") or {}).get("summary", {}).get("rdpo_cold", {}).get("vs_twist")

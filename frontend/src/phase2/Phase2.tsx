@@ -240,7 +240,7 @@ function M1Band({ m1 }: { m1: M1 }) {
                 {s && cold ? (
                   <>
                     <b>{cold.wins_vs_all_baselines} of {cold.cells}</b>
-                    <small>cells won by RDPO trained in budget ({s.budget_s} s per cell){tw ? `; against twisting its error is ${times(tw.median_ratio >= 1 ? tw.median_ratio : 1 / tw.median_ratio)}× ${tw.median_ratio >= 1 ? 'larger' : 'smaller'} (median), within 2× in ${tw.within_2x} of ${tw.cells}` : ''}{s.twist_paths_per_rdpo_path ? `; twisting runs ${s.twist_paths_per_rdpo_path.toFixed(0)} times as many paths in the same time` : ''}</small>
+                    <small>cells won by RDPO trained in budget ({s.budget_s === 'auto' ? 'budget: RDPO’s time per cell' : `${s.budget_s} s per cell`}){tw ? `; against twisting its error is ${times(tw.median_ratio >= 1 ? tw.median_ratio : 1 / tw.median_ratio)}× ${tw.median_ratio >= 1 ? 'larger' : 'smaller'} (median), within 2× in ${tw.within_2x} of ${tw.cells}` : ''}{s.twist_paths_per_rdpo_path ? `; twisting runs ${s.twist_paths_per_rdpo_path.toFixed(0)} times as many paths in the same time` : ''}</small>
                   </>
                 ) : <small className="run">Running; this card fills in when the suite finishes.</small>}
               </div>
