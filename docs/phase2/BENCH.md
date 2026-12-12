@@ -96,6 +96,12 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 | dense | numpy | 2.0 s | rdpo_cold (time-normalised) | - | 0/10 | 68.82, 0/10, 0/10 |
 | dense | numpy | 2.0 s | rdpo_amortised (time-normalised) | - | 0/10 | 51.56, 0/10, 0/10 |
 | dense | numpy | 2.0 s | rdpo_transfer (time-normalised) | - | 0/10 | 24.38, 0/10, 0/10 |
+| scaling | numpy | 2.0 s | rdpo_cold | - | 3/16 | 14.30, 3/16, 3/16 |
+| scaling | numpy | 2.0 s | rdpo_amortised | - | 6/16 | 1.40, 11/16, 6/16 |
+| scaling | numpy | 2.0 s | rdpo_transfer | - | 2/16 | 5.73, 4/16, 2/16 |
+| scaling | numpy | 2.0 s | rdpo_cold (time-normalised) | - | 2/16 | 13.93, 3/16, 2/16 |
+| scaling | numpy | 2.0 s | rdpo_amortised (time-normalised) | - | 6/16 | 1.45, 11/16, 6/16 |
+| scaling | numpy | 2.0 s | rdpo_transfer (time-normalised) | - | 2/16 | 5.18, 3/16, 2/16 |
 <!-- END:m1 -->
 
 ### Benchmark suite, relative RMSE at equal time (numpy backend; best per row in bold)
@@ -182,7 +188,24 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 ### Scaling threshold cells (budget 2 s)
 
 <!-- BEGIN:scaling_numpy -->
-(not run)
+| cell | budget s | twist | rdpo_cold | rdpo_transfer | rdpo_amortised |
+|---|---|---|---|---|---|
+| ring2-exceedance | 2 | 0.000624 | **9.67e-05** | 0.00015 | 0.000106 |
+| ring2-stop_loss | 2 | 0.00036 | 0.000133 | **9.44e-05** | 9.72e-05 |
+| ring8-exceedance | 2 | **0.00136** | 0.00837 | 0.00565 | 0.00193 |
+| ring8-stop_loss | 2 | **0.000712** | 0.00621 | 0.00646 | 0.00232 |
+| ring16-exceedance | 2 | **0.00597** | 0.374 | 0.0216 | 0.007 |
+| ring16-stop_loss | 2 | **0.00572** | 0.398 | 0.0112 | 0.00785 |
+| ring20-exceedance | 2 | **0.00617** | 0.914 | 0.11 | 0.0128 |
+| ring20-stop_loss | 2 | **0.00562** | 0.769 | 0.036 | 0.00814 |
+| ring28-exceedance | 2 | **0.0188** | 0.922 | 1 | 1 |
+| ring28-stop_loss | 2 | **0.0178** | 0.89 | 1 | 1 |
+| complete4-exceedance | 2 | 0.00164 | 0.00158 | 0.00192 | **0.000925** |
+| complete4-stop_loss | 2 | 0.000748 | 0.00245 | 0.00244 | **0.000591** |
+| complete6-exceedance | 2 | 0.0021 | 0.0297 | 0.0106 | **0.00151** |
+| complete6-stop_loss | 2 | **0.00163** | 0.0228 | 0.0144 | 0.00236 |
+| complete7-exceedance | 2 | 0.00243 | 0.0487 | 0.018 | **0.00129** |
+| complete7-stop_loss | 2 | **0.00234** | 0.0339 | 0.0198 | 0.00564 |
 <!-- END:scaling_numpy -->
 
 ### Data-calibrated pools (auto budget)
@@ -230,6 +253,13 @@ The counts, the comparison with exponential twisting and the before/after figure
   used for the milestone. No GPU run has been made yet (see below).
 * **Dense, scaling, pools, throughput and per-query** sections read "(not run)" until those suites finish; the same
   command fills them.
+
+### Pool-size scaling
+
+Not part of the M1 criterion, but the same story by pool size: RDPO trained in budget is the best method only on the
+smallest pools and falls further behind twisting as the ring grows, failing outright on the largest one; a reused
+(amortised) policy stays within 2x of twisting in most cells, but it fails on the largest ring too, because the policy
+it reuses was trained the same way. The counts are in `REPORT.md`.
 
 ### Dense cells
 
