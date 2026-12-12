@@ -84,46 +84,135 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 ### M1 table
 
 <!-- BEGIN:m1 -->
+| suite | backend | budget | variant | wins vs brief's four | wins vs all baselines | vs twisting (median ratio, within 2x, wins) |
+|---|---|---|---|---|---|---|
+| benchmark | numpy | auto | rdpo_cold | 11/25 | 7/25 | 1.00, 10/10, 5/10 |
+| benchmark | numpy | auto | rdpo_amortised | 16/25 | 16/25 | 0.24, 10/10, 10/10 |
+| benchmark | jax | auto | rdpo_cold | 6/25 | 4/25 | 1.38, 8/10, 0/10 |
+| benchmark | jax | auto | rdpo_amortised | 13/25 | 12/25 | 0.54, 9/10, 9/10 |
 <!-- END:m1 -->
 
 ### Benchmark suite, relative RMSE at equal time (numpy backend; best per row in bold)
 
 <!-- BEGIN:benchmark_numpy -->
+| cell | budget s | mc | sobol | stratified | importance | twist | smc | rdpo_cold | rdpo_amortised |
+|---|---|---|---|---|---|---|---|---|---|
+| adb-base|expected_loss | 0.0477 | 0.00232 | **0.000122** | 0.000899 | 0.00209 | - | 0.0029 | 0.00277 | 0.0011 |
+| adb-base|joint_attachment | 0.0351 | 0.00578 | **0.000774** | 0.00386 | 0.00668 | - | 0.00942 | 0.00344 | 0.00172 |
+| adb-base|exceedance | 0.0518 | 0.0093 | 0.00172 | 0.005 | 0.00708 | 0.00364 | 0.00655 | 0.00236 | **0.000623** |
+| adb-base|stop_loss | 0.0518 | 0.0167 | 0.0022 | 0.00725 | 0.00841 | 0.00278 | 0.00304 | 0.00228 | **0.000639** |
+| adb-base|joint_exhaustion | 0.0564 | 0.185 | 0.191 | 0.122 | 0.0528 | - | 0.0257 | 0.00621 | **0.00104** |
+| adb-independent|expected_loss | 0.0467 | 0.00185 | **7.81e-05** | 0.001 | 0.00216 | - | 0.00248 | 0.0018 | 0.000503 |
+| adb-independent|joint_attachment | 0.0449 | 0.00677 | 0.00156 | 0.00446 | 0.0051 | - | 0.011 | 0.00331 | **0.00034** |
+| adb-independent|exceedance | 0.0431 | 0.0139 | 0.00269 | 0.00651 | 0.00579 | 0.00342 | 0.00495 | 0.00353 | **0.000474** |
+| adb-independent|stop_loss | 0.0441 | 0.0189 | 0.00403 | 0.00852 | 0.00746 | 0.00238 | 0.00288 | 0.00312 | **0.000426** |
+| adb-independent|joint_exhaustion | 0.0455 | 0.798 | 0.689 | 0.395 | 0.126 | - | 0.0586 | 0.00245 | **0.00102** |
+| adb-common-shock|expected_loss | 0.0479 | 0.00232 | **0.000121** | 0.000892 | 0.00155 | - | 0.00359 | 0.00252 | 0.000777 |
+| adb-common-shock|joint_attachment | 0.0367 | 0.00622 | **0.00123** | 0.00247 | 0.00663 | - | 0.00814 | 0.00311 | 0.00145 |
+| adb-common-shock|exceedance | 0.0506 | 0.00786 | 0.00138 | 0.00522 | 0.00578 | 0.00239 | 0.00561 | 0.00233 | **0.000517** |
+| adb-common-shock|stop_loss | 0.0487 | 0.00996 | 0.00189 | 0.00489 | 0.00678 | 0.00215 | 0.00308 | 0.00188 | **0.000539** |
+| adb-common-shock|joint_exhaustion | 0.0534 | 0.144 | 0.132 | 0.0641 | 0.0342 | - | 0.035 | 0.0179 | **0.00152** |
+| adb-rain-stress|expected_loss | 0.045 | 0.0031 | **0.000137** | 0.00128 | 0.00169 | - | 0.00364 | 0.00263 | 0.000842 |
+| adb-rain-stress|joint_attachment | 0.0402 | 0.00396 | **0.000791** | 0.00261 | 0.00593 | - | 0.00651 | 0.00362 | 0.00149 |
+| adb-rain-stress|exceedance | 0.0525 | 0.0119 | 0.00246 | 0.00556 | 0.00518 | 0.00257 | 0.00491 | 0.00187 | **0.000692** |
+| adb-rain-stress|stop_loss | 0.0532 | 0.013 | 0.00265 | 0.00665 | 0.00567 | 0.00208 | 0.00364 | 0.00242 | **0.000819** |
+| adb-rain-stress|joint_exhaustion | 0.0592 | 0.116 | 0.119 | 0.101 | 0.044 | - | 0.0201 | 0.00579 | **0.00131** |
+| adb-rain-cover|expected_loss | 0.045 | 0.00208 | **0.000144** | 0.000819 | 0.00214 | - | 0.0037 | 0.00338 | 0.00172 |
+| adb-rain-cover|joint_attachment | 0.0362 | 0.00532 | **0.00102** | 0.0029 | 0.0052 | - | 0.0081 | 0.00363 | 0.00186 |
+| adb-rain-cover|exceedance | 0.0545 | 0.0163 | 0.00396 | 0.00556 | 0.00741 | 0.0028 | 0.00462 | 0.00297 | **0.000948** |
+| adb-rain-cover|stop_loss | 0.0554 | 0.0147 | 0.00282 | 0.00638 | 0.00741 | 0.00196 | 0.00345 | 0.00227 | **0.000595** |
+| adb-rain-cover|joint_exhaustion | 0.0579 | 0.183 | 0.181 | 0.119 | 0.056 | - | 0.0172 | 0.00273 | **0.000935** |
 <!-- END:benchmark_numpy -->
 
 ### Benchmark suite on the jax backend (CPU)
 
 <!-- BEGIN:benchmark_jax -->
+| cell | budget s | mc | sobol | stratified | importance | twist | twist_dev | smc | rdpo_cold | rdpo_amortised |
+|---|---|---|---|---|---|---|---|---|---|---|
+| adb-base|expected_loss | 0.0621 | 0.00222 | **7.44e-05** | 0.000816 | 0.00178 | - | - | 0.0029 | 0.00349 | 0.00582 |
+| adb-base|joint_attachment | 0.0664 | 0.00423 | **0.000663** | 0.00229 | 0.0056 | - | - | 0.00826 | 0.00476 | 0.00492 |
+| adb-base|exceedance | 0.0747 | 0.00715 | 0.00176 | 0.00507 | 0.00513 | 0.00283 | 0.0035 | 0.00477 | 0.00284 | **0.00165** |
+| adb-base|stop_loss | 0.0852 | 0.00798 | 0.00173 | 0.00413 | 0.00448 | **0.00169** | 0.0017 | 0.00313 | 0.00362 | 0.0037 |
+| adb-base|joint_exhaustion | 0.0811 | 0.204 | 0.14 | 0.101 | 0.0575 | - | - | **0.0237** | 0.0306 | 0.0488 |
+| adb-independent|expected_loss | 0.0599 | 0.00198 | **8.36e-05** | 0.000676 | 0.00176 | - | - | 0.0025 | 0.00235 | 0.00104 |
+| adb-independent|joint_attachment | 0.0543 | 0.00594 | **0.00118** | 0.00374 | 0.00535 | - | - | 0.00784 | 0.00549 | 0.00142 |
+| adb-independent|exceedance | 0.0603 | 0.0127 | 0.00281 | 0.00619 | 0.0048 | 0.00326 | 0.00299 | 0.0059 | 0.0049 | **0.00116** |
+| adb-independent|stop_loss | 0.0571 | 0.0183 | 0.00407 | 0.0112 | 0.00749 | 0.00214 | 0.00271 | 0.0026 | 0.00264 | **0.00145** |
+| adb-independent|joint_exhaustion | 0.0658 | 0.612 | 0.578 | 0.215 | 0.135 | - | - | 0.0327 | **0.00244** | 0.00261 |
+| adb-common-shock|expected_loss | 0.0545 | 0.00201 | **8e-05** | 0.000757 | 0.00152 | - | - | 0.00292 | 0.00308 | 0.00289 |
+| adb-common-shock|joint_attachment | 0.0447 | 0.00538 | **0.00112** | 0.0022 | 0.00581 | - | - | 0.00743 | 0.00434 | 0.00425 |
+| adb-common-shock|exceedance | 0.0623 | 0.00764 | **0.00149** | 0.00431 | 0.00544 | 0.00255 | 0.00379 | 0.00491 | 0.003 | 0.0021 |
+| adb-common-shock|stop_loss | 0.0578 | 0.00917 | 0.00132 | 0.00599 | 0.00616 | 0.00213 | 0.00233 | 0.00313 | 0.00268 | **0.00119** |
+| adb-common-shock|joint_exhaustion | 0.0704 | 0.153 | 0.115 | 0.0724 | 0.0334 | - | - | 0.0247 | 0.0183 | **0.00174** |
+| adb-rain-stress|expected_loss | 0.051 | 0.00218 | **9.84e-05** | 0.00107 | 0.0016 | - | - | 0.00294 | 0.00366 | 0.00149 |
+| adb-rain-stress|joint_attachment | 0.0639 | 0.00388 | **0.000693** | 0.00243 | 0.00543 | - | - | 0.00587 | 0.00357 | 0.00195 |
+| adb-rain-stress|exceedance | 0.0673 | 0.0102 | 0.0018 | 0.00472 | 0.00536 | 0.00316 | 0.00316 | 0.00424 | 0.00352 | **0.00121** |
+| adb-rain-stress|stop_loss | 0.0747 | 0.012 | 0.00169 | 0.0059 | 0.00461 | 0.00156 | 0.00239 | 0.00358 | 0.00333 | **0.000817** |
+| adb-rain-stress|joint_exhaustion | 0.0771 | 0.118 | 0.0994 | 0.0825 | 0.0376 | - | - | 0.0154 | 0.00981 | **0.00231** |
+| adb-rain-cover|expected_loss | 0.0587 | 0.00174 | **0.000101** | 0.000741 | 0.00163 | - | - | 0.00303 | 0.00355 | 0.00126 |
+| adb-rain-cover|joint_attachment | 0.0541 | 0.00509 | **0.000638** | 0.00254 | 0.00398 | - | - | 0.00492 | 0.00506 | 0.00172 |
+| adb-rain-cover|exceedance | 0.0632 | 0.0124 | 0.00379 | 0.00618 | 0.00617 | 0.00257 | 0.00197 | 0.00335 | 0.00388 | **0.000948** |
+| adb-rain-cover|stop_loss | 0.0721 | 0.0123 | 0.00275 | 0.00758 | 0.00676 | 0.00202 | 0.00235 | 0.00311 | 0.0034 | **0.000697** |
+| adb-rain-cover|joint_exhaustion | 0.0802 | 0.167 | 0.155 | 0.0857 | 0.0498 | - | - | 0.0143 | 0.00359 | **0.00173** |
 <!-- END:benchmark_jax -->
 
 ### Dense threshold cells (budget 2 s)
 
 <!-- BEGIN:dense_numpy -->
+(not run)
 <!-- END:dense_numpy -->
 
 ### Scaling threshold cells (budget 2 s)
 
 <!-- BEGIN:scaling_numpy -->
+(not run)
 <!-- END:scaling_numpy -->
 
 ### Data-calibrated pools (auto budget)
 
 <!-- BEGIN:pools_numpy -->
+(not run)
 <!-- END:pools_numpy -->
 
 ### Speed of the backends (one thread, CPU time)
 
 <!-- BEGIN:throughput -->
+(not run)
 <!-- END:throughput -->
 
 ### Per query at equal paths, and what a query costs (cold / warm / amortised)
 
 <!-- BEGIN:per_query_numpy -->
+(not run)
 <!-- END:per_query_numpy -->
 
 ## How to read it
 
-READING_PLACEHOLDER
+Each row is one cell: a scenario and a target of the two-country bond. Every method gets the same CPU time S, the time
+RDPO needs to train and estimate at 16,384 paths in that cell, and the table gives its relative RMSE against the exact value
+over the replications; bold is the smallest. `rdpo_cold` pays for its training inside S. `rdpo_amortised` reuses a policy
+from the cache, which is what a repeated query on the same portfolio costs (the per-query table, when filled, prices cold,
+warm and amortised queries separately). `smc` and `twist` are extra baselines: they are reported, but the milestone counts
+only cells where `rdpo_cold` beats the best of the brief's four methods (`mc`, `sobol`, `stratified`, `importance`).
+
+The counts, the comparison with exponential twisting and the before/after figures are computed from these files in
+[`REPORT.md`](REPORT.md) (generated by `python -m src.viz.export_phase2_data`), so they are not repeated here.
+
+* **Where RDPO wins.** Joint exhaustion, the rarest target, in every scenario, most stop-loss cells and some exceedance cells. These
+  are the cells where most plain or quasi-random paths never reach the event.
+* **Where it loses.** Expected loss and joint attachment. These are common events: Sobol and stratified sampling are already
+  accurate at the same time, and RDPO's training takes a large share of S. RDPO is not the tool for them, and the solver
+  does not need it there (the exact solver answers them).
+* **The Phase 2 refit rule.** The first numpy table, kept in `results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json`
+  (raw records in `results/raw/phase2_pre_ce_ess/`), showed rare large errors on joint exhaustion: a fit dominated by a
+  few heavy paths misses part of the event. RDPO now keeps refitting at the target level until the weights of a batch have an
+  effective sample size of at least a quarter of the batch (`ce_ess = 0.25`, the default in
+  `jointtail/backends/numpy_backend.default_cfg`; `0` restores the Phase 1 rule). Every joint-exhaustion error fell; the
+  amortised count is slightly lower than before, and both versions are reported.
+* **The jax table** was run before the refit rule, on CPU, and is kept as a record of the backend's agreement; it is not
+  used for the milestone. No GPU run has been made yet (see below).
+* **Dense, scaling, pools, throughput and per-query** sections read "(not run)" until those suites finish; the same
+  command fills them.
 
 ## Running on the sandbox GPU (Phase 2 credits)
 

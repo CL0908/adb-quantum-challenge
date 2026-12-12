@@ -45,6 +45,9 @@ class RDPOConfig:
     kappa: float = 1e-3
     beta: float = 0.7
     ce_extra: int = 1                # CE iterations after reaching the level
+    ce_ess: float = 0.0              # Phase 2: after ce_extra, keep refitting at the level until a batch's weight ESS
+                                     # (w f) is >= ce_ess * b (0 = off, the Phase 1 rule); a fit dominated by a few
+                                     # heavy paths can miss part of the event and gives rare large errors
     pg_lr: float = 0.05
     pg_max_steps: int = 12
     pg_patience: int = 3
@@ -162,7 +165,11 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
             if gam >= level:
                 eligible = True          # policy now trained on f-weighted elites
             if after >= cfg.ce_extra:
-                break
+                if cfg.ce_ess <= 0 or gam < level:
+                    break
+                s1, s2 = float(W.sum()), float((W ** 2).sum())
+                if s2 > 0 and s1 * s1 / s2 >= cfg.ce_ess * b:
+                    break
     else:
         eligible = True                  # warm start / zero init used as is
 

@@ -100,9 +100,10 @@ def main(path):
     p = Path(path)
     txt = p.read_text()
     for name, fn in BLOCKS.items():
-        pat = re.compile(rf"(<!-- BEGIN:{name} -->\n)(.*?)(\n<!-- END:{name} -->)", re.S)
+        # an empty block has a single newline between its markers, so the body is optional
+        pat = re.compile(rf"(<!-- BEGIN:{name} -->)\n(?:(.*?)\n)?(<!-- END:{name} -->)", re.S)
         if pat.search(txt):
-            txt = pat.sub(lambda m: m.group(1) + fn() + m.group(3), txt)
+            txt = pat.sub(lambda m: m.group(1) + "\n" + fn() + "\n" + m.group(3), txt)
     p.write_text(txt)
 
 

@@ -85,7 +85,8 @@ def _run_one(prob, how, paths, seed):
         return {"estimate": r["estimate"], "ci": tuple(r["ci"]), "paths": int(r["paths_used"]), "se": r["se"],
                 "extra": {"dof": r["dof"]}}
     if how == "rdpo":
-        r = rdpo_estimate(prob, paths, rng, final_config(prob.target))
+        from jointtail.backends.numpy_backend import default_cfg
+        r = rdpo_estimate(prob, paths, rng, default_cfg(prob.target))
         return {"estimate": r["estimate"], "ci": tuple(r["ci"]), "paths": int(r["paths_used"]), "se": r["se"],
                 "extra": {"n_params": r["n_params"], "ce_iters": r["ce_iters"], "pg_steps": r["pg_steps"],
                           "reached_level": r["reached_level"], "eta_warm": r["eta_warm"]}}
