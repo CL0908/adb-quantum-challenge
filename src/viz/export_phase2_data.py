@@ -372,13 +372,13 @@ def report(o):
               "columns are a fresh rollout of the final RDPO policy):", "",
               "| cell | paths | twisting | RDPO | runs that reached the level | RDPO with warm-start fallback | share of paths hitting the event | its estimate / exact |",
               "|---|---|---|---|---|---|---|---|"]
-        for c in dg["cells"]:
+        for dc in dg["cells"]:
             by = {}
-            for r in c["runs"]:
+            for r in dc["runs"]:
                 by.setdefault(r["paths"], {})[r["method"]] = r
             for B, m in sorted(by.items()):
                 tw = m["twist"]["rel_errors"]; rd = m["rdpo"]["fits"]; fb = m["rdpo_fallback"]["fits"]
-                L += [f"| {c['cell']} | {B:,} | {pct(med(np.abs(tw)), 1)} | {pct(med([abs(f['rel_error']) for f in rd]), 1)} | "
+                L += [f"| {dc['cell']} | {B:,} | {pct(med(np.abs(tw)), 1)} | {pct(med([abs(f['rel_error']) for f in rd]), 1)} | "
                       f"{sum(f['reached_level'] for f in rd)} of {len(rd)} | {pct(med([abs(f['rel_error']) for f in fb]), 1)} | "
                       f"{pct(med([f['final_policy']['hit_share'] for f in rd]), 1)} | "
                       f"{med([f['final_policy']['estimate_rel'] for f in rd]):.2g} |"]

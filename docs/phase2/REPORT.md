@@ -28,7 +28,16 @@ Joint exhaustion, relative RMSE of cold RDPO before and after the refit rule:
 
 **Milestone M1.** Benchmark part met (11 of 25 against 10 required). Dense part (within 2x of twisting on the dense threshold cells) not met: 0 of 10. On these graphs (exceedance probabilities 9.3e-13 to 4.7e-06) RDPO's training does not reach the target level inside the budget, and in the same CPU time twisting runs 340 times as many paths (median); see BENCH.md, "Dense cells".
 
-Sources: [`results/phase2/bench_benchmark_numpy.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_benchmark_numpy.json), [`results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json), [`results/phase2/bench_dense_numpy.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_dense_numpy.json); details in `docs/phase2/BENCH.md`.
+Dense diagnosis (`tools/dense_diagnosis.py`, four seeds; median absolute relative error; the last two columns are a fresh rollout of the final RDPO policy):
+
+| cell | paths | twisting | RDPO | runs that reached the level | RDPO with warm-start fallback | share of paths hitting the event | its estimate / exact |
+|---|---|---|---|---|---|---|---|
+| band228-exceedance | 2,969 | 22.3% | 98.7% | 0 of 4 | 7.1% | 7.8% | 0.025 |
+| band228-exceedance | 16,384 | 15.6% | 100.0% | 4 of 4 | 100.0% | 57.3% | 7.3e-09 |
+| band412-exceedance | 2,563 | 5.5% | 10.8% | 4 of 4 | 10.8% | 59.3% | 0.94 |
+| band412-exceedance | 16,384 | 3.2% | 0.2% | 4 of 4 | 0.2% | 71.6% | 0.99 |
+
+Sources: [`results/phase2/bench_benchmark_numpy.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_benchmark_numpy.json), [`results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json), [`results/phase2/bench_dense_numpy.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_dense_numpy.json), [`results/phase2/dense_diagnosis.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/dense_diagnosis.json); details in `docs/phase2/BENCH.md`.
 
 ## 2. Extreme events across borders (M2)
 
