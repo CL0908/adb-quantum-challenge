@@ -8,9 +8,9 @@ The milestones M1–M4 are defined in `docs/phase2/ARCHITECTURE.md`; the live pa
 
 | Objective | Where | State |
 |---|---|---|
-| M1 benchmark, equal CPU time | `bench/`, `docs/phase2/BENCH.md`, `results/phase2/bench_*.json` | benchmark suite met (with the `ce_ess` refit rule in `src/rdpo/train.py`); dense, scaling, pools, per-query and throughput suites were running on 12 Dec: when their `results/phase2/bench_{suite}_numpy.json` exist, run `python -m bench.table docs/phase2/BENCH.md` and the exporter, rebuild the site and commit (the raw `results/raw/phase2_*_numpy_*.jsonl` too) |
+| M1 benchmark, equal CPU time | `bench/`, `docs/phase2/BENCH.md`, `results/phase2/bench_*.json` | partly met: benchmark part met (with the `ce_ess` refit rule in `src/rdpo/train.py`); dense part not met (twisting wins every dense cell at 2 s; diagnosis in BENCH.md "Dense cells", `tools/dense_diagnosis.py`, `results/phase2/dense_diagnosis.json`). All suites have run; after any change rerun them, then `python -m bench.table docs/phase2/BENCH.md` and the exporter |
 | M2 dependence at trigger level | `jointtail/data/`, `docs/phase2/DATA.md`, `results/phase2/dependence_*.json` | met |
-| M3 Platform and hardware | `solver/` (QCentroid solver 0.3.0: two-country engine, guarded quantum stage emulated on CPU, n-country inputs through the vendored `jointtail`), `docs/phase2/SOLVER.md`, `results/phase2/platform/`, `quantum_stage.json`, `solver_regional.json` | partly met: Platform job 10102 ran solver 0.2.5; **solver 0.3.0 is not yet redeployed** (steps in `docs/phase2/SOLVER.md`, "Updating the deployed solver"); no GPU run yet (the jax backend has only run on CPU) |
+| M3 Platform and hardware | `solver/` (QCentroid solver 0.3.0: two-country engine, guarded quantum stage emulated on CPU, n-country inputs through the vendored `jointtail`), `docs/phase2/SOLVER.md`, `results/phase2/platform/`, `quantum_stage.json`, `solver_regional.json` | partly met: solver 0.3.0 deployed; Platform jobs 10103-10105 (base case with the quantum stage, CAREC 10, Asia-Pacific 28) reproduce the local runs; no GPU run yet (the jax backend has only run on CPU) |
 | M4 three ADB questions | `python -m jointtail adb-questions`, `results/phase2/adb_questions.json` | met |
 
 Library: `jointtail/` (router, exact junction solver, pair reduction, sampling, decisions; `docs/phase2/JOINTTAIL.md`).
@@ -18,9 +18,9 @@ Tests: `OMP_NUM_THREADS=1 python -m pytest -q tests/` (Phase 2 tests in `tests/p
 Site: React/Vite in `frontend/` (pages: home, solution, dashboard, phase2), built into `web/` with `cd frontend && npm run build`;
 Vercel deploys `web/` from `main`. Platform runs use the Platform's library versions; a matching local venv is the way to time them.
 
-Next steps: redeploy solver 0.3.0 and run `adb-base` (quantum stage) plus the custom inputs
-`solver/datasets/jointtail-v1-carec10.json` and `jointtail-v1-asia-pacific28.json` on the Platform; finish the M1 suites;
-a GPU run of `bench` if Phase 2 credits give one (commands in `docs/phase2/BENCH.md`); the pitch deck.
+Next steps: a GPU run of `bench` if Phase 2 credits give one (commands in `docs/phase2/BENCH.md`); the two dense
+method changes named in BENCH.md (warm-start fallback, overshoot check), each rerun on every suite with before/after
+reported; the pitch deck (25 Jan 2027).
 
 ---
 
