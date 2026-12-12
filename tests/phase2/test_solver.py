@@ -198,3 +198,69 @@ def test_solver_params_inside_input():
 def test_validate_dataset_is_base_plus_params():
     v, b = load("validate-adb-base"), load("adb-base")
     assert v.pop("solver_params") == {"validation_seeds": 20, "validation_time_s": 75} and v == b
+
+
+# ---------------------------------------------------------------------------------------------- quantum stage
+def test_quantum_stage_ideal_covers_and_guard(outputs):
+    for name in NAMES:
+        q = outputs[name]["quantum"]
+        assert "error" not in q
+        for k in KEYS:
+            t = q["targets"][k]
+            assert 0 < t["amplitude"] <= 1 and t["amplitude_gain"] >= 1 - 1e-12
+            ideal = t["runs"][0]
+            assert ideal["two_qubit_error"] == 0.0 and ideal["covers_exact"], (name, k)
+            assert ideal["A_calls"] > 0 and ideal["rel_half_width"] < 0.011
+            rd = outputs[name]["estimates"][k]["rdpo"]
+            for r in t["runs"]:
+                # the guard never reports a value outside the hull of the two intervals
+                assert r["guard"] in ("accepted", "fallback to RDPO")
+                if r["guard"] == "fallback to RDPO":
+                    assert r["reported_value"] == rd["value"]
+                else:
+                    assert r["ci95"][0] <= rd["ci95"][1] and rd["ci95"][0] <= r["ci95"][1]
+
+
+def test_quantum_loading_is_exact():
+    """Enumerate all 100^3 paths under the chosen tilted product law: E_q[w f / M] = a and max(w f / M) = 1."""
+    from solver.engine import model as em, quantum
+    md = schema.parse(load("adb-base")).model
+    annual, term, exact = em.solve_exact(md)
+    f = em.target_table(md)
+    l1, l2, s, u1, u2 = quantum._paths(md)
+    i = em.TARGETS.index("term_both_bonds_exhausted_probability")
+    mu = exact[em.TARGETS[i]]
+    a, M, e1, e2, a_dir = quantum._loading(annual, f[i], mu, md.years, l1, l2, s, u1, u2)
+    assert e1 > 0 and e2 > 0 and a > 50 * a_dir
+    q = annual * np.exp(e1 * l1 + e2 * l2)
+    q /= q.sum()
+    y = np.indices((100, 100, 100)).reshape(3, -1).T
+    st = em.ADD[em.ADD[em.ADD[0, y[:, 0]], y[:, 1]], y[:, 2]]
+    qp = q[y].prod(1)
+    w = annual[y].prod(1) / qp
+    g = w * f[i][st] / M
+    assert g.max() == pytest.approx(1.0, rel=1e-9)
+    assert float(qp @ g) == pytest.approx(a, rel=1e-9)
+
+
+def test_iqae_ideal_coverage():
+    from solver.engine import quantum
+    rng = np.random.default_rng(1)
+    a, eps, hits = 0.0123, 0.0123 * 0.05, 0
+    for _ in range(60):
+        est, ci, calls, kmax, rounds = quantum.iqae(a, eps, rng)
+        hits += ci[0] <= a <= ci[1]
+        assert ci[1] - ci[0] <= 2 * eps + 1e-15
+    assert hits >= 55
+
+
+def test_quantum_params():
+    out = run(load("adb-base"), {"paths": 2048, "quantum": False}, {})
+    assert "quantum" not in out and out["timing"]["quantum_s"] == 0.0
+    out = run(load("adb-base"), {"compare": False, "quantum_noise_p2": [0.0], "quantum_eps_rel": 0.05}, {})
+    r = out["quantum"]["targets"]["term_portfolio_loss_exceedance_probability"]["runs"]
+    assert len(r) == 1 and "guard" not in r[0] and r[0]["rel_half_width"] < 0.051
+    for bad in ({"quantum_eps_rel": 0.0}, {"quantum_noise_p2": [0.7]}, {"quantum_noise_p2": []},
+                {"quantum_gates_per_A": 0}):
+        with pytest.raises(ValueError):
+            run(load("adb-base"), bad, {})

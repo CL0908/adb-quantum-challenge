@@ -27,8 +27,8 @@ Imports are package-relative with a flat fallback, so they work with the reposit
 5. In the Git panel: stage, commit, push.
 6. Platform: Solvers > Repositories > Pull & build (wait for the build to succeed).
 7. Jobs > Run job: choose the TEAM-05 solver (`solver-adb-quantum-challenge-team-05`) and a dataset
-   (e.g. `adb-base`). The executor is 1/4 vCPU, 512 MB, max 2 minutes; the solver uses well under 1 s and
-   about 60 MB.
+   (e.g. `adb-base`). The executor is 1/4 vCPU, 512 MB, max 2 minutes; a default job (sampling, RDPO and the
+   quantum stage) takes a few seconds and about 130 MB.
 
 Local test in the LaunchPad: open `Launcher.ipynb` and run all cells.
 
@@ -38,12 +38,13 @@ brief's Table 5). `estimates.<target>` holds `exact`, `mc` and `exponential_twis
 `ci95`, `rel_error`, `paths` and `seconds` (twisting seconds include its pilot). `decisions` has
 `pooled_limit` (payout share for 80/100/120m shared limits), `capital` (95%/99%) and `contingency`
 (probability both countries draw in the same term, liquidity-gap quantiles for `facility_usd`, default 40m).
-`inputs_used` lists every resolved parameter and whether the earthquake terms were embedded defaults or came
+`quantum` is the guarded amplitude-estimation stage (emulated on CPU, see below). `inputs_used` lists every resolved parameter and whether the earthquake terms were embedded defaults or came
 from the input. `timing` and `solver` (name, version, commit) close the object. Logs appear in the
 dashboard under the `qcentroid-user-log` logger.
 
 Solver parameters: `compare`, `paths`, `seed`, `decisions`, `facility_usd`, `pool_limits_usd`, `reliabilities`,
-`validation_seeds` (multi-seed coverage check, off by default) and `validation_time_s` (its time cap, 60 s).
+`validation_seeds` (multi-seed coverage check, off by default), `validation_time_s` (its time cap, 60 s), and the
+quantum stage's `quantum` (on), `quantum_eps_rel` (0.01), `quantum_noise_p2` and `quantum_gates_per_A`.
 The job wizard has no field for them: put them in the input JSON as a `solver_params` object (Jobs → Run job →
 Custom input), e.g. paste `solver/datasets/validate-adb-base.json`.
 
@@ -81,3 +82,13 @@ Then Platform › Solvers › Repositories › **Pull & build**, and run a job w
 `validation_seeds` 20, 1/4 vCPU, Python 3.11.18, numpy 2.3.3, scipy 1.16.2). A local run of
 `solver/datasets/validate-adb-base.json` with the same numpy and scipy reproduces every estimate and every field of
 its `validation` block exactly.
+
+## Quantum stage (M3: guarded emulation)
+
+From 0.3.0 every job also runs the quantum estimation stage of Q-RDPO (`solver/engine/quantum.py`, about one second):
+the amplitude a tilted product-form state preparation would encode (exact, from all 100^3 paths), iterative amplitude
+estimation emulated from the exact output law of each Grover power, a depolarising noise sweep, and the guard that
+falls back to RDPO when the quantum interval disagrees. `tools/quantum_stage.py` runs it on the five brief datasets
+with the Platform's library versions and writes `results/phase2/quantum_stage.json`. No quantum hardware is used;
+the output counts how many applications of A the ideal algorithm needs and how fast each would have to be to break
+even with RDPO, and the noise sweep shows where the guard stops trusting the quantum estimate.

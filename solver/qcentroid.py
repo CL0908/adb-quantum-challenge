@@ -11,13 +11,13 @@ from pathlib import Path
 
 try:
     from . import schema
-    from .engine import model as em, sampler, rdpo, decisions as dec, validate
+    from .engine import model as em, sampler, rdpo, decisions as dec, validate, quantum
 except ImportError:  # flat layout (hosted repository root)
     import schema
-    from engine import model as em, sampler, rdpo, decisions as dec, validate
+    from engine import model as em, sampler, rdpo, decisions as dec, validate, quantum
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.2.5"
+NAME, VERSION = "adb-drb-joint-tail", "0.3.0"
 TARGET_KEYS = em.TARGETS
 
 
@@ -54,7 +54,10 @@ def _params(sp):
          "pool_limits_usd": [float(x) for x in sp.get("pool_limits_usd", [80e6, 100e6, 120e6])],
          "reliabilities": [float(x) for x in sp.get("reliabilities", [0.95, 0.99])],
          "validation_seeds": int(sp.get("validation_seeds", 0)),
-         "validation_time_s": float(sp.get("validation_time_s", 60.0))}
+         "validation_time_s": float(sp.get("validation_time_s", 60.0)),
+         "quantum": bool(sp.get("quantum", True)), "quantum_eps_rel": float(sp.get("quantum_eps_rel", 0.01)),
+         "quantum_noise_p2": [float(x) for x in sp.get("quantum_noise_p2", [0.0, 1e-5, 1e-4, 1e-3])],
+         "quantum_gates_per_A": int(sp.get("quantum_gates_per_A", 250))}
     if not 16 <= p["paths"] <= 20_000_000:
         raise ValueError("solver_params.paths must be in 16..20000000")
     for a in p["reliabilities"]:
@@ -64,6 +67,12 @@ def _params(sp):
         raise ValueError("solver_params.validation_seeds must be in 0..1000")
     if not 0 < p["validation_time_s"] <= 3600:
         raise ValueError("solver_params.validation_time_s must be in (0, 3600]")
+    if not 1e-4 <= p["quantum_eps_rel"] <= 0.5:
+        raise ValueError("solver_params.quantum_eps_rel must be in [0.0001, 0.5]")
+    if not p["quantum_noise_p2"] or len(p["quantum_noise_p2"]) > 8 or any(not 0 <= x < 0.5 for x in p["quantum_noise_p2"]):
+        raise ValueError("solver_params.quantum_noise_p2 must be 1..8 two-qubit error rates in [0, 0.5)")
+    if not 1 <= p["quantum_gates_per_A"] <= 1_000_000:
+        raise ValueError("solver_params.quantum_gates_per_A must be in 1..1000000")
     return p
 
 
@@ -148,6 +157,22 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
                      "ok" if r["interval_reliable"] else "unreliable")
         t_sample = time.perf_counter() - t0
 
+    qst, t_q = None, 0.0
+    if pr["quantum"]:
+        t0 = time.perf_counter()
+        try:
+            qst = quantum.quantum_stage(md, annual, term, exact, rdpo=(samples or {}).get("rdpo"),
+                                        eps_rel=pr["quantum_eps_rel"], noise_p2=pr["quantum_noise_p2"],
+                                        gates_per_a=pr["quantum_gates_per_A"], seed=pr["seed"])
+            for k, q in qst["targets"].items():
+                for r in q.get("runs", []):
+                    log.info("quantum %s p2=%g: rel. error %.4f, %d A calls, %s", k, r["two_qubit_error"],
+                             r["rel_error"], r["A_calls"], r.get("guard", "no classical guard"))
+        except Exception as e:   # optional stage: never lose the main result to it
+            log.exception("quantum stage failed")
+            qst = {"error": f"{type(e).__name__}: {e}"}
+        t_q = time.perf_counter() - t0
+
     val, t_val = None, 0.0
     if pr["validation_seeds"] > 0:
         t0 = time.perf_counter()
@@ -172,6 +197,8 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
             e["exponential_twisting"] = {**samples["twist"][k], "theta_x_threshold": samples["twist_theta_k"][k]}
             e["rdpo"] = samples["rdpo"][k]
         out["estimates"][k] = e
+    if qst is not None:
+        out["quantum"] = qst
     if val is not None:
         out["validation"] = val
     if decs is not None:
@@ -195,7 +222,7 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
     log.info("terms: tiers from %s, conditional from %s", prob.terms_source.get("tiers"),
              prob.terms_source.get("conditional"))
     out["timing"] = {"parse_s": t_parse, "exact_s": t_exact, "sampling_s": t_sample,
-                     "decisions_s": t_dec, "validation_s": t_val, "total_s": time.perf_counter() - t_all}
+                     "decisions_s": t_dec, "quantum_s": t_q, "validation_s": t_val, "total_s": time.perf_counter() - t_all}
     bi = _build_info()
     out["solver"] = {"name": NAME, "version": VERSION, "git_commit": _commit(),
                      "source": bi.get("source", "github.com/CL0908/adb-quantum-challenge"),
@@ -204,6 +231,9 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
                                  "mc": "plain Monte Carlo, Wilson interval for probabilities",
                                  "exponential_twisting": "one tilt of the total loss, defensive mixture; ESS flag",
                                  "rdpo": "learned state-dependent sampler (multilevel cross-entropy), training "
-                                         "charged, conservative interval (wider of batch-means t and i.i.d.); ESS flag"}}
+                                         "charged, conservative interval (wider of batch-means t and i.i.d.); ESS flag",
+                                 "quantum": "guarded iterative amplitude estimation on a tilted product-form loading, "
+                                            "emulated on CPU (no quantum hardware); falls back to RDPO when its "
+                                            "interval disagrees"}}
     log.info("done in %.3f s", out["timing"]["total_s"])
     return out

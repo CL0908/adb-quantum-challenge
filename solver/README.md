@@ -25,7 +25,8 @@ Also accepted: `{"schema": "jointtail-v1", ...}` (two-country portfolios; larger
 ## solver_params
 `compare` (true), `paths` (16384), `seed` (0), `decisions` (true), `facility_usd` (40e6),
 `pool_limits_usd` ([80e6, 100e6, 120e6]), `reliabilities` ([0.95, 0.99]),
-`validation_seeds` (0 = off), `validation_time_s` (60).
+`validation_seeds` (0 = off), `validation_time_s` (60), `quantum` (true), `quantum_eps_rel` (0.01),
+`quantum_noise_p2` ([0, 1e-5, 1e-4, 1e-3]), `quantum_gates_per_A` (250).
 
 Parameters can also be put inside the input JSON as a `solver_params` object (the Platform's job wizard accepts
 custom input but has no field for solver parameters); the `solver_params` argument wins on a clash, and
@@ -42,14 +43,29 @@ Coverage alone can flatter a method: plain MC usually sees no joint exhaustion a
 "covers" the exact value only because its upper end is several times that value, so read coverage with the
 half-width.
 
+## Guarded quantum stage (emulated)
+`engine/quantum.py` runs the quantum estimation stage of Q-RDPO (Algorithm 2 of the proposal) on a CPU emulation;
+no quantum hardware or quantum SDK is involved. Per target it (1) builds the amplitude a = mu/M that a
+state-preparation circuit A would encode, loading each year in a product-form law tilted on the two countries'
+uncapped losses (the tilt maximises a; M is exact from all 100^3 paths), (2) runs iterative amplitude estimation
+(Clopper-Pearson, 100 shots per round) to a relative half-width of `quantum_eps_rel`, sampling each round from the
+exact output law of Q^k A, with optional global depolarising noise (`quantum_noise_p2`, `quantum_gates_per_A`
+two-qubit gates per application of A; the estimator is not told about the noise), and (3) accepts the quantum
+interval only if it overlaps the RDPO interval, otherwise reports RDPO. The `quantum` block gives, per target, the
+amplitude with and without the tilt, and per noise level the estimate and interval, the number of applications of
+A, the classical paths plain MC and RDPO need for the same half-width, the guard decision, and the time one
+application of A would have to take to break even with RDPO on this machine. It takes about a second.
+
 ## Output
 Top level: the five `term_*` targets (exact). `estimates` (per target: `exact`, `mc`, `exponential_twisting` with
 `value`, `ci95`, `rel_error`, `paths`, `seconds`), `decisions` (pooled-limit payout share, capital for 95/99%
 reliability, contingency: probability both countries draw in the same term and liquidity-gap quantiles),
-`validation` (only when `validation_seeds` > 0), `inputs_used`, `timing`, `solver`.
+`quantum` (guarded amplitude estimation, emulated; see above), `validation` (only when `validation_seeds` > 0),
+`inputs_used`, `timing`, `solver`.
 
 ## Limits
-Designed for 1/4 vCPU, 512 MB: the default call takes well under a second and a few tens of MB.
+Designed for 1/4 vCPU, 512 MB: the default call takes a few seconds and about 130 MB (the quantum stage enumerates
+the 100^3 annual paths once; `quantum: false` saves that).
 Only numpy and scipy are imported. The twisted interval for the rarest target (both bonds exhausted,
 about 4e-6 in the independent scenario) is optimistic at the default budget; use the exact value.
 
@@ -100,3 +116,14 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
 
 * Solver parameters can be given inside the input JSON (`solver_params` object), so a Platform job started from
   custom input can turn on validation; `datasets/validate-adb-base.json` does this for the base case.
+
+## Changes in 0.3.0
+
+* Guarded quantum stage (`engine/quantum.py`, on by default, `quantum: false` turns it off): tilted product-form
+  loading, iterative amplitude estimation emulated on CPU with optional depolarising noise, and a guard that falls
+  back to RDPO. On the five brief datasets (`results/phase2/quantum_stage.json`, Platform library versions): the
+  noise-free estimate covers the exact value for all 25 targets; for the same half-width RDPO needs 0.45-18 times as
+  many paths as the ideal algorithm needs applications of A (joint exhaustion 0.45-0.96: RDPO's per-path variance is
+  already close to zero), so one application of A would have to take 8-134 microseconds to break even. With noise the
+  guard accepts 24 of 25 estimates at a two-qubit error of 1e-5, 7 of 25 at 1e-4 and none at 1e-3, and the reported
+  value stays within 1.6% of the exact one.

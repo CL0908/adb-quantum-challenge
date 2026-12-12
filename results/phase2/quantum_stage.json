@@ -1,0 +1,3103 @@
+{
+ "meta": {
+  "command": "python tools/quantum_stage.py",
+  "threads": "1",
+  "note": "local run of the QCentroid solver with its default parameters (seed 0, 16,384 paths); with the pinned numpy and scipy a Platform job returns the same numbers",
+  "solver": {
+   "name": "adb-drb-joint-tail",
+   "version": "0.3.0",
+   "runtime": {
+    "python": "3.13.18",
+    "numpy": "2.3.3",
+    "scipy": "1.16.2"
+   }
+  }
+ },
+ "scenarios": {
+  "adb-base": {
+   "exact": {
+    "term_expected_principal_loss_usd": 10063513.348954108,
+    "term_joint_attachment_probability": 0.044137768730843456,
+    "term_portfolio_loss_exceedance_probability": 0.012046720907534033,
+    "term_portfolio_stop_loss_usd": 282354.698566141,
+    "term_both_bonds_exhausted_probability": 3.163304630917887e-05
+   },
+   "rdpo": {
+    "term_expected_principal_loss_usd": {
+     "value": 10072905.33055388,
+     "ci95": [
+      9970302.232283492,
+      10175508.428824268
+     ],
+     "rel_error": 0.000933270645559232,
+     "paths": 16384,
+     "seconds": 0.08706995199986522
+    },
+    "term_joint_attachment_probability": {
+     "value": 0.044262954861860326,
+     "ci95": [
+      0.043807331693417426,
+      0.04471857803030323
+     ],
+     "rel_error": 0.0028362587103183197,
+     "paths": 16384,
+     "seconds": 0.08144891299980372
+    },
+    "term_portfolio_loss_exceedance_probability": {
+     "value": 0.0120106602410516,
+     "ci95": [
+      0.011847286505103222,
+      0.012174033976999978
+     ],
+     "rel_error": 0.0029934010059019726,
+     "paths": 16384,
+     "seconds": 0.16337141600001814
+    },
+    "term_portfolio_stop_loss_usd": {
+     "value": 284769.7271368719,
+     "ci95": [
+      282535.23058538436,
+      287004.22368835943
+     ],
+     "rel_error": 0.008553172952300505,
+     "paths": 16384,
+     "seconds": 0.1641172579998056
+    },
+    "term_both_bonds_exhausted_probability": {
+     "value": 3.1332488369438576e-05,
+     "ci95": [
+      3.1038222295685606e-05,
+      3.1626754443191546e-05
+     ],
+     "rel_error": 0.00950139094422538,
+     "paths": 16384,
+     "seconds": 0.29212298800007375
+    }
+   },
+   "quantum": {
+    "definition": "Q-RDPO guarded amplitude estimation, emulated on CPU (no quantum hardware or SDK): product-form tilted loading, amplitude a = mu/M exact from all 100^3 paths, iterative amplitude estimation (Clopper-Pearson, 100 shots per round) to relative half-width 0.01; noise = global depolarising, 250 two-qubit gates per application of A; guard = quantum interval must overlap the RDPO interval, else RDPO is reported",
+    "eps_rel": 0.01,
+    "two_qubit_gates_per_A": 250,
+    "shots_per_round": 100,
+    "targets": {
+     "term_expected_principal_loss_usd": {
+      "amplitude": 0.39955830983570423,
+      "amplitude_direct_loading": 0.06289695843096317,
+      "amplitude_gain": 6.352585559034092,
+      "M": 25186595.050650198,
+      "tilt_eta_per_full_limit": [
+       2.0,
+       2.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 4.600409040176008,
+       "rdpo": 0.42556863528054484
+      },
+      "rdpo_seconds_per_path": 5.314328124991774e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 10071695.730120426,
+        "ci95": [
+         10027798.02283125,
+         10115593.437409602
+        ],
+        "rel_error": 0.0008130740112913766,
+        "covers_exact": true,
+        "rel_half_width": 0.00436206578826055,
+        "A_calls": 10300,
+        "max_grover_power": 39,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 928770.0615430414,
+         "rdpo": 85917.44867216799
+        },
+        "guard": "accepted",
+        "reported_value": 10071695.730120426,
+        "reported_rel_error": 0.0008130740112913766,
+        "break_even_seconds_per_A": 4.4329467369518394e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 10085210.918289632,
+        "ci95": [
+         10048702.188247105,
+         10121719.648332158
+        ],
+        "rel_error": 0.0021560630550342542,
+        "covers_exact": true,
+        "rel_half_width": 0.003627831431884653,
+        "A_calls": 12200,
+        "max_grover_power": 47,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 1342760.112342524,
+         "rdpo": 124214.29997383372
+        },
+        "guard": "accepted",
+        "reported_value": 10085210.918289632,
+        "reported_rel_error": 0.0021560630550342542,
+        "break_even_seconds_per_A": 5.4107831793205706e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 9998203.23533862,
+        "ci95": [
+         9939456.211842319,
+         10056950.258834925
+        ],
+        "rel_error": 0.006489792515878601,
+        "covers_exact": false,
+        "rel_half_width": 0.0058376256342332275,
+        "A_calls": 7600,
+        "max_grover_power": 29,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 518585.2374827457,
+         "rdpo": 47972.60631931238
+        },
+        "guard": "accepted",
+        "reported_value": 9998203.23533862,
+        "reported_rel_error": 0.006489792515878601,
+        "break_even_seconds_per_A": 3.354502249893156e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 12564427.118049124,
+        "ci95": [
+         12482150.388218237,
+         12646703.84788001
+        ],
+        "rel_error": 0.2485129876987677,
+        "covers_exact": false,
+        "rel_half_width": 0.008175746081703881,
+        "A_calls": 5800,
+        "max_grover_power": 21,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 264385.6263189744,
+         "rdpo": 24457.440457523608
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 10072905.33055388,
+        "reported_rel_error": 0.000933270645559232,
+        "break_even_seconds_per_A": 2.240945925667748e-05
+       }
+      ]
+     },
+     "term_joint_attachment_probability": {
+      "amplitude": 0.047372371686834655,
+      "amplitude_direct_loading": 0.044137768730843456,
+      "amplitude_gain": 1.073284242701894,
+      "M": 0.9317196323339214,
+      "tilt_eta_per_full_limit": [
+       1.0,
+       1.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 21.656333311683703,
+       "rdpo": 0.4518960974153229
+      },
+      "rdpo_seconds_per_path": 4.9712471313356765e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.044098429734628825,
+        "ci95": [
+         0.04383537541340223,
+         0.04436148405585541
+        ],
+        "rel_error": 0.0008912774103857547,
+        "covers_exact": true,
+        "rel_half_width": 0.005959846380788318,
+        "A_calls": 27900,
+        "max_grover_power": 109,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2342129.8967072596,
+         "rdpo": 48872.50970554428
+        },
+        "guard": "accepted",
+        "reported_value": 0.044098429734628825,
+        "reported_rel_error": 0.0008912774103857547,
+        "break_even_seconds_per_A": 8.70814780196638e-06
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.04460822834431113,
+        "ci95": [
+         0.04433052473128573,
+         0.04488593195733651
+        ],
+        "rel_error": 0.010658889812409455,
+        "covers_exact": false,
+        "rel_half_width": 0.006291745618562099,
+        "A_calls": 26900,
+        "max_grover_power": 104,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2101545.505394394,
+         "rdpo": 43852.308641559444
+        },
+        "guard": "accepted",
+        "reported_value": 0.04460822834431113,
+        "reported_rel_error": 0.010658889812409455,
+        "break_even_seconds_per_A": 8.10411388612636e-06
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.04589700929681399,
+        "ci95": [
+         0.045613558568013274,
+         0.04618046002561471
+        ],
+        "rel_error": 0.03985794063806356,
+        "covers_exact": false,
+        "rel_half_width": 0.006421954189148748,
+        "A_calls": 25900,
+        "max_grover_power": 103,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2017189.5174645341,
+         "rdpo": 42092.07798799116
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.044262954861860326,
+        "reported_rel_error": 0.0028362587103183197,
+        "break_even_seconds_per_A": 8.079155287635468e-06
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.0970419096327805,
+        "ci95": [
+         0.09694319610505162,
+         0.09714062316050939
+        ],
+        "rel_error": 1.1986138498425647,
+        "covers_exact": false,
+        "rel_half_width": 0.0022364865865978326,
+        "A_calls": 104400,
+        "max_grover_power": 419,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 16632154.607759612,
+         "rdpo": 347058.0938463819
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.044262954861860326,
+        "reported_rel_error": 0.0028362587103183197,
+        "break_even_seconds_per_A": 1.6525972734105882e-05
+       }
+      ]
+     },
+     "term_portfolio_loss_exceedance_probability": {
+      "amplitude": 0.08707180108885319,
+      "amplitude_direct_loading": 0.012046720907534033,
+      "amplitude_gain": 7.227842477399671,
+      "M": 0.13835387297479754,
+      "tilt_eta_per_full_limit": [
+       3.0,
+       3.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 82.01014090685865,
+       "rdpo": 0.6672683765109135
+      },
+      "rdpo_seconds_per_path": 9.971399902344857e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.012050301611879057,
+        "ci95": [
+         0.01200678312184639,
+         0.012093820101911722
+        ],
+        "rel_error": 0.0002972347722262904,
+        "covers_exact": true,
+        "rel_half_width": 0.003612475989665302,
+        "A_calls": 33300,
+        "max_grover_power": 130,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 24140919.155434903,
+         "rdpo": 196420.4884201227
+        },
+        "guard": "accepted",
+        "reported_value": 0.012050301611879057,
+        "reported_rel_error": 0.0002972347722262904,
+        "break_even_seconds_per_A": 5.881643360513336e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.01201946974008708,
+        "ci95": [
+         0.011981660899206579,
+         0.012057278580967579
+        ],
+        "rel_error": 0.0022621232496479547,
+        "covers_exact": true,
+        "rel_half_width": 0.0031385172090153076,
+        "A_calls": 37500,
+        "max_grover_power": 148,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 31982669.596183892,
+         "rdpo": 260224.2086398585
+        },
+        "guard": "accepted",
+        "reported_value": 0.01201946974008708,
+        "reported_rel_error": 0.0022621232496479547,
+        "break_even_seconds_per_A": 6.91946572965134e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.012643062026537907,
+        "ci95": [
+         0.0126129251121661,
+         0.012673198940909717
+        ],
+        "rel_error": 0.04950236031706539,
+        "covers_exact": false,
+        "rel_half_width": 0.002501669508501745,
+        "A_calls": 48100,
+        "max_grover_power": 190,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 50338917.21825855,
+         "rdpo": 409578.2204019539
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.0120106602410516,
+        "reported_rel_error": 0.0029934010059019726,
+        "break_even_seconds_per_A": 8.490786334550153e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.026454224340362972,
+        "ci95": [
+         0.026422304923620247,
+         0.026486143757105698
+        ],
+        "rel_error": 1.1959688900751797,
+        "covers_exact": false,
+        "rel_half_width": 0.002649635281478382,
+        "A_calls": 61600,
+        "max_grover_power": 245,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 44873665.27095572,
+         "rdpo": 365110.67341600696
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.0120106602410516,
+        "reported_rel_error": 0.0029934010059019726,
+        "break_even_seconds_per_A": 5.910169696827008e-05
+       }
+      ]
+     },
+     "term_portfolio_stop_loss_usd": {
+      "amplitude": 0.15744091018491602,
+      "amplitude_direct_loading": 0.0035294337320767627,
+      "amplitude_gain": 44.607980241713115,
+      "M": 1793401.0812978179,
+      "tilt_eta_per_full_limit": [
+       3.5,
+       3.5
+      ],
+      "per_path_rel_variance": {
+       "mc": 143.1319137026511,
+       "rdpo": 0.2625908178776126
+      },
+      "rdpo_seconds_per_path": 1.0016922485339697e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 282384.5210790702,
+        "ci95": [
+         280670.88451095147,
+         284098.15764718904
+        ],
+        "rel_error": 0.00010562074256478331,
+        "covers_exact": true,
+        "rel_half_width": 0.006069091737523798,
+        "A_calls": 14100,
+        "max_grover_power": 54,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 14927437.300684346,
+         "rdpo": 27385.981701793462
+        },
+        "guard": "accepted",
+        "reported_value": 282384.5210790702,
+        "reported_rel_error": 0.00010562074256478331,
+        "break_even_seconds_per_A": 1.945555006324797e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 283294.10831638885,
+        "ci95": [
+         281513.54714757804,
+         285074.6694851996
+        ],
+        "rel_error": 0.003327055490906892,
+        "covers_exact": true,
+        "rel_half_width": 0.006306114889721577,
+        "A_calls": 13200,
+        "max_grover_power": 52,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 13826393.168700602,
+         "rdpo": 25365.998375520066
+        },
+        "guard": "accepted",
+        "reported_value": 283294.10831638885,
+        "reported_rel_error": 0.003327055490906892,
+        "break_even_seconds_per_A": 1.9249184809911906e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 276170.4595054147,
+        "ci95": [
+         275174.38569536305,
+         277166.5333154663
+        ],
+        "rel_error": 0.02190237701774126,
+        "covers_exact": false,
+        "rel_half_width": 0.0035277394536372612,
+        "A_calls": 24200,
+        "max_grover_power": 92,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 44181418.52587586,
+         "rdpo": 81055.54188148859
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 284769.7271368719,
+        "reported_rel_error": 0.008553172952300505,
+        "break_even_seconds_per_A": 3.355070578653209e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 338611.6919536318,
+        "ci95": [
+         336366.4828046454,
+         340856.90110261826
+        ],
+        "rel_error": 0.19924227814580786,
+        "covers_exact": false,
+        "rel_half_width": 0.007951732910371613,
+        "A_calls": 11400,
+        "max_grover_power": 44,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 8695790.97003223,
+         "rdpo": 15953.359414010456
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 284769.7271368719,
+        "reported_rel_error": 0.008553172952300505,
+        "break_even_seconds_per_A": 1.4017856546570794e-05
+       }
+      ]
+     },
+     "term_both_bonds_exhausted_probability": {
+      "amplitude": 0.005299011643557256,
+      "amplitude_direct_loading": 3.163304630917887e-05,
+      "amplitude_gain": 167.51505978163277,
+      "M": 0.005969612530978216,
+      "tilt_eta_per_full_limit": [
+       4.0,
+       4.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 31611.51022826192,
+       "rdpo": 0.31809763556546294
+      },
+      "rdpo_seconds_per_path": 1.7829772216801376e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 3.166564963342137e-05,
+        "ci95": [
+         3.157889718676678e-05,
+         3.1752402080075964e-05
+        ],
+        "rel_error": 0.001030672921091469,
+        "covers_exact": true,
+        "rel_half_width": 0.002742462607194995,
+        "A_calls": 188000,
+        "max_grover_power": 751,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 16145815931.719439,
+         "rdpo": 162470.7530601749
+        },
+        "guard": "accepted",
+        "reported_value": 3.166564963342137e-05,
+        "reported_rel_error": 0.001030672921091469,
+        "break_even_seconds_per_A": 1.5408598505080337e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 3.1213195831897574e-05,
+        "ci95": [
+         3.107059632339907e-05,
+         3.135579534039607e-05
+        ],
+        "rel_error": 0.013272527507395621,
+        "covers_exact": false,
+        "rel_half_width": 0.00450792842095389,
+        "A_calls": 113800,
+        "max_grover_power": 450,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 5975680974.965715,
+         "rdpo": 60131.577874779316
+        },
+        "guard": "accepted",
+        "reported_value": 3.1213195831897574e-05,
+        "reported_rel_error": 0.013272527507395621,
+        "break_even_seconds_per_A": 9.421198036416244e-06
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 3.2311310396608864e-05,
+        "ci95": [
+         3.214768713060119e-05,
+         3.247493366261654e-05
+        ],
+        "rel_error": 0.021441630401343406,
+        "covers_exact": false,
+        "rel_half_width": 0.005172542170249216,
+        "A_calls": 100400,
+        "max_grover_power": 399,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 4538719532.2244005,
+         "rdpo": 45671.84361867633
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 3.1332488369438576e-05,
+        "reported_rel_error": 0.00950139094422538,
+        "break_even_seconds_per_A": 8.110742713569445e-06
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.00039910484549698363,
+        "ci95": [
+         0.00039885327437739094,
+         0.0003993564166165763
+        ],
+        "rel_error": 11.616706010422288,
+        "covers_exact": false,
+        "rel_half_width": 0.007952794591259334,
+        "A_calls": 225700,
+        "max_grover_power": 884,
+        "rounds": 7,
+        "classical_paths_same_half_width": {
+         "mc": 1920002949.1568704,
+         "rdpo": 19320.443534503564
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 3.1332488369438576e-05,
+        "reported_rel_error": 0.00950139094422538,
+        "break_even_seconds_per_A": 1.5262698597597317e-06
+       }
+      ]
+     }
+    },
+    "seconds": 0.08292903799997475
+   },
+   "seconds_total": 0.8873613030000342,
+   "seconds_quantum": 0.08295198999985587
+  },
+  "adb-independent": {
+   "exact": {
+    "term_expected_principal_loss_usd": 10063513.348954106,
+    "term_joint_attachment_probability": 0.027156372630856664,
+    "term_portfolio_loss_exceedance_probability": 0.00718593492569038,
+    "term_portfolio_stop_loss_usd": 171266.44543380648,
+    "term_both_bonds_exhausted_probability": 3.923917930752887e-06
+   },
+   "rdpo": {
+    "term_expected_principal_loss_usd": {
+     "value": 10023411.904032942,
+     "ci95": [
+      9923471.459677273,
+      10123352.34838861
+     ],
+     "rel_error": 0.0039848354675588085,
+     "paths": 16384,
+     "seconds": 0.08872646700001496
+    },
+    "term_joint_attachment_probability": {
+     "value": 0.027492288811138927,
+     "ci95": [
+      0.027132481886613467,
+      0.027852095735664387
+     ],
+     "rel_error": 0.012369699917159619,
+     "paths": 16384,
+     "seconds": 0.08472541700007241
+    },
+    "term_portfolio_loss_exceedance_probability": {
+     "value": 0.007126164109940083,
+     "ci95": [
+      0.006992432185468464,
+      0.007259896034411702
+     ],
+     "rel_error": 0.008317750768464489,
+     "paths": 16384,
+     "seconds": 0.1560587740000301
+    },
+    "term_portfolio_stop_loss_usd": {
+     "value": 171581.20429867442,
+     "ci95": [
+      169694.57644254432,
+      173467.83215480452
+     ],
+     "rel_error": 0.001837831479894817,
+     "paths": 16384,
+     "seconds": 0.1575375139998414
+    },
+    "term_both_bonds_exhausted_probability": {
+     "value": 3.870968310092905e-06,
+     "ci95": [
+      3.818380796248867e-06,
+      3.9235558239369425e-06
+     ],
+     "rel_error": 0.01349406934457039,
+     "paths": 16384,
+     "seconds": 0.275738826999941
+    }
+   },
+   "quantum": {
+    "definition": "Q-RDPO guarded amplitude estimation, emulated on CPU (no quantum hardware or SDK): product-form tilted loading, amplitude a = mu/M exact from all 100^3 paths, iterative amplitude estimation (Clopper-Pearson, 100 shots per round) to relative half-width 0.01; noise = global depolarising, 250 two-qubit gates per application of A; guard = quantum interval must overlap the RDPO interval, else RDPO is reported",
+    "eps_rel": 0.01,
+    "two_qubit_gates_per_A": 250,
+    "shots_per_round": 100,
+    "targets": {
+     "term_expected_principal_loss_usd": {
+      "amplitude": 0.4128563895544684,
+      "amplitude_direct_loading": 0.06289695843096316,
+      "amplitude_gain": 6.564011994437331,
+      "M": 24375336.32412493,
+      "tilt_eta_per_full_limit": [
+       2.0,
+       2.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 4.34400324878844,
+       "rdpo": 0.38143920208527693
+      },
+      "rdpo_seconds_per_path": 5.415433776856382e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 10081087.46932,
+        "ci95": [
+         10044734.10351815,
+         10117440.835121848
+        ],
+        "rel_error": 0.001746320569815703,
+        "covers_exact": true,
+        "rel_half_width": 0.003612393062073759,
+        "A_calls": 11900,
+        "max_grover_power": 46,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1278781.440107945,
+         "rdpo": 112287.52471404777
+        },
+        "guard": "accepted",
+        "reported_value": 10081087.46932,
+        "reported_rel_error": 0.001746320569815703,
+        "break_even_seconds_per_A": 5.109963479462606e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 10058405.608596588,
+        "ci95": [
+         10020527.334328946,
+         10096283.882864231
+        ],
+        "rel_error": 0.0005075504131019054,
+        "covers_exact": true,
+        "rel_half_width": 0.003763921500792705,
+        "A_calls": 11500,
+        "max_grover_power": 44,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1177891.285597487,
+         "rdpo": 103428.53961879892
+        },
+        "guard": "accepted",
+        "reported_value": 10058405.608596588,
+        "reported_rel_error": 0.0005075504131019054,
+        "break_even_seconds_per_A": 4.870525277761497e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 9950976.822097385,
+        "ci95": [
+         9911383.52893525,
+         9990570.115259523
+        ],
+        "rel_error": 0.01118262806978999,
+        "covers_exact": false,
+        "rel_half_width": 0.003934340998936643,
+        "A_calls": 10700,
+        "max_grover_power": 42,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1078058.4953485562,
+         "rdpo": 94662.39979946992
+        },
+        "guard": "accepted",
+        "reported_value": 9950976.822097385,
+        "reported_rel_error": 0.01118262806978999,
+        "break_even_seconds_per_A": 4.791008946470394e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 11684465.170504512,
+        "ci95": [
+         11635965.622371865,
+         11732964.718637163
+        ],
+        "rel_error": 0.16107215893134091,
+        "covers_exact": false,
+        "rel_half_width": 0.004819345535790363,
+        "A_calls": 1400,
+        "max_grover_power": 3,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 718472.570979615,
+         "rdpo": 63087.79908741009
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 10023411.904032942,
+        "reported_rel_error": 0.0039848354675588085,
+        "break_even_seconds_per_A": 0.0002440341414896356
+       }
+      ]
+     },
+     "term_joint_attachment_probability": {
+      "amplitude": 0.02926438202668474,
+      "amplitude_direct_loading": 0.027156372630856664,
+      "amplitude_gain": 1.0776248516133864,
+      "M": 0.9279667209816395,
+      "tilt_eta_per_full_limit": [
+       1.0,
+       1.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 35.82376927114858,
+       "rdpo": 0.7305080997169562
+      },
+      "rdpo_seconds_per_path": 5.171229064945826e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.027176977229851833,
+        "ci95": [
+         0.02706884272566519,
+         0.027285111734038473
+        ],
+        "rel_error": 0.000758738999322676,
+        "covers_exact": true,
+        "rel_half_width": 0.003981920032418934,
+        "A_calls": 53900,
+        "max_grover_power": 212,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 8679253.898132907,
+         "rdpo": 176984.87348153838
+        },
+        "guard": "accepted",
+        "reported_value": 0.027176977229851833,
+        "reported_rel_error": 0.000758738999322676,
+        "break_even_seconds_per_A": 1.6980135840510037e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.027120619520919688,
+        "ci95": [
+         0.02703902927004116,
+         0.027202209771798217
+        ],
+        "rel_error": 0.0013165642710452016,
+        "covers_exact": true,
+        "rel_half_width": 0.003004460573126087,
+        "A_calls": 70700,
+        "max_grover_power": 281,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 15245246.212615868,
+         "rdpo": 310876.7186445781
+        },
+        "guard": "accepted",
+        "reported_value": 0.027120619520919688,
+        "reported_rel_error": 0.0013165642710452016,
+        "break_even_seconds_per_A": 2.2738539223052736e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.026644197140108496,
+        "ci95": [
+         0.02646418967363024,
+         0.026824204606586743
+        ],
+        "rel_error": 0.018860232097647832,
+        "covers_exact": false,
+        "rel_half_width": 0.006628553412679137,
+        "A_calls": 32100,
+        "max_grover_power": 126,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 3132059.0457906807,
+         "rdpo": 63868.0559944466
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.027492288811138927,
+        "reported_rel_error": 0.012369699917159619,
+        "break_even_seconds_per_A": 1.0288982787541114e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.07089949545797827,
+        "ci95": [
+         0.07064361973514655,
+         0.07115537118081001
+        ],
+        "rel_error": 1.6107866621854388,
+        "covers_exact": false,
+        "rel_half_width": 0.00942230857964416,
+        "A_calls": 34700,
+        "max_grover_power": 141,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1550075.3667630486,
+         "rdpo": 31608.69538940712
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.027492288811138927,
+        "reported_rel_error": 0.012369699917159619,
+        "break_even_seconds_per_A": 4.710541910741245e-06
+       }
+      ]
+     },
+     "term_portfolio_loss_exceedance_probability": {
+      "amplitude": 0.06253177471619828,
+      "amplitude_direct_loading": 0.00718593492569038,
+      "amplitude_gain": 8.701967852873453,
+      "M": 0.11491653576607877,
+      "tilt_eta_per_full_limit": [
+       3.5,
+       3.5
+      ],
+      "per_path_rel_variance": {
+       "mc": 138.1607369592101,
+       "rdpo": 1.2700720985903702
+      },
+      "rdpo_seconds_per_path": 9.525071655275275e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.007178639802374675,
+        "ci95": [
+         0.007131314935792853,
+         0.007225964668956496
+        ],
+        "rel_error": 0.0010151947368218122,
+        "covers_exact": true,
+        "rel_half_width": 0.006585763310022582,
+        "A_calls": 21700,
+        "max_grover_power": 85,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 12236820.41946066,
+         "rdpo": 112489.5866385421
+        },
+        "guard": "accepted",
+        "reported_value": 0.007178639802374675,
+        "reported_rel_error": 0.0010151947368218122,
+        "break_even_seconds_per_A": 4.937656097716173e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.007190058194461888,
+        "ci95": [
+         0.007140958294326491,
+         0.007239158094597282
+        ],
+        "rel_error": 0.0005737971209238984,
+        "covers_exact": true,
+        "rel_half_width": 0.006832778287465245,
+        "A_calls": 21300,
+        "max_grover_power": 82,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 11368054.986031268,
+         "rdpo": 104503.27474195603
+        },
+        "guard": "accepted",
+        "reported_value": 0.007190058194461888,
+        "reported_rel_error": 0.0005737971209238984,
+        "break_even_seconds_per_A": 4.673244977126995e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.007710800962980882,
+        "ci95": [
+         0.007663529772389328,
+         0.007758072153572435
+        ],
+        "rel_error": 0.0730407445542065,
+        "covers_exact": false,
+        "rel_half_width": 0.006578293719659817,
+        "A_calls": 23500,
+        "max_grover_power": 88,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 12264625.78479797,
+         "rdpo": 112745.19340123949
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.007126164109940083,
+        "reported_rel_error": 0.008317750768464489,
+        "break_even_seconds_per_A": 4.5698129614241495e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.010573966275886719,
+        "ci95": [
+         0.010549496228978389,
+         0.010598436322795047
+        ],
+        "rel_error": 0.47148093953423015,
+        "covers_exact": false,
+        "rel_half_width": 0.003405269761189529,
+        "A_calls": 47900,
+        "max_grover_power": 197,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 45769669.815111026,
+         "rdpo": 420747.4704700556
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.007126164109940083,
+        "reported_rel_error": 0.008317750768464489,
+        "break_even_seconds_per_A": 8.366701054286215e-05
+       }
+      ]
+     },
+     "term_portfolio_stop_loss_usd": {
+      "amplitude": 0.12819068340046466,
+      "amplitude_direct_loading": 0.002140830567922581,
+      "amplitude_gain": 59.87894853578175,
+      "M": 1336028.8040494653,
+      "tilt_eta_per_full_limit": [
+       3.5,
+       3.5
+      ],
+      "per_path_rel_variance": {
+       "mc": 238.1946933222216,
+       "rdpo": 0.5156331830415503
+      },
+      "rdpo_seconds_per_path": 9.615326782216882e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 171039.45235395548,
+        "ci95": [
+         170421.64630886898,
+         171657.25839904204
+        ],
+        "rel_error": 0.0013253797571149725,
+        "covers_exact": true,
+        "rel_half_width": 0.0036072801272991274,
+        "A_calls": 26900,
+        "max_grover_power": 104,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 70318326.30969816,
+         "rdpo": 152221.95723804328
+        },
+        "guard": "accepted",
+        "reported_value": 171039.45235395548,
+        "reported_rel_error": 0.0013253797571149725,
+        "break_even_seconds_per_A": 5.441129599525764e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 170601.97209131962,
+        "ci95": [
+         169621.5869865488,
+         171582.35719609045
+        ],
+        "rel_error": 0.0038797637260690166,
+        "covers_exact": true,
+        "rel_half_width": 0.005724326807201377,
+        "A_calls": 16500,
+        "max_grover_power": 65,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 27924115.367393143,
+         "rdpo": 60448.87184380074
+        },
+        "guard": "accepted",
+        "reported_value": 170601.97209131962,
+        "reported_rel_error": 0.0038797637260690166,
+        "break_even_seconds_per_A": 3.5226403417848075e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 169405.5732411216,
+        "ci95": [
+         169032.28992092988,
+         169778.85656131335
+        ],
+        "rel_error": 0.010865363544922159,
+        "covers_exact": false,
+        "rel_half_width": 0.0021795473085591084,
+        "A_calls": 42900,
+        "max_grover_power": 171,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 192617465.2815024,
+         "rdpo": 416969.6450715623
+        },
+        "guard": "accepted",
+        "reported_value": 169405.5732411216,
+        "reported_rel_error": 0.010865363544922159,
+        "break_even_seconds_per_A": 9.345686236895246e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 258480.2856396478,
+        "ci95": [
+         256879.96439177525,
+         260080.60688752035
+        ],
+        "rel_error": 0.5092289968705457,
+        "covers_exact": false,
+        "rel_half_width": 0.009344044268677616,
+        "A_calls": 12100,
+        "max_grover_power": 47,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 10479932.590217896,
+         "rdpo": 22686.487781005497
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 171581.20429867442,
+        "reported_rel_error": 0.001837831479894817,
+        "break_even_seconds_per_A": 1.8027933351664313e-05
+       }
+      ]
+     },
+     "term_both_bonds_exhausted_probability": {
+      "amplitude": 0.001200882413903399,
+      "amplitude_direct_loading": 3.923917930752887e-06,
+      "amplitude_gain": 306.041674442713,
+      "M": 0.0032675288482228813,
+      "tilt_eta_per_full_limit": [
+       4.5,
+       4.5
+      ],
+      "per_path_rel_variance": {
+       "mc": 254846.3280143575,
+       "rdpo": 0.6655732709674963
+      },
+      "rdpo_seconds_per_path": 1.682976239013312e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 3.931313322706626e-06,
+        "ci95": [
+         3.912116878305503e-06,
+         3.9505097671077495e-06
+        ],
+        "rel_error": 0.0018846958790292138,
+        "covers_exact": true,
+        "rel_half_width": 0.004892162563002374,
+        "A_calls": 225000,
+        "max_grover_power": 900,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 40904661458.383194,
+         "rdpo": 106829.27840004183
+        },
+        "guard": "accepted",
+        "reported_value": 3.931313322706626e-06,
+        "reported_rel_error": 0.0018846958790292138,
+        "break_even_seconds_per_A": 7.990717207920374e-06
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 3.860947399114041e-06,
+        "ci95": [
+         3.841126766912102e-06,
+         3.8807680313159805e-06
+        ],
+        "rel_error": 0.016047871731803415,
+        "covers_exact": false,
+        "rel_half_width": 0.0050512351562195116,
+        "A_calls": 215200,
+        "max_grover_power": 856,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 38368903483.16978,
+         "rdpo": 100206.72769234779
+        },
+        "guard": "accepted",
+        "reported_value": 3.860947399114041e-06,
+        "reported_rel_error": 0.016047871731803415,
+        "break_even_seconds_per_A": 7.836688740497146e-06
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 4.241641690275436e-05,
+        "ci95": [
+         4.2397698946241095e-05,
+         4.2435134859267616e-05
+        ],
+        "rel_error": 9.809710511609978,
+        "covers_exact": false,
+        "rel_half_width": 0.0047702212032933265,
+        "A_calls": 737100,
+        "max_grover_power": 2988,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 43022686456.555984,
+         "rdpo": 112360.85045371244
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 3.870968310092905e-06,
+        "reported_rel_error": 0.01349406934457039,
+        "break_even_seconds_per_A": 2.5654679352723665e-06
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.00010317517463994861,
+        "ci95": [
+         0.00010314852213446165,
+         0.00010320182714543556
+        ],
+        "rel_error": 25.2939175744056,
+        "covers_exact": false,
+        "rel_half_width": 0.006792319808238505,
+        "A_calls": 808900,
+        "max_grover_power": 3242,
+        "rounds": 7,
+        "classical_paths_same_half_width": {
+         "mc": 21219654603.103836,
+         "rdpo": 55418.63221271384
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 3.870968310092905e-06,
+        "reported_rel_error": 0.01349406934457039,
+        "break_even_seconds_per_A": 1.1530256052987403e-06
+       }
+      ]
+     }
+    },
+    "seconds": 0.07998953300011635
+   },
+   "seconds_total": 0.8558400619999702,
+   "seconds_quantum": 0.08000915599996006
+  },
+  "adb-common-shock": {
+   "exact": {
+    "term_expected_principal_loss_usd": 10063513.348954108,
+    "term_joint_attachment_probability": 0.05052567031293314,
+    "term_portfolio_loss_exceedance_probability": 0.016066409986690615,
+    "term_portfolio_stop_loss_usd": 385043.37022346805,
+    "term_both_bonds_exhausted_probability": 4.400154217606906e-05
+   },
+   "rdpo": {
+    "term_expected_principal_loss_usd": {
+     "value": 10112766.208354397,
+     "ci95": [
+      9971632.569237107,
+      10253899.847471686
+     ],
+     "rel_error": 0.004894201228978142,
+     "paths": 16384,
+     "seconds": 0.09277464100000543
+    },
+    "term_joint_attachment_probability": {
+     "value": 0.050437814722072,
+     "ci95": [
+      0.0499392283266665,
+      0.05093640111747749
+     ],
+     "rel_error": 0.0017388307827883283,
+     "paths": 16384,
+     "seconds": 0.08572044900006404
+    },
+    "term_portfolio_loss_exceedance_probability": {
+     "value": 0.016015445196139642,
+     "ci95": [
+      0.015873431207102478,
+      0.016157459185176807
+     ],
+     "rel_error": 0.0031721330772208362,
+     "paths": 16384,
+     "seconds": 0.14666383500002667
+    },
+    "term_portfolio_stop_loss_usd": {
+     "value": 385518.1800706657,
+     "ci95": [
+      382845.022684754,
+      388191.33745657746
+     ],
+     "rel_error": 0.0012331334179890023,
+     "paths": 16384,
+     "seconds": 0.1513265189998947
+    },
+    "term_both_bonds_exhausted_probability": {
+     "value": 4.35598130026235e-05,
+     "ci95": [
+      4.3140211255557254e-05,
+      4.397941474968975e-05
+     ],
+     "rel_error": 0.010038947536838863,
+     "paths": 16384,
+     "seconds": 0.28686572000015076
+    }
+   },
+   "quantum": {
+    "definition": "Q-RDPO guarded amplitude estimation, emulated on CPU (no quantum hardware or SDK): product-form tilted loading, amplitude a = mu/M exact from all 100^3 paths, iterative amplitude estimation (Clopper-Pearson, 100 shots per round) to relative half-width 0.01; noise = global depolarising, 250 two-qubit gates per application of A; guard = quantum interval must overlap the RDPO interval, else RDPO is reported",
+    "eps_rel": 0.01,
+    "two_qubit_gates_per_A": 250,
+    "shots_per_round": 100,
+    "targets": {
+     "term_expected_principal_loss_usd": {
+      "amplitude": 0.3872644304193717,
+      "amplitude_direct_loading": 0.06289695843096317,
+      "amplitude_gain": 6.1571249243226935,
+      "M": 25986154.57158369,
+      "tilt_eta_per_full_limit": [
+       2.0,
+       2.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 4.830518497971788,
+       "rdpo": 0.7024104618026056
+      },
+      "rdpo_seconds_per_path": 5.662514709472988e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 10062015.529083656,
+        "ci95": [
+         10011803.850438602,
+         10112227.207728708
+        ],
+        "rel_error": 0.00014883667547448847,
+        "covers_exact": true,
+        "rel_half_width": 0.004989478018655523,
+        "A_calls": 9400,
+        "max_grover_power": 35,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 745383.3787867146,
+         "rdpo": 108386.93269333187
+        },
+        "guard": "accepted",
+        "reported_value": 10062015.529083656,
+        "reported_rel_error": 0.00014883667547448847,
+        "break_even_seconds_per_A": 6.529176603092025e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 10068570.579671303,
+        "ci95": [
+         10026623.997864645,
+         10110517.16147796
+        ],
+        "rel_error": 0.0005025313269665202,
+        "covers_exact": true,
+        "rel_half_width": 0.00416818464408529,
+        "A_calls": 11000,
+        "max_grover_power": 42,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 1068060.940506026,
+         "rdpo": 155307.79537831395
+        },
+        "guard": "accepted",
+        "reported_value": 10068570.579671303,
+        "reported_rel_error": 0.0005025313269665202,
+        "break_even_seconds_per_A": 7.99484250750476e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 10143013.202669771,
+        "ci95": [
+         10080539.99955875,
+         10205486.405780792
+        ],
+        "rel_error": 0.007899811026128974,
+        "covers_exact": false,
+        "rel_half_width": 0.006207891910583458,
+        "A_calls": 7400,
+        "max_grover_power": 28,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 481505.9282471373,
+         "rdpo": 70016.25220207142
+        },
+        "guard": "accepted",
+        "reported_value": 10143013.202669771,
+        "reported_rel_error": 0.007899811026128974,
+        "break_even_seconds_per_A": 5.3576764594108096e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 12977298.382964667,
+        "ci95": [
+         12929224.474138519,
+         13025372.291790817
+        ],
+        "rel_error": 0.28953954081189615,
+        "covers_exact": false,
+        "rel_half_width": 0.004777050236749112,
+        "A_calls": 3800,
+        "max_grover_power": 12,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 813149.3415107572,
+         "rdpo": 118240.84820809052
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 10112766.208354397,
+        "reported_rel_error": 0.004894201228978142,
+        "break_even_seconds_per_A": 0.00017619487953654615
+       }
+      ]
+     },
+     "term_joint_attachment_probability": {
+      "amplitude": 0.05402406508458126,
+      "amplitude_direct_loading": 0.05052567031293314,
+      "amplitude_gain": 1.0692399477331156,
+      "M": 0.9352437702314522,
+      "tilt_eta_per_full_limit": [
+       1.0,
+       1.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 18.79191950955727,
+       "rdpo": 0.3524018258531322
+      },
+      "rdpo_seconds_per_path": 5.231960998539065e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.05053585021527462,
+        "ci95": [
+         0.05026949036758334,
+         0.05080221006296588
+        ],
+        "rel_error": 0.00020147980775769337,
+        "covers_exact": true,
+        "rel_half_width": 0.005271772666083591,
+        "A_calls": 28900,
+        "max_grover_power": 115,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2597490.5587945925,
+         "rdpo": 48710.32015063438
+        },
+        "guard": "accepted",
+        "reported_value": 0.05053585021527462,
+        "reported_rel_error": 0.00020147980775769337,
+        "break_even_seconds_per_A": 8.818356237178912e-06
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.050284899660152885,
+        "ci95": [
+         0.050012067297342616,
+         0.050557732022963146
+        ],
+        "rel_error": 0.004765313380090363,
+        "covers_exact": true,
+        "rel_half_width": 0.0053998761643430935,
+        "A_calls": 28500,
+        "max_grover_power": 112,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2475709.739236259,
+         "rdpo": 46426.58414674073
+        },
+        "guard": "accepted",
+        "reported_value": 0.050284899660152885,
+        "reported_rel_error": 0.004765313380090363,
+        "break_even_seconds_per_A": 8.522879914075072e-06
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.05186409048396522,
+        "ci95": [
+         0.051574343770518304,
+         0.05215383719741214
+        ],
+        "rel_error": 0.026489904295034748,
+        "covers_exact": false,
+        "rel_half_width": 0.005734643630700128,
+        "A_calls": 27100,
+        "max_grover_power": 107,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2195100.741205205,
+         "rdpo": 41164.369011843584
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.050437814722072,
+        "reported_rel_error": 0.0017388307827883283,
+        "break_even_seconds_per_A": 7.947246243521613e-06
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.08595750898435812,
+        "ci95": [
+         0.08571852833783487,
+         0.08619648963088138
+        ],
+        "rel_error": 0.7012640990604619,
+        "covers_exact": false,
+        "rel_half_width": 0.0047298857203301485,
+        "A_calls": 33400,
+        "max_grover_power": 164,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 3226755.2849448645,
+         "rdpo": 60510.81973917011
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.050437814722072,
+        "reported_rel_error": 0.0017388307827883283,
+        "break_even_seconds_per_A": 9.47874996601694e-06
+       }
+      ]
+     },
+     "term_portfolio_loss_exceedance_probability": {
+      "amplitude": 0.1005992872916604,
+      "amplitude_direct_loading": 0.016066409986690615,
+      "amplitude_gain": 6.2614664617046785,
+      "M": 0.15970699613517547,
+      "tilt_eta_per_full_limit": [
+       3.0,
+       3.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 61.24165826892244,
+       "rdpo": 0.28356592849425666
+      },
+      "rdpo_seconds_per_path": 8.951650085450846e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.016070030964014888,
+        "ci95": [
+         0.015929843151829326,
+         0.016210218776200453
+        ],
+        "rel_error": 0.00022537563321691173,
+        "covers_exact": true,
+        "rel_half_width": 0.008725521899521728,
+        "A_calls": 11800,
+        "max_grover_power": 49,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 3090012.9399059187,
+         "rdpo": 14307.620223411479
+        },
+        "guard": "accepted",
+        "reported_value": 0.016070030964014888,
+        "reported_rel_error": 0.00022537563321691173,
+        "break_even_seconds_per_A": 1.0853966931822002e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.01603373806549934,
+        "ci95": [
+         0.015940891743737362,
+         0.01612658438726132
+        ],
+        "rel_error": 0.0020335545537764443,
+        "covers_exact": true,
+        "rel_half_width": 0.005778909030635499,
+        "A_calls": 19100,
+        "max_grover_power": 74,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 7044520.021208304,
+         "rdpo": 32618.0890112181
+        },
+        "guard": "accepted",
+        "reported_value": 0.01603373806549934,
+        "reported_rel_error": 0.0020335545537764443,
+        "break_even_seconds_per_A": 1.528721043374418e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.015682222002015182,
+        "ci95": [
+         0.015637046734159752,
+         0.015727397269870616
+        ],
+        "rel_error": 0.023912497253194286,
+        "covers_exact": false,
+        "rel_half_width": 0.002811783584064836,
+        "A_calls": 37700,
+        "max_grover_power": 151,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 29756328.303855997,
+         "rdpo": 137780.08470983425
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.016015445196139642,
+        "reported_rel_error": 0.0031721330772208362,
+        "break_even_seconds_per_A": 3.2715095678148876e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.026133008067834165,
+        "ci95": [
+         0.02609180673969894,
+         0.026174209395969386
+        ],
+        "rel_error": 0.6265617576971272,
+        "covers_exact": false,
+        "rel_half_width": 0.002564438986018305,
+        "A_calls": 52200,
+        "max_grover_power": 206,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 35773248.75857093,
+         "rdpo": 165640.10162716106
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.016015445196139642,
+        "reported_rel_error": 0.0031721330772208362,
+        "break_even_seconds_per_A": 2.840521513189393e-05
+       }
+      ]
+     },
+     "term_portfolio_stop_loss_usd": {
+      "amplitude": 0.18559824972334268,
+      "amplitude_direct_loading": 0.004813042127793351,
+      "amplitude_gain": 38.56152611912301,
+      "M": 2074606.6883573695,
+      "tilt_eta_per_full_limit": [
+       3.0,
+       3.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 105.9932259444246,
+       "rdpo": 0.2050534727324474
+      },
+      "rdpo_seconds_per_path": 9.236237731927166e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 383782.3618448191,
+        "ci95": [
+         381787.69475051644,
+         385777.02893912175
+        ],
+        "rel_error": 0.003274977512058195,
+        "covers_exact": true,
+        "rel_half_width": 0.005180369923380339,
+        "A_calls": 14500,
+        "max_grover_power": 57,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 15172346.27046323,
+         "rdpo": 29352.27477545543
+        },
+        "guard": "accepted",
+        "reported_value": 383782.3618448191,
+        "reported_rel_error": 0.003274977512058195,
+        "break_even_seconds_per_A": 1.869686812406589e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 387714.04344689887,
+        "ci95": [
+         385117.6074709064,
+         390310.4794228913
+        ],
+        "rel_error": 0.006936032223800745,
+        "covers_exact": false,
+        "rel_half_width": 0.0067432299236461195,
+        "A_calls": 11500,
+        "max_grover_power": 44,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 8954438.462644089,
+         "rdpo": 17323.170294834785
+        },
+        "guard": "accepted",
+        "reported_value": 387714.04344689887,
+        "reported_rel_error": 0.006936032223800745,
+        "break_even_seconds_per_A": 1.3913123401195904e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 391886.2960886978,
+        "ci95": [
+         389288.6884315682,
+         394483.90374582744
+        ],
+        "rel_error": 0.01777183142059635,
+        "covers_exact": false,
+        "rel_half_width": 0.006746272908483109,
+        "A_calls": 11500,
+        "max_grover_power": 44,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 8946362.27731278,
+         "rdpo": 17307.546184578114
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 385518.1800706657,
+        "reported_rel_error": 0.0012331334179890023,
+        "break_even_seconds_per_A": 1.390057487974543e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 494974.20369319397,
+        "ci95": [
+         492529.92222640145,
+         497418.4851599864
+        ],
+        "rel_error": 0.28550247055526556,
+        "covers_exact": false,
+        "rel_half_width": 0.006348067921215973,
+        "A_calls": 13600,
+        "max_grover_power": 51,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 10103949.399822628,
+         "rdpo": 19547.00306822334
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 385518.1800706657,
+        "reported_rel_error": 0.0012331334179890023,
+        "break_even_seconds_per_A": 1.3275056418001509e-05
+       }
+      ]
+     },
+     "term_both_bonds_exhausted_probability": {
+      "amplitude": 0.005222420323175489,
+      "amplitude_direct_loading": 4.400154217606906e-05,
+      "amplitude_gain": 118.68721105906569,
+      "M": 0.008425507610102504,
+      "tilt_eta_per_full_limit": [
+       3.5,
+       3.5
+      ],
+      "per_path_rel_variance": {
+       "mc": 22725.476176643326,
+       "rdpo": 0.33463579009046807
+      },
+      "rdpo_seconds_per_path": 1.750889404297795e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 4.397820109137974e-05,
+        "ci95": [
+         4.38647479141097e-05,
+         4.4091654268649785e-05
+        ],
+        "rel_error": 0.0005304606051289481,
+        "covers_exact": true,
+        "rel_half_width": 0.0025783909303921273,
+        "A_calls": 200400,
+        "max_grover_power": 799,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 13131418551.432602,
+         "rdpo": 193361.96028682427
+        },
+        "guard": "accepted",
+        "reported_value": 4.397820109137974e-05,
+        "reported_rel_error": 0.0005304606051289481,
+        "break_even_seconds_per_A": 1.6893982408206172e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 4.4400441651593323e-05,
+        "ci95": [
+         4.3987185622859894e-05,
+         4.481369768032675e-05
+        ],
+        "rel_error": 0.009065579427377622,
+        "covers_exact": true,
+        "rel_half_width": 0.009391853291864502,
+        "A_calls": 52900,
+        "max_grover_power": 220,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 989706845.4090774,
+         "rdpo": 14573.570630471606
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 4.35598130026235e-05,
+        "reported_rel_error": 0.010038947536838863,
+        "break_even_seconds_per_A": 4.8235747447406945e-06
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 4.390764897611257e-05,
+        "ci95": [
+         4.368551515183414e-05,
+         4.4129782800391007e-05
+        ],
+        "rel_error": 0.0021338615719599685,
+        "covers_exact": true,
+        "rel_half_width": 0.0050483190654904845,
+        "A_calls": 102400,
+        "max_grover_power": 407,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 3425433833.033297,
+         "rdpo": 50439.98850496379
+        },
+        "guard": "accepted",
+        "reported_value": 4.390764897611257e-05,
+        "reported_rel_error": 0.0021338615719599685,
+        "break_even_seconds_per_A": 8.624496233031609e-06
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.00036466265005716703,
+        "ci95": [
+         0.00036441487897489094,
+         0.00036491042113944306
+        ],
+        "rel_error": 7.287497029035827,
+        "covers_exact": false,
+        "rel_half_width": 0.005630963598607997,
+        "A_calls": 256800,
+        "max_grover_power": 1032,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 2753237868.5183215,
+         "rdpo": 40541.80965350009
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 4.35598130026235e-05,
+        "reported_rel_error": 0.010038947536838863,
+        "break_even_seconds_per_A": 2.764183214695147e-06
+       }
+      ]
+     }
+    },
+    "seconds": 0.07720389200017053
+   },
+   "seconds_total": 0.853892113000029,
+   "seconds_quantum": 0.07722262899983434
+  },
+  "adb-rain-stress": {
+   "exact": {
+    "term_expected_principal_loss_usd": 11170505.731674109,
+    "term_joint_attachment_probability": 0.07046389659987555,
+    "term_portfolio_loss_exceedance_probability": 0.013215038883593162,
+    "term_portfolio_stop_loss_usd": 306285.79632751975,
+    "term_both_bonds_exhausted_probability": 6.924565668457718e-05
+   },
+   "rdpo": {
+    "term_expected_principal_loss_usd": {
+     "value": 11182361.082316766,
+     "ci95": [
+      11054899.22160824,
+      11309822.943025291
+     ],
+     "rel_error": 0.0010613083174059804,
+     "paths": 16384,
+     "seconds": 0.07376923200013152
+    },
+    "term_joint_attachment_probability": {
+     "value": 0.0702568324216872,
+     "ci95": [
+      0.06958341692064178,
+      0.07093024792273263
+     ],
+     "rel_error": 0.0029385854058589147,
+     "paths": 16384,
+     "seconds": 0.08324403400001756
+    },
+    "term_portfolio_loss_exceedance_probability": {
+     "value": 0.013182511347701799,
+     "ci95": [
+      0.013051261490920785,
+      0.013313761204482813
+     ],
+     "rel_error": 0.0024614029650527414,
+     "paths": 16384,
+     "seconds": 0.14674488199989355
+    },
+    "term_portfolio_stop_loss_usd": {
+     "value": 306907.9278642253,
+     "ci95": [
+      304652.69859163417,
+      309163.1571368164
+     ],
+     "rel_error": 0.002031212495535619,
+     "paths": 16384,
+     "seconds": 0.16271916599998804
+    },
+    "term_both_bonds_exhausted_probability": {
+     "value": 6.883497261272835e-05,
+     "ci95": [
+      6.824072694085628e-05,
+      6.942921828460043e-05
+     ],
+     "rel_error": 0.005930827888881826,
+     "paths": 16384,
+     "seconds": 0.24932825199994113
+    }
+   },
+   "quantum": {
+    "definition": "Q-RDPO guarded amplitude estimation, emulated on CPU (no quantum hardware or SDK): product-form tilted loading, amplitude a = mu/M exact from all 100^3 paths, iterative amplitude estimation (Clopper-Pearson, 100 shots per round) to relative half-width 0.01; noise = global depolarising, 250 two-qubit gates per application of A; guard = quantum interval must overlap the RDPO interval, else RDPO is reported",
+    "eps_rel": 0.01,
+    "two_qubit_gates_per_A": 250,
+    "shots_per_round": 100,
+    "targets": {
+     "term_expected_principal_loss_usd": {
+      "amplitude": 0.42860990183159886,
+      "amplitude_direct_loading": 0.06981566082296319,
+      "amplitude_gain": 6.1391655794601325,
+      "M": 26062173.748060092,
+      "tilt_eta_per_full_limit": [
+       2.0,
+       2.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 3.8241831505622246,
+       "rdpo": 0.4685579497127313
+      },
+      "rdpo_seconds_per_path": 4.502516601570528e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 11174169.902599247,
+        "ci95": [
+         11146507.64924261,
+         11201832.15595588
+        ],
+        "rel_error": 0.00032802193679993516,
+        "covers_exact": true,
+        "rel_half_width": 0.0024763653518568014,
+        "A_calls": 16700,
+        "max_grover_power": 65,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2395551.0365307997,
+         "rdpo": 293514.8338656475
+        },
+        "guard": "accepted",
+        "reported_value": 11174169.902599247,
+        "reported_rel_error": 0.00032802193679993516,
+        "break_even_seconds_per_A": 7.913505462798163e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 11197730.453220315,
+        "ci95": [
+         11157866.436128266,
+         11237594.470312364
+        ],
+        "rel_error": 0.002437196864687208,
+        "covers_exact": true,
+        "rel_half_width": 0.003568685075646504,
+        "A_calls": 11900,
+        "max_grover_power": 45,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1153502.171492529,
+         "rdpo": 141332.82617080252
+        },
+        "guard": "accepted",
+        "reported_value": 11197730.453220315,
+        "reported_rel_error": 0.002437196864687208,
+        "break_even_seconds_per_A": 5.3475075309321e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 11081660.309319565,
+        "ci95": [
+         11047189.395590577,
+         11116131.223048555
+        ],
+        "rel_error": 0.007953572066358758,
+        "covers_exact": false,
+        "rel_half_width": 0.003085886579982321,
+        "A_calls": 13400,
+        "max_grover_power": 52,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 1542676.7923249337,
+         "rdpo": 189016.43734686563
+        },
+        "guard": "accepted",
+        "reported_value": 11081660.309319565,
+        "reported_rel_error": 0.007953572066358758,
+        "break_even_seconds_per_A": 6.351116769581925e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 11639541.299910065,
+        "ci95": [
+         11614782.311827794,
+         11664300.287992336
+        ],
+        "rel_error": 0.04198874961462129,
+        "covers_exact": false,
+        "rel_half_width": 0.0022164608010599423,
+        "A_calls": 18100,
+        "max_grover_power": 73,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2990299.9639816745,
+         "rdpo": 366386.4320785253
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 11182361.082316766,
+        "reported_rel_error": 0.0010613083174059804,
+        "break_even_seconds_per_A": 9.114149132727916e-05
+       }
+      ]
+     },
+     "term_joint_attachment_probability": {
+      "amplitude": 0.07443988451194508,
+      "amplitude_direct_loading": 0.07046389659987555,
+      "amplitude_gain": 1.0564258876378483,
+      "M": 0.946587935511486,
+      "tilt_eta_per_full_limit": [
+       1.0,
+       1.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 13.191664785137162,
+       "rdpo": 0.33132859048556745
+      },
+      "rdpo_seconds_per_path": 5.0808126220713845e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.07052420407499535,
+        "ci95": [
+         0.07037338942201146,
+         0.07067501872797925
+        ],
+        "rel_error": 0.0008558634709382036,
+        "covers_exact": true,
+        "rel_half_width": 0.002140310999834227,
+        "A_calls": 60300,
+        "max_grover_power": 240,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 11062213.139955552,
+         "rdpo": 277844.1953317332
+        },
+        "guard": "accepted",
+        "reported_value": 0.07052420407499535,
+        "reported_rel_error": 0.0008558634709382036,
+        "break_even_seconds_per_A": 2.341085065689448e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.07012416287380493,
+        "ci95": [
+         0.06981181442743968,
+         0.07043651132017019
+        ],
+        "rel_error": 0.004821387156599783,
+        "covers_exact": false,
+        "rel_half_width": 0.0044327444469740825,
+        "A_calls": 29700,
+        "max_grover_power": 115,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2578994.40562184,
+         "rdpo": 64775.340732398945
+        },
+        "guard": "accepted",
+        "reported_value": 0.07012416287380493,
+        "reported_rel_error": 0.004821387156599783,
+        "break_even_seconds_per_A": 1.1081190868422466e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.06732901272287385,
+        "ci95": [
+         0.06710980971519716,
+         0.06754821573055055
+        ],
+        "rel_error": 0.04448922112273926,
+        "covers_exact": false,
+        "rel_half_width": 0.0031108556048414855,
+        "A_calls": 40900,
+        "max_grover_power": 161,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 5236439.408878803,
+         "rdpo": 131521.08674423475
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.0702568324216872,
+        "reported_rel_error": 0.0029385854058589147,
+        "break_even_seconds_per_A": 1.6338239550089327e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.1726838570246689,
+        "ci95": [
+         0.17248123137620355,
+         0.17288648267313425
+        ],
+        "rel_error": 1.4506714126986542,
+        "covers_exact": false,
+        "rel_half_width": 0.0028755952798912724,
+        "A_calls": 66000,
+        "max_grover_power": 262,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 6128303.492576745,
+         "rdpo": 153921.60059668473
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.0702568324216872,
+        "reported_rel_error": 0.0029385854058589147,
+        "break_even_seconds_per_A": 1.1849194107894942e-05
+       }
+      ]
+     },
+     "term_portfolio_loss_exceedance_probability": {
+      "amplitude": 0.09036549366160007,
+      "amplitude_direct_loading": 0.013215038883593162,
+      "amplitude_gain": 6.838080043320292,
+      "M": 0.14623987927383794,
+      "tilt_eta_per_full_limit": [
+       3.0,
+       3.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 74.67136266557095,
+       "rdpo": 0.35749600626174954
+      },
+      "rdpo_seconds_per_path": 8.956596801751315e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.013245604657136067,
+        "ci95": [
+         0.013173221394153998,
+         0.013317987920118138
+        ],
+        "rel_error": 0.0023129537349188653,
+        "covers_exact": true,
+        "rel_half_width": 0.0054773401440336,
+        "A_calls": 21200,
+        "max_grover_power": 83,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 9561165.499707913,
+         "rdpo": 45774.957886622215
+        },
+        "guard": "accepted",
+        "reported_value": 0.013245604657136067,
+        "reported_rel_error": 0.0023129537349188653,
+        "break_even_seconds_per_A": 1.9339049123001022e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.013231983582623516,
+        "ci95": [
+         0.013155013060099816,
+         0.013308954105147217
+        ],
+        "rel_error": 0.0012822284655848715,
+        "covers_exact": true,
+        "rel_half_width": 0.005824464324449438,
+        "A_calls": 19500,
+        "max_grover_power": 78,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 8455480.256529534,
+         "rdpo": 40481.388243476074
+        },
+        "guard": "accepted",
+        "reported_value": 0.013231983582623516,
+        "reported_rel_error": 0.0012822284655848715,
+        "break_even_seconds_per_A": 1.8593613972921593e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.011828467891883482,
+        "ci95": [
+         0.011745847663317417,
+         0.011911088120449545
+        ],
+        "rel_error": 0.10492371637522355,
+        "covers_exact": false,
+        "rel_half_width": 0.006251985279334986,
+        "A_calls": 18300,
+        "max_grover_power": 69,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 7338619.410500341,
+         "rdpo": 35134.31437536184
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.013182511347701799,
+        "reported_rel_error": 0.0024614029650527414,
+        "break_even_seconds_per_A": 1.7195840861535034e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.02335072279699848,
+        "ci95": [
+         0.023302357101358806,
+         0.02339908849263815
+        ],
+        "rel_error": 0.7669810132748871,
+        "covers_exact": false,
+        "rel_half_width": 0.0036598980953222787,
+        "A_calls": 41000,
+        "max_grover_power": 159,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 21414713.688229144,
+         "rdpo": 102524.90841861354
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.013182511347701799,
+        "reported_rel_error": 0.0024614029650527414,
+        "break_even_seconds_per_A": 2.2396933337609768e-05
+       }
+      ]
+     },
+     "term_portfolio_stop_loss_usd": {
+      "amplitude": 0.16123124408106027,
+      "amplitude_direct_loading": 0.003828572454093997,
+      "amplitude_gain": 42.112627099077436,
+      "M": 1899667.7602607354,
+      "tilt_eta_per_full_limit": [
+       3.0,
+       3.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 130.64083313576452,
+       "rdpo": 0.19473096309003693
+      },
+      "rdpo_seconds_per_path": 9.931589721678957e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 306275.34878111095,
+        "ci95": [
+         305125.8193938761,
+         307424.8781683458
+        ],
+        "rel_error": 3.411045022026059e-05,
+        "covers_exact": true,
+        "rel_half_width": 0.003753126658232638,
+        "A_calls": 22300,
+        "max_grover_power": 86,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 35627773.40179663,
+         "rdpo": 53106.14193707361
+        },
+        "guard": "accepted",
+        "reported_value": 306275.34878111095,
+        "reported_rel_error": 3.411045022026059e-05,
+        "break_even_seconds_per_A": 2.36514983596531e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 306971.55460427754,
+        "ci95": [
+         306326.2013695547,
+         307616.9078390004
+        ],
+        "rel_error": 0.0022389489978976505,
+        "covers_exact": false,
+        "rel_half_width": 0.0021070295862912537,
+        "A_calls": 38500,
+        "max_grover_power": 154,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 113040444.25140765,
+         "rdpo": 168496.12826891913
+        },
+        "guard": "accepted",
+        "reported_value": 306971.55460427754,
+        "reported_rel_error": 0.0022389489978976505,
+        "break_even_seconds_per_A": 4.3465828978137564e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 296949.20492196706,
+        "ci95": [
+         294691.83303317043,
+         299206.5768107637
+        ],
+        "rel_error": 0.030483266013317915,
+        "covers_exact": false,
+        "rel_half_width": 0.007370148782161465,
+        "A_calls": 11400,
+        "max_grover_power": 43,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 9238949.923822083,
+         "rdpo": 13771.418731973543
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 306907.9278642253,
+        "reported_rel_error": 0.002031212495535619,
+        "break_even_seconds_per_A": 1.199755094135136e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 537612.4547240145,
+        "ci95": [
+         536099.3978444497,
+         539125.5116035792
+        ],
+        "rel_error": 0.7552640741757768,
+        "covers_exact": false,
+        "rel_half_width": 0.004940016473851629,
+        "A_calls": 20500,
+        "max_grover_power": 80,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 20564508.255882397,
+         "rdpo": 30653.099815885216
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 306907.9278642253,
+        "reported_rel_error": 0.002031212495535619,
+        "break_even_seconds_per_A": 1.4850439564343647e-05
+       }
+      ]
+     },
+     "term_both_bonds_exhausted_probability": {
+      "amplitude": 0.010721507931035037,
+      "amplitude_direct_loading": 6.924565668457718e-05,
+      "amplitude_gain": 154.8329302424393,
+      "M": 0.00645857440296575,
+      "tilt_eta_per_full_limit": [
+       3.5,
+       4.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 14440.338964480154,
+       "rdpo": 0.2687717335345093
+      },
+      "rdpo_seconds_per_path": 1.5217788818355782e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 6.900101489478751e-05,
+        "ci95": [
+         6.847086216464134e-05,
+         6.953116762493368e-05
+        ],
+        "rel_error": 0.0035329550112296907,
+        "covers_exact": true,
+        "rel_half_width": 0.007656115278985377,
+        "A_calls": 39000,
+        "max_grover_power": 185,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 946360579.879897,
+         "rdpo": 17614.196884761288
+        },
+        "guard": "accepted",
+        "reported_value": 6.900101489478751e-05,
+        "reported_rel_error": 0.0035329550112296907,
+        "break_even_seconds_per_A": 6.873054574288144e-06
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 6.924785405200225e-05,
+        "ci95": [
+         6.883486871394105e-05,
+         6.966083939006344e-05
+        ],
+        "rel_error": 3.173292781500354e-05,
+        "covers_exact": true,
+        "rel_half_width": 0.005964061254302214,
+        "A_calls": 60500,
+        "max_grover_power": 238,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1559514364.2268112,
+         "rdpo": 29026.56095374403
+        },
+        "guard": "accepted",
+        "reported_value": 6.924785405200225e-05,
+        "reported_rel_error": 3.173292781500354e-05,
+        "break_even_seconds_per_A": 7.301158259788569e-06
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 7.660801825935325e-05,
+        "ci95": [
+         7.636634794552104e-05,
+         7.684968857318547e-05
+        ],
+        "rel_error": 0.1063223590804052,
+        "covers_exact": false,
+        "rel_half_width": 0.003490042919703361,
+        "A_calls": 106800,
+        "max_grover_power": 428,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 4554199319.844399,
+         "rdpo": 84765.32642807857
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 6.883497261272835e-05,
+        "reported_rel_error": 0.005930827888881826,
+        "break_even_seconds_per_A": 1.2078097721924083e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.00025989398974034835,
+        "ci95": [
+         0.00025973420319132164,
+         0.0002600537762893752
+        ],
+        "rel_error": 2.7532172006714983,
+        "covers_exact": false,
+        "rel_half_width": 0.002307531716460057,
+        "A_calls": 292800,
+        "max_grover_power": 1176,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 10417852680.605227,
+         "rdpo": 193902.95003190744
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 6.883497261272835e-05,
+        "reported_rel_error": 0.005930827888881826,
+        "break_even_seconds_per_A": 1.0077780549322954e-05
+       }
+      ]
+     }
+    },
+    "seconds": 0.08038234300011027
+   },
+   "seconds_total": 0.8090753649998987,
+   "seconds_quantum": 0.08042046400009895
+  },
+  "adb-rain-cover": {
+   "exact": {
+    "term_expected_principal_loss_usd": 9970051.441960664,
+    "term_joint_attachment_probability": 0.044137768730843456,
+    "term_portfolio_loss_exceedance_probability": 0.006997089316821913,
+    "term_portfolio_stop_loss_usd": 170927.46112726908,
+    "term_both_bonds_exhausted_probability": 3.163304630917887e-05
+   },
+   "rdpo": {
+    "term_expected_principal_loss_usd": {
+     "value": 9976586.228035197,
+     "ci95": [
+      9865332.85754551,
+      10087839.598524883
+     ],
+     "rel_error": 0.0006554415604145664,
+     "paths": 16384,
+     "seconds": 0.08316461399999753
+    },
+    "term_joint_attachment_probability": {
+     "value": 0.043909352831746844,
+     "ci95": [
+      0.04333140065412158,
+      0.044487305009372105
+     ],
+     "rel_error": 0.005175066743620761,
+     "paths": 16384,
+     "seconds": 0.08562468399986756
+    },
+    "term_portfolio_loss_exceedance_probability": {
+     "value": 0.006994720869483784,
+     "ci95": [
+      0.006917658977879383,
+      0.007071782761088185
+     ],
+     "rel_error": 0.00033849036804991833,
+     "paths": 16384,
+     "seconds": 0.19349696600011157
+    },
+    "term_portfolio_stop_loss_usd": {
+     "value": 171956.33922037706,
+     "ci95": [
+      170455.25868901447,
+      173457.41975173965
+     ],
+     "rel_error": 0.006019384400391347,
+     "paths": 16384,
+     "seconds": 0.21292127999981858
+    },
+    "term_both_bonds_exhausted_probability": {
+     "value": 3.131635279271956e-05,
+     "ci95": [
+      3.104246149322285e-05,
+      3.159024409221627e-05
+     ],
+     "rel_error": 0.010011477028294146,
+     "paths": 16384,
+     "seconds": 0.25928978799993274
+    }
+   },
+   "quantum": {
+    "definition": "Q-RDPO guarded amplitude estimation, emulated on CPU (no quantum hardware or SDK): product-form tilted loading, amplitude a = mu/M exact from all 100^3 paths, iterative amplitude estimation (Clopper-Pearson, 100 shots per round) to relative half-width 0.01; noise = global depolarising, 250 two-qubit gates per application of A; guard = quantum interval must overlap the RDPO interval, else RDPO is reported",
+    "eps_rel": 0.01,
+    "two_qubit_gates_per_A": 250,
+    "shots_per_round": 100,
+    "targets": {
+     "term_expected_principal_loss_usd": {
+      "amplitude": 0.426755570938781,
+      "amplitude_direct_loading": 0.06231282151225415,
+      "amplitude_gain": 6.848599703591615,
+      "M": 23362440.04976537,
+      "tilt_eta_per_full_limit": [
+       2.0,
+       2.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 3.8960539073668095,
+       "rdpo": 0.5136412066312779
+      },
+      "rdpo_seconds_per_path": 5.075965209960787e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 9971861.910683697,
+        "ci95": [
+         9946290.548307683,
+         9997433.27305971
+        ],
+        "rel_error": 0.00018159071029593253,
+        "covers_exact": true,
+        "rel_half_width": 0.0025648174961657995,
+        "A_calls": 16300,
+        "max_grover_power": 63,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 2275140.4094942943,
+         "rdpo": 299946.02050515363
+        },
+        "guard": "accepted",
+        "reported_value": 9971861.910683697,
+        "reported_rel_error": 0.00018159071029593253,
+        "break_even_seconds_per_A": 9.340586288038924e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 9995748.792636665,
+        "ci95": [
+         9959218.62073535,
+         10032278.964537978
+        ],
+        "rel_error": 0.002577454171183955,
+        "covers_exact": true,
+        "rel_half_width": 0.003663990312785253,
+        "A_calls": 11700,
+        "max_grover_power": 44,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 1114839.9055310318,
+         "rdpo": 146976.3324359841
+        },
+        "guard": "accepted",
+        "reported_value": 9995748.792636665,
+        "reported_rel_error": 0.002577454171183955,
+        "break_even_seconds_per_A": 6.37646794985202e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 9900062.376898717,
+        "ci95": [
+         9868576.27249171,
+         9931548.481305724
+        ],
+        "rel_error": 0.007019930184852046,
+        "covers_exact": false,
+        "rel_half_width": 0.00315806840017818,
+        "A_calls": 13200,
+        "max_grover_power": 51,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 1500645.3787691826,
+         "rdpo": 197839.4861578296
+        },
+        "guard": "accepted",
+        "reported_value": 9900062.376898717,
+        "reported_rel_error": 0.007019930184852046,
+        "break_even_seconds_per_A": 7.607775370406529e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 10433822.15369344,
+        "ci95": [
+         10411627.904650496,
+         10456016.402736384
+        ],
+        "rel_error": 0.04651638102697411,
+        "covers_exact": false,
+        "rel_half_width": 0.0022260917280261727,
+        "A_calls": 18100,
+        "max_grover_power": 73,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 3020195.3019903065,
+         "rdpo": 398171.27690229483
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 9976586.228035197,
+        "reported_rel_error": 0.0006554415604145664,
+        "break_even_seconds_per_A": 0.00011166317951169676
+       }
+      ]
+     },
+     "term_joint_attachment_probability": {
+      "amplitude": 0.058854347024339504,
+      "amplitude_direct_loading": 0.044137768730843456,
+      "amplitude_gain": 1.3334237030249358,
+      "M": 0.7499491704935587,
+      "tilt_eta_per_full_limit": [
+       2.0,
+       2.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 21.656333311683703,
+       "rdpo": 0.6247979015655708
+      },
+      "rdpo_seconds_per_path": 5.226115966788791e-06,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.0440006110198481,
+        "ci95": [
+         0.0437149794754887,
+         0.0442862425642075
+        ],
+        "rel_error": 0.0031074908165784313,
+        "covers_exact": true,
+        "rel_half_width": 0.00647136347333752,
+        "A_calls": 18400,
+        "max_grover_power": 76,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 1986504.3596600366,
+         "rdpo": 57311.81440104797
+        },
+        "guard": "accepted",
+        "reported_value": 0.0440006110198481,
+        "reported_rel_error": 0.0031074908165784313,
+        "break_even_seconds_per_A": 1.6278162409073507e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.044152833309659495,
+        "ci95": [
+         0.043964472784613184,
+         0.0443411938347058
+        ],
+        "rel_error": 0.00034130811885630676,
+        "covers_exact": true,
+        "rel_half_width": 0.004267558838212879,
+        "A_calls": 34100,
+        "max_grover_power": 136,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 4567957.702807703,
+         "rdpo": 131788.25547604417
+        },
+        "guard": "accepted",
+        "reported_value": 0.044152833309659495,
+        "reported_rel_error": 0.00034130811885630676,
+        "break_even_seconds_per_A": 2.0197674667993984e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.0449636811992235,
+        "ci95": [
+         0.04482173386464915,
+         0.04510562853379785
+        ],
+        "rel_error": 0.018712148169893642,
+        "covers_exact": false,
+        "rel_half_width": 0.003216006124821497,
+        "A_calls": 45700,
+        "max_grover_power": 182,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 8043542.7562883515,
+         "rdpo": 232060.92014526663
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.043909352831746844,
+        "reported_rel_error": 0.005175066743620761,
+        "break_even_seconds_per_A": 2.6537796062119835e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.14346945152369275,
+        "ci95": [
+         0.14327991380551763,
+         0.14365898924186787
+        ],
+        "rel_error": 2.2504917137652303,
+        "covers_exact": false,
+        "rel_half_width": 0.004294229718111491,
+        "A_calls": 56400,
+        "max_grover_power": 226,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 4511391.976279648,
+         "rdpo": 130156.30113148333
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.043909352831746844,
+        "reported_rel_error": 0.005175066743620761,
+        "break_even_seconds_per_A": 1.206049509789743e-05
+       }
+      ]
+     },
+     "term_portfolio_loss_exceedance_probability": {
+      "amplitude": 0.06842903009370578,
+      "amplitude_direct_loading": 0.006997089316821913,
+      "amplitude_gain": 9.77964221911438,
+      "M": 0.10225322947351723,
+      "tilt_eta_per_full_limit": [
+       3.5,
+       3.5
+      ],
+      "per_path_rel_variance": {
+       "mc": 141.91656926486132,
+       "rdpo": 0.43773208395398905
+      },
+      "rdpo_seconds_per_path": 1.1810117553717747e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 0.007002920815200067,
+        "ci95": [
+         0.006972428236767375,
+         0.007033413393632758
+        ],
+        "rel_error": 0.0008334177418794099,
+        "covers_exact": true,
+        "rel_half_width": 0.004357894697639974,
+        "A_calls": 31500,
+        "max_grover_power": 123,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 28706207.648872096,
+         "rdpo": 88542.36092126266
+        },
+        "guard": "accepted",
+        "reported_value": 0.007002920815200067,
+        "reported_rel_error": 0.0008334177418794099,
+        "break_even_seconds_per_A": 3.319668860202592e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 0.006990192627183218,
+        "ci95": [
+         0.0069336660681596895,
+         0.007046719186206745
+        ],
+        "rel_error": 0.0009856512224468434,
+        "covers_exact": true,
+        "rel_half_width": 0.008078581887990292,
+        "A_calls": 17900,
+        "max_grover_power": 66,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 8353318.155229212,
+         "rdpo": 25765.24632014573
+        },
+        "guard": "accepted",
+        "reported_value": 0.006990192627183218,
+        "reported_rel_error": 0.0009856512224468434,
+        "break_even_seconds_per_A": 1.6999474181084617e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 0.00684972004462742,
+        "ci95": [
+         0.006810361637512822,
+         0.006889078451742016
+        ],
+        "rel_error": 0.021061510797096478,
+        "covers_exact": false,
+        "rel_half_width": 0.005624968516547911,
+        "A_calls": 24700,
+        "max_grover_power": 94,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 17230151.41184298,
+         "rdpo": 53145.23965325484
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.006994720869483784,
+        "reported_rel_error": 0.00033849036804991833,
+        "break_even_seconds_per_A": 2.5410993025321513e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 0.006625294488675457,
+        "ci95": [
+         0.006566696797310803,
+         0.00668389218004011
+        ],
+        "rel_error": 0.053135641309110165,
+        "covers_exact": false,
+        "rel_half_width": 0.008374581016677473,
+        "A_calls": 17100,
+        "max_grover_power": 62,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 7773258.478099534,
+         "rdpo": 23976.091377893892
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 0.006994720869483784,
+        "reported_rel_error": 0.00033849036804991833,
+        "break_even_seconds_per_A": 1.6559091090737155e-05
+       }
+      ]
+     },
+     "term_portfolio_stop_loss_usd": {
+      "amplitude": 0.16737098727054162,
+      "amplitude_direct_loading": 0.0021365932640908633,
+      "amplitude_gain": 78.33544647149266,
+      "M": 1021249.0462936608,
+      "tilt_eta_per_full_limit": [
+       4.0,
+       4.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 188.90467496267348,
+       "rdpo": 0.27481562959880257
+      },
+      "rdpo_seconds_per_path": 1.2995683593738927e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 170936.0308758002,
+        "ci95": [
+         170411.60715129724,
+         171460.45460030314
+        ],
+        "rel_error": 5.013675669554308e-05,
+        "covers_exact": true,
+        "rel_half_width": 0.0030681069094712385,
+        "A_calls": 26300,
+        "max_grover_power": 103,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 77089976.00126916,
+         "rdpo": 112149.3170813878
+        },
+        "guard": "accepted",
+        "reported_value": 170936.0308758002,
+        "reported_rel_error": 5.013675669554308e-05,
+        "break_even_seconds_per_A": 5.5416617492152706e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 171041.1927270478,
+        "ci95": [
+         170112.33291510245,
+         171970.0525389932
+        ],
+        "rel_error": 0.0006653793312593611,
+        "covers_exact": true,
+        "rel_half_width": 0.0054342339482463696,
+        "A_calls": 14500,
+        "max_grover_power": 58,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 24573228.862081066,
+         "rdpo": 35748.757209649004
+        },
+        "guard": "accepted",
+        "reported_value": 171041.1927270478,
+        "reported_rel_error": 0.0006653793312593611,
+        "break_even_seconds_per_A": 3.203996810799943e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 177677.48402974047,
+        "ci95": [
+         176719.1313273435,
+         178635.83673213742
+        ],
+        "rel_error": 0.0394905701983455,
+        "covers_exact": false,
+        "rel_half_width": 0.005606780186616097,
+        "A_calls": 14400,
+        "max_grover_power": 57,
+        "rounds": 4,
+        "classical_paths_same_half_width": {
+         "mc": 23084040.521743502,
+         "rdpo": 33582.308806919275
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 171956.33922037706,
+        "reported_rel_error": 0.006019384400391347,
+        "break_even_seconds_per_A": 3.0307295805691326e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 289016.9629383702,
+        "ci95": [
+         288203.55338983337,
+         289830.37248690694
+        ],
+        "rel_error": 0.6908749538096403,
+        "covers_exact": false,
+        "rel_half_width": 0.004758799687144121,
+        "A_calls": 20500,
+        "max_grover_power": 80,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 32043801.972459044,
+         "rdpo": 46616.832619630666
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 171956.33922037706,
+        "reported_rel_error": 0.006019384400391347,
+        "break_even_seconds_per_A": 2.9552078383756484e-05
+       }
+      ]
+     },
+     "term_both_bonds_exhausted_probability": {
+      "amplitude": 0.0158183526561094,
+      "amplitude_direct_loading": 3.163304630917887e-05,
+      "amplitude_gain": 500.0578351355125,
+      "M": 0.001999768686214078,
+      "tilt_eta_per_full_limit": [
+       4.5,
+       5.0
+      ],
+      "per_path_rel_variance": {
+       "mc": 31611.51022826192,
+       "rdpo": 0.28839386472147993
+      },
+      "rdpo_seconds_per_path": 1.582579272460527e-05,
+      "runs": [
+       {
+        "two_qubit_error": 0.0,
+        "survival_per_A": 1.0,
+        "value": 3.165852516858822e-05,
+        "ci95": [
+         3.15002262800313e-05,
+         3.181682405714512e-05
+        ],
+        "rel_error": 0.0008054507036824284,
+        "covers_exact": true,
+        "rel_half_width": 0.005004225233627831,
+        "A_calls": 58300,
+        "max_grover_power": 233,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 4849173572.759955,
+         "rdpo": 44239.326032048346
+        },
+        "guard": "accepted",
+        "reported_value": 3.165852516858822e-05,
+        "reported_rel_error": 0.0008054507036824284,
+        "break_even_seconds_per_A": 1.2008960618515117e-05
+       },
+       {
+        "two_qubit_error": 1e-05,
+        "survival_per_A": 0.9975031099285994,
+        "value": 3.170762373672556e-05,
+        "ci95": [
+         3.1553173502229864e-05,
+         3.186207397122124e-05
+        ],
+        "rel_error": 0.0023575796911171447,
+        "covers_exact": true,
+        "rel_half_width": 0.004882559617752375,
+        "A_calls": 59700,
+        "max_grover_power": 239,
+        "rounds": 5,
+        "classical_paths_same_half_width": {
+         "mc": 5093851933.522176,
+         "rdpo": 46471.54263810111
+        },
+        "guard": "accepted",
+        "reported_value": 3.170762373672556e-05,
+        "reported_rel_error": 0.0023575796911171447,
+        "break_even_seconds_per_A": 1.2319078750138094e-05
+       },
+       {
+        "two_qubit_error": 0.0001,
+        "survival_per_A": 0.9753086928104254,
+        "value": 3.5429008070382405e-05,
+        "ci95": [
+         3.532607104588936e-05,
+         3.553194509487544e-05
+        ],
+        "rel_error": 0.11999988000213788,
+        "covers_exact": false,
+        "rel_half_width": 0.0032540977396531296,
+        "A_calls": 94600,
+        "max_grover_power": 379,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 11467803433.554853,
+         "rdpo": 104621.51691545367
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 3.131635279271956e-05,
+        "reported_rel_error": 0.010011477028294146,
+        "break_even_seconds_per_A": 1.750230910399317e-05
+       },
+       {
+        "two_qubit_error": 0.001,
+        "survival_per_A": 0.7787033741169899,
+        "value": 8.65914372580593e-05,
+        "ci95": [
+         8.6485964874813e-05,
+         8.66969096413056e-05
+        ],
+        "rel_error": 1.7373726960002998,
+        "covers_exact": false,
+        "rel_half_width": 0.0033342467941726794,
+        "A_calls": 142800,
+        "max_grover_power": 571,
+        "rounds": 6,
+        "classical_paths_same_half_width": {
+         "mc": 10923100816.96772,
+         "rdpo": 99652.15950142471
+        },
+        "guard": "fallback to RDPO",
+        "reported_value": 3.131635279271956e-05,
+        "reported_rel_error": 0.010011477028294146,
+        "break_even_seconds_per_A": 1.1043938521210442e-05
+       }
+      ]
+     }
+    },
+    "seconds": 0.07728245600014816
+   },
+   "seconds_total": 0.9233448410000165,
+   "seconds_quantum": 0.07729981000011321
+  }
+ }
+}
