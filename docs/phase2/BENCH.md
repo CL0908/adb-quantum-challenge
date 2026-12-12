@@ -90,6 +90,12 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 | benchmark | numpy | auto | rdpo_amortised | 16/25 | 16/25 | 0.24, 10/10, 10/10 |
 | benchmark | jax | auto | rdpo_cold | 6/25 | 4/25 | 1.38, 8/10, 0/10 |
 | benchmark | jax | auto | rdpo_amortised | 13/25 | 12/25 | 0.54, 9/10, 9/10 |
+| dense | numpy | 2.0 s | rdpo_cold | - | 0/10 | 63.33, 0/10, 0/10 |
+| dense | numpy | 2.0 s | rdpo_amortised | - | 0/10 | 52.51, 0/10, 0/10 |
+| dense | numpy | 2.0 s | rdpo_transfer | - | 0/10 | 59.45, 0/10, 0/10 |
+| dense | numpy | 2.0 s | rdpo_cold (time-normalised) | - | 0/10 | 68.82, 0/10, 0/10 |
+| dense | numpy | 2.0 s | rdpo_amortised (time-normalised) | - | 0/10 | 51.56, 0/10, 0/10 |
+| dense | numpy | 2.0 s | rdpo_transfer (time-normalised) | - | 0/10 | 24.38, 0/10, 0/10 |
 <!-- END:m1 -->
 
 ### Benchmark suite, relative RMSE at equal time (numpy backend; best per row in bold)
@@ -159,7 +165,18 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 ### Dense threshold cells (budget 2 s)
 
 <!-- BEGIN:dense_numpy -->
-(not run)
+| cell | budget s | twist | rdpo_cold | rdpo_transfer | rdpo_amortised |
+|---|---|---|---|---|---|
+| band228-exceedance | 2 | **0.0174** | 13.2 | 1 | 1 |
+| band228-stop_loss | 2 | **0.0211** | 0.99 | 1 | 1 |
+| band320-exceedance | 2 | **0.00992** | 1.97 | 0.858 | 0.195 |
+| band320-stop_loss | 2 | **0.0134** | 3.06 | 0.8 | 0.0559 |
+| band412-exceedance | 2 | **0.00377** | 0.121 | 0.048 | 0.012 |
+| band412-stop_loss | 2 | **0.00419** | 0.162 | 0.0615 | 0.0135 |
+| band420-exceedance | 2 | **0.00808** | 4.73 | 0.981 | 1 |
+| band420-stop_loss | 2 | **0.0125** | 0.82 | 1 | 1.43 |
+| ladder-xdiag28-exceedance | 2 | **0.0162** | 0.991 | 1 | 1 |
+| ladder-xdiag28-stop_loss | 2 | **0.0169** | 0.997 | 1 | 1 |
 <!-- END:dense_numpy -->
 
 ### Scaling threshold cells (budget 2 s)
