@@ -58,8 +58,8 @@ def get_backend(name: str = "auto", **kw):
         from .numpy_backend import NumpyBackend
         be = NumpyBackend(**kw)
     elif name == "jax":
+        from .jax_backend import JaxBackend     # first: the QCentroid build has no jax port, so this fails before jax loads
         _setup_jax_cache()
-        from .jax_backend import JaxBackend
         be = JaxBackend(**kw)
     else:
         raise ValueError(f"unknown backend '{name}' (numpy | jax | auto)")

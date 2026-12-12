@@ -1,8 +1,9 @@
 """Build the flat QCentroid solver tree (build/qcentroid-solver/) and check it.
 
-The tree is exactly what goes into the root of the hosted solver repository. The check runs every
-dataset in a fresh isolated interpreter (python -I, cwd = the tree) and fails above 400 MB peak RSS
-or 60 s wall time per dataset.
+The tree is exactly what goes into the root of the hosted solver repository. Besides the solver it vendors the
+`jointtail` library (without its data-download and GPU modules) and the modules of `src/` it imports, so n-country
+portfolios (schema jointtail-v1) run on the Platform too. The check runs every dataset in a fresh isolated
+interpreter (python -I, cwd = the tree) and fails above 400 MB peak RSS or 60 s wall time per dataset.
 
     python tools/build_solver.py            # build + check
     python tools/build_solver.py --no-check
@@ -19,6 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "solver"
 OUT = ROOT / "build" / "qcentroid-solver"
 MAX_RSS_MB, MAX_SECONDS = 400, 60
+JT_SKIP = ("data", "jax_backend.py", "cli.py", "__main__.py")     # network fetchers, GPU port, command line
+
+# imports every jointtail module the router can reach and prints the source files of jointtail and src it loaded
+CLOSURE = r"""
+import json, sys
+import jointtail, jointtail.router
+from jointtail.methods import exact, sample
+from jointtail.decide import pricing, pooling, contingency, stress
+from jointtail.backends import numpy_backend, cache, interface
+files = sorted({m.__file__ for n, m in list(sys.modules.items())
+                if n.split('.')[0] in ('src', 'jointtail') and getattr(m, '__file__', None)})
+print(json.dumps(files))
+"""
 
 CHILD = r"""
 import json, os, resource, sys, time
@@ -59,15 +73,38 @@ def build():
         shutil.copy2(SRC / f, OUT / f)
     shutil.copytree(SRC / "engine", OUT / "engine", ignore=ignore)
     shutil.copytree(SRC / "datasets", OUT / "datasets", ignore=ignore)
+    vendor_jointtail()
     sha, ref = git_commit()
     (OUT / "BUILD_INFO.json").write_text(json.dumps({"git_commit": sha, "ref": ref,
                                                      "source": "github.com/CL0908/adb-quantum-challenge"}) + "\n")
     return sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file())
 
 
+def vendor_jointtail():
+    """Copy jointtail (minus JT_SKIP) and the src modules it imports, keeping package paths."""
+    r = subprocess.run([sys.executable, "-c", CLOSURE], cwd=ROOT, capture_output=True, text=True, timeout=120,
+                       env={**__import__("os").environ, "PYTHONPATH": str(ROOT)})
+    if r.returncode != 0:
+        raise SystemExit("could not import jointtail to vendor it:\n" + r.stderr)
+    files = {Path(f).resolve() for f in json.loads(r.stdout.strip().splitlines()[-1])}
+    files |= {p.resolve() for p in (ROOT / "jointtail").rglob("*.py") if not any(s in p.parts or p.name == s for s in JT_SKIP)}
+    for f in sorted(files):
+        rel = f.relative_to(ROOT)
+        if rel.parts[0] == "jointtail" and any(s in rel.parts or rel.name == s for s in JT_SKIP):
+            continue
+        for parent in list(rel.parents)[:-1]:                    # package __init__ files on the way
+            init = ROOT / parent / "__init__.py"
+            if init.is_file():
+                (OUT / parent).mkdir(parents=True, exist_ok=True)
+                shutil.copy2(init, OUT / parent / "__init__.py")
+        (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, OUT / rel)
+    shutil.copy2(ROOT / "jointtail" / "presets.json", OUT / "jointtail" / "presets.json")
+
+
 def check():
     rows, ok = [], True
-    for ds in sorted((OUT / "datasets").glob("adb-*.json")):
+    for ds in sorted([*(OUT / "datasets").glob("adb-*.json"), *(OUT / "datasets").glob("jointtail-*.json")]):
         t0 = time.perf_counter()
         r = subprocess.run([sys.executable, "-I", "-c", CHILD, str(ds)], cwd=OUT, capture_output=True, text=True,
                            timeout=MAX_SECONDS)

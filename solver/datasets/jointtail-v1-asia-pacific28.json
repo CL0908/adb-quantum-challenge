@@ -1,0 +1,46 @@
+{
+  "schema": "jointtail-v1",
+  "portfolio": {
+    "preset": "asia-pacific28"
+  },
+  "questions": [
+    {
+      "type": "expected_loss"
+    },
+    {
+      "type": "exceedance",
+      "threshold": 400000000.0
+    },
+    {
+      "type": "stop_loss",
+      "threshold": 400000000.0
+    },
+    {
+      "type": "joint_exhaustion",
+      "pair": [
+        "SB",
+        "PG"
+      ]
+    },
+    {
+      "type": "pooled_limit",
+      "limits": [
+        200000000.0,
+        300000000.0,
+        400000000.0
+      ]
+    },
+    {
+      "type": "capital_for_reliability",
+      "reliability": 0.99
+    },
+    {
+      "type": "contingency",
+      "facility": 150000000.0
+    }
+  ],
+  "budget": {
+    "paths": 16384
+  },
+  "seed": 0
+}

@@ -2,12 +2,20 @@
 
 run(input_data, solver_params, extra_arguments) -> JSON-serialisable dict.
 """
-import json
-import logging
-import platform
-import subprocess
-import time
-from pathlib import Path
+import os
+
+# The executor has 1/4 vCPU: multithreaded BLAS only contends there (measured locally under load: 20x slower).
+# These act only if numpy is not loaded yet; _blas_single_thread() also limits libraries that already are.
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import ctypes  # noqa: E402
+import json  # noqa: E402
+import logging  # noqa: E402
+import platform  # noqa: E402
+import subprocess  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 try:
     from . import schema
@@ -21,11 +29,38 @@ NAME, VERSION = "adb-drb-joint-tail", "0.3.0"
 TARGET_KEYS = em.TARGETS
 
 
+def _blas_single_thread():
+    """Set every OpenBLAS already loaded in this process (numpy's and scipy's) to one thread; returns their names."""
+    try:
+        with open("/proc/self/maps") as fh:
+            paths = sorted({ln.split()[-1] for ln in fh if "openblas" in ln.lower() and ln.split()[-1].startswith("/")})
+    except OSError:
+        return []
+    done = []
+    for path in paths:
+        try:
+            lib = ctypes.CDLL(path)
+        except OSError:
+            continue
+        for sym in ("scipy_openblas_set_num_threads64_", "scipy_openblas_set_num_threads",
+                    "openblas_set_num_threads64_", "openblas_set_num_threads"):
+            fn = getattr(lib, sym, None)
+            if fn is not None:
+                fn(1)
+                done.append(Path(path).name)
+                break
+    return done
+
+
+_BLAS_LIMITED = []
+
+
 def _runtime():
     """Library versions: the RDPO fit (L-BFGS-B) differs slightly between scipy releases, so results are tied to them."""
     import numpy
     import scipy
-    return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__}
+    return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__,
+            "blas_single_thread": list(_BLAS_LIMITED)}
 
 
 def _build_info():
@@ -76,15 +111,67 @@ def _params(sp):
     return p
 
 
-def _jointtail(prob):
+JT_MAX_JUNCTION_MB = 150      # working-memory cap per exact junction solve (the executor has 512 MB)
+JT_EXACT_SECONDS = 10.0       # largest exact solve the router may start (estimated on a desktop core)
+JT_TIME_LIMIT_S = 75.0        # stop starting new questions after this (the executor stops jobs at 120 s)
+
+
+def _jointtail(prob, pr, t_all):
+    """n-country portfolios (schema jointtail-v1): answered by the vendored jointtail library (exact where the router
+    can, sampled with intervals otherwise), with a memory cap on exact solves and a time guard between questions."""
     try:
         import jointtail
+        from jointtail import router
+        from jointtail.methods import exact as jt_exact
     except ImportError as e:
         raise NotImplementedError(
-            f"{len(prob.countries) or 'n'}-country input needs the 'jointtail' library, which is not "
-            "installed in this environment; this solver build covers the two-country ADB model only") from e
-    raise NotImplementedError("routing n-country inputs to jointtail is not wired in this build "
-                              f"(jointtail {getattr(jointtail, '__version__', '?')} found)")
+            f"{len(prob.countries) or 'n'}-country input needs the 'jointtail' library, which is not in this build "
+            "(tools/build_solver.py vendors it)") from e
+    if prob.schema != "jointtail-v1":
+        raise NotImplementedError("portfolios of more than two countries use the jointtail-v1 schema "
+                                  "(see datasets/jointtail-v1-carec10.json); the adb_drb track is two-country")
+    req = prob.raw
+    if not prob.questions:
+        raise ValueError("questions: give at least one question for a jointtail-v1 portfolio")
+    jt_exact.MAX_JUNCTION_MB = JT_MAX_JUNCTION_MB
+    budget = {"paths": int(prob.budget.get("paths", pr["paths"])),
+              "exact_seconds": float(prob.budget.get("exact_seconds", JT_EXACT_SECONDS))}
+    if prob.budget.get("seconds") is not None:
+        budget["seconds"] = float(prob.budget["seconds"])
+    if not 16 <= budget["paths"] <= 2_000_000:
+        raise ValueError("budget.paths must be in 16..2000000 for jointtail-v1 portfolios")
+    budget["exact_seconds"] = min(max(budget["exact_seconds"], 0.0), 60.0)
+    seed = int(prob.seed if prob.seed is not None else pr["seed"])
+    method = req.get("method", "auto")
+    t0 = time.perf_counter()
+    pf = req["portfolio"]
+    if isinstance(pf, dict) and ("elt" in pf or "ylt" in pf):
+        raise ValueError("portfolio: ELT/YLT file inputs are not available on the Platform; give countries and edges")
+    spec = jointtail.PoolSpec.from_dict(pf) if isinstance(pf, dict) else jointtail.PoolSpec.from_preset(str(pf))
+    t_spec = time.perf_counter() - t0
+    log.info("jointtail %s: pool %s, %d countries, %d questions", jointtail.__version__, spec.name, spec.n,
+             len(prob.questions))
+    answers, skipped = [], []
+    for k, q in enumerate(prob.questions):
+        if time.perf_counter() - t_all > JT_TIME_LIMIT_S:
+            skipped.append({"question": q, "reason": f"time guard: {JT_TIME_LIMIT_S:.0f} s used"})
+            continue
+        a = router.solve(spec, q, budget=budget, method=method, seed=seed + k)
+        d = a.to_dict() if method != "compare" else [x.to_dict() for x in a]
+        answers.append(d)
+        for x in (d if isinstance(d, list) else [d]):
+            log.info("  %s: %s %s (%s, %.2f s)", q.get("type"), x.get("value") if not isinstance(x.get("value"), dict)
+                     else "table", "exact" if x.get("exact") else x.get("ci95"), x.get("method"), x.get("seconds", 0))
+    bi = _build_info()
+    return {"schema": "jointtail-v1", "answers": answers, "skipped": skipped,
+            "inputs_used": {"pool": spec.name, "countries": list(spec.ids), "n": spec.n, "budget": budget,
+                            "method": method, "seed": seed, "portfolio": spec.to_dict(),
+                            "solver_params": pr, "guards": {"max_junction_mb": JT_MAX_JUNCTION_MB,
+                                                            "time_limit_s": JT_TIME_LIMIT_S}},
+            "timing": {"spec_s": t_spec, "total_s": time.perf_counter() - t_all},
+            "solver": {"name": NAME, "version": VERSION, "git_commit": _commit(),
+                       "source": bi.get("source", "github.com/CL0908/adb-quantum-challenge"), "runtime": _runtime(),
+                       "engine": f"jointtail {jointtail.__version__}"}}
 
 
 def _answers(prob, md, term, annual, exact, pr):
@@ -121,6 +208,8 @@ def _answers(prob, md, term, annual, exact, pr):
 
 def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = None) -> dict:
     t_all = time.perf_counter()
+    if not _BLAS_LIMITED:
+        _BLAS_LIMITED.extend(_blas_single_thread() or ["none found"])
     # parameters may also come inside the input JSON; the solver_params argument wins on a clash
     from_input, from_arg = schema.input_solver_params(input_data), dict(solver_params or {})
     pr = _params({**from_input, **from_arg})
@@ -128,7 +217,7 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
     prob = schema.parse(input_data)
     log.info("parsed input: schema=%s countries=%s", prob.schema, list(prob.countries))
     if prob.external:
-        return _jointtail(prob)
+        return _jointtail(prob, pr, t_all)
     if prob.schema == "jointtail-v1":
         pr["paths"] = int(prob.budget.get("paths", pr["paths"]))
         if prob.seed is not None:

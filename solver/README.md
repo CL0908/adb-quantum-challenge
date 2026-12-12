@@ -20,7 +20,10 @@ The earthquake terms are not part of the dataset (it only names `terms_file`); t
 embedded. They are overridden by `earthquake_annual_exceedance_probabilities` (`{"KGZ": [4 values], "TJK": [4 values]}`),
 `earthquake_conditional_trigger_probabilities` (`{"TJK_given_KGZ": 0.075, "KGZ_given_TJK": 0.074}`) or an inline
 `terms` object with the same keys. `inputs_used.terms_source` says which were used.
-Also accepted: `{"schema": "jointtail-v1", ...}` (two-country portfolios; larger ones need the `jointtail` library).
+Also accepted: `{"schema": "jointtail-v1", ...}`. Two-country portfolios use the built-in exact model; larger ones
+(presets `carec10`, `asia-pacific28`, or a `countries` + `edges` list) go to the vendored `jointtail` library, which
+answers exactly where it can and samples with intervals otherwise (`datasets/jointtail-v1-*.json`). An exact solve
+is capped at 150 MB of working memory and about 10 s, and no new question starts after 75 s.
 
 ## solver_params
 `compare` (true), `paths` (16384), `seed` (0), `decisions` (true), `facility_usd` (40e6),
@@ -119,6 +122,11 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
 
 ## Changes in 0.3.0
 
+* Portfolios of more than two countries: `jointtail` and the parts of `src/` it imports are vendored into the build,
+  with a memory cap on exact solves and a time guard; examples for the 10-country CAREC and 28-country Asia-Pacific
+  pools in `datasets/`.
+* BLAS runs on one thread (the executor has 1/4 vCPU; under load, multithreaded BLAS made the 28-country example 20
+  times slower). `solver.runtime.blas_single_thread` lists the libraries limited.
 * Guarded quantum stage (`engine/quantum.py`, on by default, `quantum: false` turns it off): tilted product-form
   loading, iterative amplitude estimation emulated on CPU with optional depolarising noise, and a guard that falls
   back to RDPO. On the five brief datasets (`results/phase2/quantum_stage.json`, Platform library versions): the

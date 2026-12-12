@@ -264,3 +264,38 @@ def test_quantum_params():
                 {"quantum_gates_per_A": 0}):
         with pytest.raises(ValueError):
             run(load("adb-base"), bad, {})
+
+
+# ---------------------------------------------------------------------------------------------- n-country (jointtail)
+def test_jointtail_carec10_exact():
+    o = run(load("jointtail-v1-carec10"), {}, {})
+    json.dumps(o)
+    assert o["schema"] == "jointtail-v1" and o["inputs_used"]["n"] == 10 and not o["skipped"]
+    assert len(o["answers"]) == len(load("jointtail-v1-carec10")["questions"])
+    assert all(a["exact"] for a in o["answers"])
+    assert o["solver"]["runtime"]["blas_single_thread"]
+
+
+def test_jointtail_asia_pacific28_guards():
+    from jointtail.methods import exact as jt_exact
+    o = run(load("jointtail-v1-asia-pacific28"), {}, {})
+    assert jt_exact.MAX_JUNCTION_MB == 150 and not o["skipped"]
+    sampled = [a for a in o["answers"] if not a["exact"]]
+    assert sampled, "the 28-country pool should need sampling for some questions"
+    for a in sampled:
+        assert a["ci95"] is not None and a["extra"]["router_notes"]
+    jt_exact.MAX_JUNCTION_MB = None
+
+
+def test_jointtail_time_guard_and_file_inputs(monkeypatch):
+    from solver import qcentroid
+    monkeypatch.setattr(qcentroid, "JT_TIME_LIMIT_S", 0.0)
+    o = run(load("jointtail-v1-carec10"), {}, {})
+    assert not o["answers"] and len(o["skipped"]) == len(load("jointtail-v1-carec10")["questions"])
+    d = load("jointtail-v1-carec10")
+    d["portfolio"] = {"elt": "/etc/passwd"}
+    with pytest.raises(ValueError):
+        run(d, {}, {})
+    d["portfolio"] = {"countries": [{"id": c} for c in ("A", "B", "C")], "elt": "/etc/passwd"}
+    with pytest.raises(ValueError, match="ELT/YLT"):
+        run(d, {}, {})

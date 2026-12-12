@@ -1,0 +1,46 @@
+{
+  "schema": "jointtail-v1",
+  "portfolio": {
+    "preset": "carec10"
+  },
+  "questions": [
+    {
+      "type": "expected_loss"
+    },
+    {
+      "type": "exceedance",
+      "threshold": 120000000.0
+    },
+    {
+      "type": "stop_loss",
+      "threshold": 120000000.0
+    },
+    {
+      "type": "joint_exhaustion",
+      "pair": [
+        "GE",
+        "AZ"
+      ]
+    },
+    {
+      "type": "pooled_limit",
+      "limits": [
+        80000000.0,
+        120000000.0,
+        160000000.0
+      ]
+    },
+    {
+      "type": "capital_for_reliability",
+      "reliability": 0.99
+    },
+    {
+      "type": "contingency",
+      "facility": 40000000.0
+    }
+  ],
+  "budget": {
+    "paths": 16384
+  },
+  "seed": 0
+}

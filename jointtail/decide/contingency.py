@@ -124,6 +124,7 @@ def _junction(ctx, spec):
     def law(table, units):
         if eng.estimate_seconds(units + 1) > ctx.budget.exact_seconds:
             raise ExactInfeasible("junction solve too large for the exact budget")
+        eng.check_memory(units + 1)
         r = junction_solve(_TableProblem(base, table, units), eng.order)
         return LossLaw(r["pmf"], r["overflow_mass"], r["overflow_moment"])
 

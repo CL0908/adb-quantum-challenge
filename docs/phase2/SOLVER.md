@@ -6,7 +6,8 @@ root of the hosted solver repository (`solver-adb-quantum-challenge-team-05`). T
 
 ## What the tree contains
 `qcentroid.py` (replaces the template; same typed `run` signature), `schema.py`, `engine/`, `datasets/`,
-`Launcher.ipynb`, `requirements.txt` (numpy, scipy), `README.md`, `BUILD_INFO.json` (commit id).
+`Launcher.ipynb`, `requirements.txt` (numpy, scipy), `README.md`, `BUILD_INFO.json` (commit id), and from 0.3.0
+`jointtail/` plus the modules of `src/` it imports (for portfolios of more than two countries).
 Imports are package-relative with a flat fallback, so they work with the repository root on `sys.path`.
 
 ## Steps
@@ -55,7 +56,9 @@ Custom input), e.g. paste `solver/datasets/validate-adb-base.json`.
 * `ValueError: unknown track`: the dataset `track` is not `adb_drb` (or schema `jointtail-v1`).
 * `no earthquake terms for country`: countries other than KGZ and TJK need
   `earthquake_annual_exceedance_probabilities` and `earthquake_conditional_trigger_probabilities` in the input.
-* `NotImplementedError` on three or more countries: only the two-country model is built in.
+* `NotImplementedError` on three or more countries: the `adb_drb` track is two-country; give larger portfolios in the
+  `jointtail-v1` schema (`datasets/jointtail-v1-carec10.json`, `datasets/jointtail-v1-asia-pacific28.json`). If it
+  says jointtail is missing, the tree was copied without its `jointtail/` and `src/` folders.
 * Timeout or memory kill: lower `solver_params.paths` or set `compare` to false.
 * Terms: the dataset only names `terms_file`; the brief's values are embedded and reported in
   `inputs_used.terms_source`.
@@ -63,18 +66,28 @@ Custom input), e.g. paste `solver/datasets/validate-adb-base.json`.
 
 ## Updating the deployed solver
 
-The same steps deploy a new version (the hosted repository keeps its other files):
+From 0.3.0 the tree also carries `jointtail/` and the parts of `src/` it imports, so build it in a scratch clone (not
+in the hosted repository, whose root would otherwise mix the full sources with the vendored subset). In the LaunchPad
+terminal, inside the hosted repository:
 
 ```bash
-git fetch github main
-git checkout github/main -- solver tools/build_solver.py
-python tools/build_solver.py
-cp -r build/qcentroid-solver/. .
-git rm -r -q --cached solver tools && rm -rf solver tools build __pycache__ engine/__pycache__
-git add -A && git commit -m "Solver <version>" && git push origin HEAD
+rm -rf /tmp/adbq && git clone -q --depth 1 https://github.com/CL0908/adb-quantum-challenge.git /tmp/adbq
 ```
 
-Then Platform › Solvers › Repositories › **Pull & build**, and run a job with the team-05 solver.
+```bash
+(cd /tmp/adbq && python tools/build_solver.py)
+```
+
+```bash
+rm -rf engine jointtail src datasets solver tools build && cp -r /tmp/adbq/build/qcentroid-solver/. .
+```
+
+```bash
+git add -A && git commit -m "Solver 0.3.0" && git push origin HEAD
+```
+
+The build step prints a table of datasets with their time and peak memory and must end without "FAIL". Then
+Platform › Solvers › Repositories › **Pull & build**, and run a job with the team-05 solver.
 
 ## Platform evidence
 
@@ -82,6 +95,16 @@ Then Platform › Solvers › Repositories › **Pull & build**, and run a job w
 `validation_seeds` 20, 1/4 vCPU, Python 3.11.18, numpy 2.3.3, scipy 1.16.2). A local run of
 `solver/datasets/validate-adb-base.json` with the same numpy and scipy reproduces every estimate and every field of
 its `validation` block exactly.
+
+## Portfolios of more than two countries
+
+Input in the `jointtail-v1` schema with a preset (`carec10`, `asia-pacific28`, the brief's scenarios, synthetic
+`ring:12`-style pools) or a `countries` + `edges` list goes to the vendored `jointtail` router: exact answers where
+the pair reduction, dense enumeration or junction solver fits, sampling with intervals otherwise. Two guards keep a
+job inside the executor: an exact junction solve may use at most 150 MB of working memory and is estimated to take at
+most 10 s (`budget.exact_seconds`, up to 60), else that question is sampled and `extra.router_notes` says why; and no
+new question starts after 75 s (`skipped` lists any). With BLAS limited to one thread, the 10-country example takes
+about a second and the 28-country one about three seconds at about 270 MB peak (build check, desktop core).
 
 ## Quantum stage (M3: guarded emulation)
 

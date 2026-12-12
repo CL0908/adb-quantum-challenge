@@ -20,6 +20,10 @@ A_OF, R_OF = np.arange(10) // 2, np.arange(10) % 2
 MAX_DENSE_N = 6
 MAX_JUNCTION_WIDTH = 4
 JUNCTION_SEC_PER_UNIT = 4e-8            # measured: seconds ~ 4e-8 * edges * 10^(width+1) * (Tc + 1)
+# Optional cap on a junction solve's working memory (MB); None = no cap. The solve holds about three float64 tables of
+# 10^(width+1) x (Tc+1) entries (measured: 525 MB traced for width 4, 226 loss bins). A memory-limited host (the
+# QCentroid executor has 512 MB) sets it; a solve over the cap raises ExactInfeasible and the router samples instead.
+MAX_JUNCTION_MB = None
 MPS_MAX_BOND = 128
 
 
@@ -195,12 +199,18 @@ class JunctionEngine:
     def estimate_seconds(self, tc):
         return JUNCTION_SEC_PER_UNIT * max(self.n_edges, 1) * 10 ** (self.width + 1) * (tc + 1)
 
+    def check_memory(self, tc):
+        mb = junction_mb(self.width, tc)
+        if MAX_JUNCTION_MB is not None and mb > MAX_JUNCTION_MB:
+            raise ExactInfeasible(f"junction solve would need ~{mb:.0f} MB (> {MAX_JUNCTION_MB:.0f} MB)")
+
     def ensure(self, units):
         units = int(min(max(math.ceil(units - 1e-9), 1), self.max_units))
         if self.law is not None and self.law.Tc - 1 >= units:
             return self.law
         if self.estimate_seconds(units + 1) > self.exact_seconds:
             raise ExactInfeasible(f"junction solve would take ~{self.estimate_seconds(units + 1):.0f}s (> {self.exact_seconds:.0f}s)")
+        self.check_memory(units + 1)
         prob = self.spec.to_problem(target="exceedance", threshold=units * UNIT)
         r = junction_solve(prob, self.order)
         self.law = LossLaw(r["pmf"], r["overflow_mass"], r["overflow_moment"])
@@ -225,6 +235,11 @@ class JunctionEngine:
                 if units >= self.max_units:
                     return law.quantile(p)
                 units *= 2
+
+
+def junction_mb(width, tc):
+    """Working memory (MB) of a junction solve with frontier width `width` and `tc` loss bins."""
+    return 3 * 8 * 10 ** (width + 1) * (tc + 1) / 2 ** 20
 
 
 def cut_width(n, edges, order):
