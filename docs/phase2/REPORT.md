@@ -22,7 +22,7 @@ Joint exhaustion, relative RMSE of cold RDPO before and after the refit rule:
 | Rain stress | 4.63% | 0.58% |
 | Rain cover | 0.32% | 0.27% |
 
-* `dense` suite: not finished yet in this report.
+* `dense` suite (10 cells, 2.0 s budget): cold RDPO best of all methods in 0/10; against twisting median ratio 63.33, within 2x in 0/10.
 * `scaling` suite: not finished yet in this report.
 * `pools` suite: not finished yet in this report.
 
@@ -47,6 +47,7 @@ Sources: [`results/phase2/dependence_trigger.json`](https://github.com/CL0908/ad
 
 * **QCentroid Platform.** The solver runs as a Platform job (1/4 vCPU, 512 MB, 2-minute limit; Python 3.11.18, numpy 2.3.3, scipy 1.16.2). Job 10102 (solver 0.2.5) re-ran the three samplers on 20 fresh seeds of the base case: RDPO's intervals contained the exact value 97 times in 100 (Wilson 95% [91.5%, 99.0%]), worst relative error 1.9%; exponential twisting 96/100, worst 14.5%. One full run took 3.0 s. A local run with the same library versions reproduces the job exactly.
 * **Regional pools on the Platform.** From solver 0.3.0 the build carries the jointtail library: carec10 (10 countries): 7 questions in 0.8 s, 7 exact, peak 107 MB; asia-pacific28 (28 countries): 7 questions in 2.4 s, 2 exact, peak 261 MB (local run with the Platform's library versions; an exact solve over 150 MB of working memory is sampled instead).
+* **Solver 0.3.0 on the Platform.** Job 10103 (adb-base, quantum stage): 3.4 s (quantum stage 0.3 s), 190 of 190 fields equal to the local run; job 10104 (carec10): 2.4 s, 7 of 7 exact, 0 skipped, 7 of 7 answers equal to the local run; job 10105 (asia-pacific28): 8.2 s, 2 of 7 exact, 0 skipped, 7 of 7 answers equal to the local run. RDPO is about 3.8 times slower per path on the Platform's 1/4 vCPU, so there one application of the state preparation would have to take 33-218 microseconds to break even (base case).
 * **Guarded quantum stage (emulated).** Every job also runs Q-RDPO's amplitude-estimation stage on a CPU emulation (no quantum hardware): tilted product-form loading with the amplitude exact from all 100^3 paths, iterative amplitude estimation to 1% relative half-width, a depolarising-noise sweep and a guard that falls back to RDPO. Noise-free, it covers the exact value in 25 of 25 cases (worst error 0.35%).
 
 | target | amplitude gain from tilting | RDPO paths per oracle call, same accuracy | plain-MC paths per oracle call |
@@ -60,7 +61,7 @@ Sources: [`results/phase2/dependence_trigger.json`](https://github.com/CL0908/ad
   Against plain Monte Carlo the ideal algorithm needs far fewer oracle calls than samples (the quadratic speed-up); against RDPO, whose per-path variance is already small, the ratio is 0.45-18.4, and below one for joint exhaustion. To break even with RDPO on this machine one application of the state preparation would have to take 7-93 microseconds; the Phase 1 fault-tolerant estimate is about 0.54 s per call (52 logical qubits, 156 Toffoli gates per call, ~89,000 physical qubits). The guard accepts 25/25 without noise, 24/25 at two-qubit error 1e-05, 7/25 at two-qubit error 0.0001, 0/25 at two-qubit error 0.001; the reported value stays within 1.6% of the exact one. No quantum advantage is claimed for this bond.
 * GPU: no GPU was available to the team in this phase; the jax backend ran on CPU only (`results/phase2/bench_benchmark_jax.json`), so its GPU path is untested.
 
-Sources: [`results/phase2/platform/job_10102_validation.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10102_validation.json), [`results/phase2/quantum_stage.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/quantum_stage.json), [`results/phase2/solver_regional.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/solver_regional.json); deployment in `docs/phase2/SOLVER.md`.
+Sources: [`results/phase2/platform/job_10102_validation.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10102_validation.json), [`results/phase2/quantum_stage.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/quantum_stage.json), [`results/phase2/solver_regional.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/solver_regional.json), [`results/phase2/platform/job_10103_adb_base_quantum.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10103_adb_base_quantum.json), [`results/phase2/platform/job_10104_carec10.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10104_carec10.json), [`results/phase2/platform/job_10105_asia_pacific28.json`](https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10105_asia_pacific28.json); deployment in `docs/phase2/SOLVER.md`.
 
 ## 4. Real decisions (M4)
 

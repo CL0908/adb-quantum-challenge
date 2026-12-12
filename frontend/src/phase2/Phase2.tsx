@@ -76,7 +76,7 @@ function Overview({ d }: { d: Phase2Data }) {
       sub: <>Pr(pool loss &gt; US$80m) once trigger data constrain the dependence, against {range(pe.model_free[0], pe.model_free[1], p1)} over all couplings</> },
     { id: 'm3', n: '3', obj: 'Feasibility on current hardware', status: d.m3.gpu_run ? 'met' : 'partly',
       big: <>{rd.covered}<span className="dim"> of {rd.intervals}</span></>,
-      sub: <>RDPO ranges that held the exact value on the QCentroid Platform; quantum stage emulated{d.m3.gpu_run ? '' : '; no GPU run yet'}</> },
+      sub: <>RDPO ranges that held the exact value on the QCentroid Platform; solver {d.m3.platform_v030 ? `${d.m3.platform_v030.solver_version} reproduced there, quantum stage emulated` : 'quantum stage emulated'}{d.m3.gpu_run ? '' : '; no GPU run yet'}</> },
     { id: 'm4', n: '4', obj: 'Connect to real decisions', status: 'met',
       big: <>3<span className="dim"> questions</span></>,
       sub: <>answered end to end by one command in {d.m4.runtime_s.toFixed(0)} s, {d.m4.all_exact ? 'every answer exact' : 'partly sampled'}</> },
@@ -317,7 +317,9 @@ function M2Band({ m2 }: { m2: M2 }) {
 /* ---------------------------------------------------------------- M3 */
 const PLAT = [{ id: 'mc', label: 'Plain Monte Carlo' }, { id: 'exponential_twisting', label: 'Exponential twisting' }, { id: 'rdpo', label: 'RDPO' }]
 function M3Band({ m3 }: { m3: M3 }) {
-  const pl = m3.platform, q = m3.quantum
+  const pl = m3.platform, q = m3.quantum, v3 = m3.platform_v030
+  const jobOf = (pool: string) => v3?.jobs.find((j) => j.pool === pool)
+  const qJob = v3?.jobs.find((j) => j.pool == null)
   const maxRep = Math.max(...q.noise.map((n) => n.max_reported_rel_error))
   return (
     <Band id="m3" q="Does it run on today’s hardware, and what would a quantum computer add?"
@@ -342,14 +344,16 @@ function M3Band({ m3 }: { m3: M3 }) {
       </div>
       <div className="panel">
         <h2>Regional pools on the Platform&rsquo;s budget</h2>
-        <p className="sub">From solver 0.3.0 the Platform build carries the jointtail library. Each pool answers seven questions in one job; an exact solve that would need more than 150 MB of working memory is sampled instead, with a 95% range. Local run with the Platform&rsquo;s library versions.</p>
+        <p className="sub">From solver 0.3.0 the Platform build carries the jointtail library. Each pool answers seven questions in one job; an exact solve that would need more than 150 MB of working memory is sampled instead, with a 95% range. Times are the Platform jobs; peak memory is from a local run with the Platform&rsquo;s library versions, which gave the same answers.</p>
         <div className="tbl p2-reg" role="table" aria-label="Regional pools run by the solver">
-          <div className="tr th" role="row"><span role="columnheader">Pool</span><span role="columnheader">Exact answers</span><span role="columnheader">Time</span><span role="columnheader">Peak memory</span></div>
+          <div className="tr th" role="row"><span role="columnheader">Pool</span><span role="columnheader">Exact answers</span><span role="columnheader">Time on the Platform</span><span role="columnheader">Peak memory</span></div>
           {m3.regional.runs.map((r) => (
             <div className="tr" role="row" key={r.dataset}>
               <span role="cell"><b>{r.pool === 'carec10' ? 'CAREC' : r.pool === 'asia-pacific28' ? 'Asia–Pacific' : r.pool}</b><small>{r.n} countries</small></span>
               <span role="cell" data-l="Exact answers"><b>{r.exact} of {r.questions}</b><small>{r.questions - r.exact > 0 ? `${r.questions - r.exact} sampled with a 95% range` : 'no sampling needed'}</small></span>
-              <span role="cell" data-l="Time"><b>{r.wall_s.toFixed(1)} s</b><small>limit 120 s</small></span>
+              {(() => { const j = jobOf(r.pool); return j
+                ? <span role="cell" data-l="Time on the Platform"><b>{j.total_s.toFixed(1)} s</b><small>job {j.job}, limit 120 s · {j.matching === j.fields ? 'same answers as the local run' : `${j.matching} of ${j.fields} answers as local`}</small></span>
+                : <span role="cell" data-l="Time (local)"><b>{r.wall_s.toFixed(1)} s</b><small>local run, limit 120 s</small></span> })()}
               <span role="cell" data-l="Peak memory"><b>{r.peak_rss_mb.toFixed(0)} MB</b><small>limit 512 MB</small></span>
             </div>
           ))}
@@ -372,7 +376,7 @@ function M3Band({ m3 }: { m3: M3 }) {
         <div className="p2-qf">
           <div>
             <span className="jt-label">To break even with RDPO</span>
-            <p>One circuit call would have to take <b>{range(q.break_even_us[0], q.break_even_us[1], (x) => x.toFixed(0))} µs</b>{q.ft_seconds_per_call != null && <>; the Phase 1 fault-tolerant estimate is <b>{q.ft_seconds_per_call.toFixed(2)} s</b> per call ({q.ft_logical_qubits} logical qubits, {q.ft_toffoli_per_A} Toffoli gates, about {q.ft_physical_qubits?.toLocaleString('en-US')} physical qubits)</>}.</p>
+            <p>One circuit call would have to take <b>{range(q.break_even_us[0], q.break_even_us[1], (x) => x.toFixed(0))} µs</b> (RDPO on one desktop core){q.ft_seconds_per_call != null && <>; the Phase 1 fault-tolerant estimate is <b>{q.ft_seconds_per_call.toFixed(2)} s</b> per call ({q.ft_logical_qubits} logical qubits, {q.ft_toffoli_per_A} Toffoli gates, about {q.ft_physical_qubits?.toLocaleString('en-US')} physical qubits)</>}.</p>
           </div>
           <div>
             <span className="jt-label">Guard under two-qubit gate noise</span>
@@ -388,8 +392,9 @@ function M3Band({ m3 }: { m3: M3 }) {
             <small className="p2-note">quantum answers accepted; the rest fall back to RDPO, so every reported value stays within {p1(maxRep)} of the exact one.</small>
           </div>
         </div>
+        {v3 && qJob && <p className="p2-note">On the Platform, job {qJob.job} (solver {v3.solver_version}) ran the base case with this stage in {qJob.total_s.toFixed(1)} s and reproduced {qJob.matching === qJob.fields ? 'every one' : `${qJob.matching}`} of its {qJob.fields} quantum fields. RDPO is about {v3.rdpo_slowdown.toFixed(1)} times slower per path on the Platform&rsquo;s 1/4 vCPU, so there the break-even is {range(v3.break_even_us[0], v3.break_even_us[1], (x) => x.toFixed(0))} µs per call: the conclusion does not change.</p>}
         <p className="p2-note">{m3.gpu_run ? 'A GPU run is recorded in the benchmark files.' : 'No GPU was available to the team in this phase: the jax backend has been run on CPU only, so its GPU path is untested.'}</p>
-        <Sources list={[pl.provenance, m3.regional.provenance, q.provenance, ...(q.ft_source ? [q.ft_source] : [])]} />
+        <Sources list={[pl.provenance, m3.regional.provenance, q.provenance, ...(v3 ? v3.jobs.map((j) => j.provenance) : []), ...(q.ft_source ? [q.ft_source] : [])]} />
       </div>
     </Band>
   )

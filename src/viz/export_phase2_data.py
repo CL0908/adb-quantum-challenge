@@ -32,7 +32,11 @@ FILES = {
     "m2": "phase2/dependence_trigger.json", "m2_finance": "finance.json",
     "m3_platform": "phase2/platform/job_10102_validation.json", "m3_quantum": "phase2/quantum_stage.json",
     "m3_regional": "phase2/solver_regional.json", "m4": "phase2/adb_questions.json",
+    "m3_job_quantum": "phase2/platform/job_10103_adb_base_quantum.json",
+    "m3_job_regional": {"carec10": "phase2/platform/job_10104_carec10.json",
+                        "asia-pacific28": "phase2/platform/job_10105_asia_pacific28.json"},
 }
+JOB_IDS = {"m3_job_quantum": 10103, "carec10": 10104, "asia-pacific28": 10105}
 SUITES = ["dense", "scaling", "pools"]
 
 
@@ -132,6 +136,58 @@ def m2():
 
 
 # ---------------------------------------------------------------------------------------------- M3
+def _close(a, b, rtol=1e-9):
+    """Same structure and values; floats equal to rtol (the Platform and a local run differ only in the last bit)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or abs(a - b) <= rtol * max(abs(a), abs(b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k], rtol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_close(x, y, rtol) for x, y in zip(a, b))
+    return a == b
+
+
+Q_FIELDS = ("amplitude", "amplitude_direct_loading", "amplitude_gain", "M", "tilt_eta_per_full_limit", "per_path_rel_variance")
+Q_RUN_FIELDS = ("value", "ci95", "A_calls", "max_grover_power", "rounds", "covers_exact", "guard", "reported_value")
+
+
+def platform_v030(q, reg):
+    """Solver 0.3.0 jobs on the Platform against the local runs with the same library versions."""
+    jq = load(FILES["m3_job_quantum"])
+    if not jq:
+        return None
+    lq = q["scenarios"]["adb-base"]["quantum"]["targets"]
+    n = ok = 0
+    be, slow = [], []
+    for t, v in jq["quantum"]["targets"].items():
+        for k in Q_FIELDS:
+            n += 1; ok += _close(v[k], lq[t][k])
+        for r, lr in zip(v["runs"], lq[t]["runs"]):
+            for k in Q_RUN_FIELDS:
+                n += 1; ok += _close(r[k], lr[k])
+        be.append(v["runs"][0]["break_even_seconds_per_A"] * 1e6)
+        slow.append(v["rdpo_seconds_per_path"] / lq[t]["rdpo_seconds_per_path"])
+    jobs = [{"job": JOB_IDS["m3_job_quantum"], "what": "adb-base, quantum stage", "provenance": provenance(FILES["m3_job_quantum"]),
+             "total_s": jq["timing"]["total_s"], "quantum_s": jq["timing"]["quantum_s"], "fields": n, "matching": ok}]
+    local = {r["pool"]: r for r in reg["runs"].values()}
+    for pool, rel in FILES["m3_job_regional"].items():
+        j = load(rel)
+        if not j:
+            continue
+        la = local[pool]["answers"]
+        keys = ("value", "ci95", "exact", "method", "paths")
+        m = sum(all(_close(a[k], b[k]) for k in keys) for a, b in zip(j["answers"], la))
+        jobs.append({"job": JOB_IDS[pool], "what": pool, "pool": pool, "n": j["inputs_used"]["n"], "provenance": provenance(rel),
+                     "total_s": j["timing"]["total_s"], "questions": len(j["answers"]),
+                     "exact": sum(a["exact"] for a in j["answers"]), "skipped": len(j["skipped"]),
+                     "fields": len(la), "matching": m})
+    slow.sort()
+    return {"solver_version": jq["solver"]["version"], "git_commit": jq["solver"]["git_commit"], "runtime": jq["solver"]["runtime"],
+            "jobs": jobs, "break_even_us": [min(be), max(be)], "rdpo_slowdown": slow[len(slow) // 2]}
+
+
 def m3():
     job, q, reg = load(FILES["m3_platform"]), load(FILES["m3_quantum"]), load(FILES["m3_regional"])
     v = job["validation"]
@@ -192,7 +248,7 @@ def m3():
     for f in sorted(P2.glob("bench_*_jax.json")):
         dev = json.loads(f.read_text())["meta"].get("backend", {}).get("device")
         gpu.append({"file": f"results/phase2/{f.name}", "device": dev})
-    return {"platform": platform, "quantum": quantum, "regional": regional,
+    return {"platform": platform, "quantum": quantum, "regional": regional, "platform_v030": platform_v030(q, reg),
             "accelerator_runs": gpu, "gpu_run": any(g["device"] not in (None, "cpu") for g in gpu)}
 
 
@@ -324,6 +380,16 @@ def report(o):
                       f"{r['exact']} exact, peak {r['peak_rss_mb']:.0f} MB" for r in rg["runs"])
           + " (local run with the Platform's library versions; an exact solve over 150 MB of working memory is sampled "
             "instead).",
+          *([f"* **Solver {c['platform_v030']['solver_version']} on the Platform.** "
+             + "; ".join(f"{'Job' if i == 0 else 'job'} {j['job']} ({j['what']}): {j['total_s']:.1f} s"
+                         + (f", {j['exact']} of {j['questions']} exact, {j['skipped']} skipped" if "questions" in j else
+                            f" (quantum stage {j['quantum_s']:.1f} s)")
+                         + f", {j['matching']} of {j['fields']} {'answers' if 'questions' in j else 'fields'} equal to the local run"
+                         for i, j in enumerate(c["platform_v030"]["jobs"]))
+             + f". RDPO is about {c['platform_v030']['rdpo_slowdown']:.1f} times slower per path on the Platform's 1/4 vCPU, "
+               f"so there one application of the state preparation would have to take "
+               f"{c['platform_v030']['break_even_us'][0]:.0f}-{c['platform_v030']['break_even_us'][1]:.0f} microseconds "
+               f"to break even (base case)."] if c.get("platform_v030") else []),
           f"* **Guarded quantum stage (emulated).** Every job also runs Q-RDPO's amplitude-estimation stage on a CPU "
           f"emulation (no quantum hardware): tilted product-form loading with the amplitude exact from all 100^3 paths, "
           f"iterative amplitude estimation to {pct(qu['eps_rel'], 0)} relative half-width, a depolarising-noise sweep and "
@@ -351,7 +417,8 @@ def report(o):
            if c["gpu_run"] else
            "* GPU: no GPU was available to the team in this phase; the jax backend ran on CPU only ("
            + ", ".join(f"`{g['file']}`" for g in c["accelerator_runs"]) + "), so its GPU path is untested."),
-          "", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in (pl["provenance"], qu["provenance"], rg["provenance"]))
+          "", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in (pl["provenance"], qu["provenance"], rg["provenance"],
+                                                                               *[j["provenance"] for j in (c.get("platform_v030") or {}).get("jobs", [])]))
           + "; deployment in `docs/phase2/SOLVER.md`.", ""]
 
     q1, q2, q3 = d["q1"], d["q2"], d["q3"]
@@ -385,7 +452,8 @@ def report(o):
 def main():
     o = {"m1": m1(), "m2": m2(), "m3": m3(), "m4": m4()}
     provs = [p for k in ("m1", "m2", "m4") for p in o[k]["provenance"]] + \
-            [o["m3"][k]["provenance"] for k in ("platform", "quantum", "regional")]
+            [o["m3"][k]["provenance"] for k in ("platform", "quantum", "regional")] + \
+            [j["provenance"] for j in (o["m3"].get("platform_v030") or {}).get("jobs", [])]
     dated = [p for p in provs if p["date"]]
     latest = max(dated, key=lambda p: p["date"]) if dated else {"date": None, "commit": None}
     o["asof"] = {"date": latest["date"], "commit": latest["commit"], "uncommitted": [p["file"] for p in provs if not p["date"]]}

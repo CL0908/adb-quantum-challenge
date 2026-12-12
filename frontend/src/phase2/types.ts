@@ -46,8 +46,13 @@ export interface M3 {
     runs: { dataset: string; pool: string; n: number; wall_s: number; peak_rss_mb: number; questions: number; exact: number
       answers: { type: string; method: string; exact: boolean; value: number | null; ci95: [number, number] | null; seconds: number }[] }[]
   }
+  platform_v030: PlatformV030 | null
   accelerator_runs: { file: string; device: string | null }[]; gpu_run: boolean
 }
+export interface PlatformJob { job: number; what: string; pool?: string; n?: number; provenance: Prov; total_s: number; quantum_s?: number
+  questions?: number; exact?: number; skipped?: number; fields: number; matching: number }
+export interface PlatformV030 { solver_version: string; git_commit: string; runtime: { python: string; numpy: string; scipy: string }
+  jobs: PlatformJob[]; break_even_us: [number, number]; rdpo_slowdown: number }
 
 export interface M4 {
   provenance: Prov[]; command: string; all_exact: boolean; runtime_s: number; methods_used: string[]

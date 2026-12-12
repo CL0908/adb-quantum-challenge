@@ -596,7 +596,188 @@
    }
   ],
   "suites": {
-   "dense": null,
+   "dense": {
+    "provenance": {
+     "file": "results/phase2/bench_dense_numpy.json",
+     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_dense_numpy.json",
+     "commit": "a36d733",
+     "date": "2026-12-12"
+    },
+    "budget_s": "2.0",
+    "cells": 10,
+    "summary": {
+     "rdpo_cold": {
+      "cells": 10,
+      "wins_vs_all_baselines": 0,
+      "vs_twist": {
+       "cells": 10,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 0,
+       "median_ratio": 63.32604017169437,
+       "worst_ratio": 758.2342016361429
+      }
+     },
+     "rdpo_amortised": {
+      "cells": 10,
+      "wins_vs_all_baselines": 0,
+      "vs_twist": {
+       "cells": 10,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 0,
+       "median_ratio": 52.51342271300139,
+       "worst_ratio": 123.79953172079357
+      }
+     },
+     "rdpo_transfer": {
+      "cells": 10,
+      "wins_vs_all_baselines": 0,
+      "vs_twist": {
+       "cells": 10,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 0,
+       "median_ratio": 59.45194044314157,
+       "worst_ratio": 121.50951021952196
+      }
+     }
+    },
+    "time_normalised": {
+     "rdpo_cold": {
+      "cells": 10,
+      "wins_vs_all_baselines": 0,
+      "vs_twist": {
+       "cells": 10,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 0,
+       "median_ratio": 68.81710997486965,
+       "worst_ratio": 627.7678727739407
+      }
+     },
+     "rdpo_amortised": {
+      "cells": 10,
+      "wins_vs_all_baselines": 0,
+      "vs_twist": {
+       "cells": 10,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 0,
+       "median_ratio": 51.56037049055872,
+       "worst_ratio": 122.77092650147225
+      }
+     },
+     "rdpo_transfer": {
+      "cells": 10,
+      "wins_vs_all_baselines": 0,
+      "vs_twist": {
+       "cells": 10,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 0,
+       "median_ratio": 24.38086336517899,
+       "worst_ratio": 54.488279274365155
+      }
+     }
+    },
+    "rows": [
+     {
+      "cell": "band228-exceedance",
+      "rel_rmse": {
+       "twist": 0.017372684666637595,
+       "rdpo_cold": 13.172563688484418,
+       "rdpo_amortised": 0.9999999997768249,
+       "rdpo_transfer": 0.9999998286066384
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band228-stop_loss",
+      "rel_rmse": {
+       "twist": 0.02106804581580622,
+       "rdpo_cold": 0.99012336697662,
+       "rdpo_amortised": 0.999999390383975,
+       "rdpo_transfer": 0.9999994225555651
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band320-exceedance",
+      "rel_rmse": {
+       "twist": 0.0099237120089339,
+       "rdpo_cold": 1.9688205581874496,
+       "rdpo_amortised": 0.19507619227706435,
+       "rdpo_transfer": 0.8582807913660588
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band320-stop_loss",
+      "rel_rmse": {
+       "twist": 0.013395557458019314,
+       "rdpo_cold": 3.0607991984298053,
+       "rdpo_amortised": 0.05589684118636139,
+       "rdpo_transfer": 0.7999698990951711
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band412-exceedance",
+      "rel_rmse": {
+       "twist": 0.0037696579450568215,
+       "rdpo_cold": 0.12144267563499556,
+       "rdpo_amortised": 0.011988644353139824,
+       "rdpo_transfer": 0.04799779990357812
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band412-stop_loss",
+      "rel_rmse": {
+       "twist": 0.004190241295849147,
+       "rdpo_cold": 0.16225286334843209,
+       "rdpo_amortised": 0.013508207884883822,
+       "rdpo_transfer": 0.061450579397792936
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band420-exceedance",
+      "rel_rmse": {
+       "twist": 0.008077140245522403,
+       "rdpo_cold": 4.730426813429286,
+       "rdpo_amortised": 0.999946180038849,
+       "rdpo_transfer": 0.9814493552078165
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "band420-stop_loss",
+      "rel_rmse": {
+       "twist": 0.012515907007869908,
+       "rdpo_cold": 0.8197651120062409,
+       "rdpo_amortised": 1.4328713485586737,
+       "rdpo_transfer": 0.9999995193610706
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ladder-xdiag28-exceedance",
+      "rel_rmse": {
+       "twist": 0.016202437089434564,
+       "rdpo_cold": 0.9908474246551807,
+       "rdpo_amortised": 0.9999996947296812,
+       "rdpo_transfer": 0.9999999998640549
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ladder-xdiag28-stop_loss",
+      "rel_rmse": {
+       "twist": 0.016896219877054634,
+       "rdpo_cold": 0.9970719583554415,
+       "rdpo_amortised": 0.9999992373842136,
+       "rdpo_transfer": 0.9999999999422882
+      },
+      "seconds": 2.0
+     }
+    ]
+   },
    "scaling": null,
    "pools": null
   },
@@ -1489,6 +1670,76 @@
      ]
     }
    ]
+  },
+  "platform_v030": {
+   "solver_version": "0.3.0",
+   "git_commit": "57f1ca1",
+   "runtime": {
+    "python": "3.11.18",
+    "numpy": "2.3.3",
+    "scipy": "1.16.2",
+    "blas_single_thread": [
+     "libscipy_openblas64_-8fb3d286.so",
+     "libscipy_openblas-b75cc656.so"
+    ]
+   },
+   "jobs": [
+    {
+     "job": 10103,
+     "what": "adb-base, quantum stage",
+     "provenance": {
+      "file": "results/phase2/platform/job_10103_adb_base_quantum.json",
+      "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10103_adb_base_quantum.json",
+      "commit": "17ead21",
+      "date": "2026-12-12"
+     },
+     "total_s": 3.4102108770000115,
+     "quantum_s": 0.3043722010000067,
+     "fields": 190,
+     "matching": 190
+    },
+    {
+     "job": 10104,
+     "what": "carec10",
+     "pool": "carec10",
+     "n": 10,
+     "provenance": {
+      "file": "results/phase2/platform/job_10104_carec10.json",
+      "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10104_carec10.json",
+      "commit": "17ead21",
+      "date": "2026-12-12"
+     },
+     "total_s": 2.421113979000012,
+     "questions": 7,
+     "exact": 7,
+     "skipped": 0,
+     "fields": 7,
+     "matching": 7
+    },
+    {
+     "job": 10105,
+     "what": "asia-pacific28",
+     "pool": "asia-pacific28",
+     "n": 28,
+     "provenance": {
+      "file": "results/phase2/platform/job_10105_asia_pacific28.json",
+      "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10105_asia_pacific28.json",
+      "commit": "17ead21",
+      "date": "2026-12-12"
+     },
+     "total_s": 8.181126027000005,
+     "questions": 7,
+     "exact": 2,
+     "skipped": 0,
+     "fields": 7,
+     "matching": 7
+    }
+   ],
+   "break_even_us": [
+    32.84662482288294,
+    217.94762740245386
+   ],
+   "rdpo_slowdown": 3.7719415850367013
   },
   "accelerator_runs": [
    {
