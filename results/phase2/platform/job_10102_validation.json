@@ -1,0 +1,637 @@
+{
+ "term_expected_principal_loss_usd": 10063513.348954108,
+ "term_joint_attachment_probability": 0.044137768730843456,
+ "term_portfolio_loss_exceedance_probability": 0.012046720907534033,
+ "term_portfolio_stop_loss_usd": 282354.698566141,
+ "term_both_bonds_exhausted_probability": 3.163304630917887e-05,
+ "estimates": {
+  "term_expected_principal_loss_usd": {
+   "exact": 10063513.348954108,
+   "mc": {
+    "value": 10121917.724609375,
+    "ci95": [
+     9787948.378289448,
+     10455887.070929302
+    ],
+    "ci_method": "normal",
+    "stderr": 170392.52363261548,
+    "rel_error": 0.005803577103749488,
+    "paths": 16384,
+    "seconds": 0.0016544749999809483
+   },
+   "exponential_twisting": {
+    "value": 10048534.684407866,
+    "ci95": [
+     9885241.685170982,
+     10211827.68364475
+    ],
+    "ci_method": "normal",
+    "stderr": 83312.75471269572,
+    "rel_error": 0.0014884130449132563,
+    "paths": 16384,
+    "seconds": 0.008155601999987994,
+    "ess": 7705.809147331889,
+    "interval_reliable": true,
+    "theta_x_threshold": 2.0
+   },
+   "rdpo": {
+    "value": 10072905.33055388,
+    "ci95": [
+     9970302.232283492,
+     10175508.428824268
+    ],
+    "ci_method": "max(batch-means t(15), iid normal)",
+    "stderr": 51336.89395795022,
+    "rel_error": 0.000933270645559232,
+    "paths": 16384,
+    "training_paths": 2048,
+    "ess": 10446.340739400652,
+    "interval_reliable": true,
+    "level_reached": true,
+    "seconds": 0.3076664299999834
+   }
+  },
+  "term_joint_attachment_probability": {
+   "exact": 0.044137768730843456,
+   "mc": {
+    "value": 0.04290771484375,
+    "ci95": [
+     0.03991031565936633,
+     0.04611941506490429
+    ],
+    "ci_method": "wilson",
+    "stderr": 0.0015832441244343358,
+    "rel_error": 0.027868510857321494,
+    "paths": 16384,
+    "seconds": 0.0016544749999809483
+   },
+   "exponential_twisting": {
+    "value": 0.04456871390782098,
+    "ci95": [
+     0.04215068474252799,
+     0.04698674307311397
+    ],
+    "ci_method": "normal",
+    "stderr": 0.0012336883496392819,
+    "rel_error": 0.009763637568665329,
+    "paths": 16384,
+    "seconds": 0.008155601999987994,
+    "ess": 1208.8923428296898,
+    "interval_reliable": true,
+    "theta_x_threshold": 2.0
+   },
+   "rdpo": {
+    "value": 0.044262954861860326,
+    "ci95": [
+     0.043807331693417426,
+     0.04471857803030323
+    ],
+    "ci_method": "max(batch-means t(15), iid normal)",
+    "stderr": 0.00023246080022597002,
+    "rel_error": 0.0028362587103183197,
+    "paths": 16384,
+    "training_paths": 2048,
+    "ess": 10273.892811460195,
+    "interval_reliable": true,
+    "level_reached": true,
+    "seconds": 0.29706476100000145
+   }
+  },
+  "term_portfolio_loss_exceedance_probability": {
+   "exact": 0.012046720907534033,
+   "mc": {
+    "value": 0.01251220703125,
+    "ci95": [
+     0.010920774055309381,
+     0.014332191533520814
+    ],
+    "ci_method": "wilson",
+    "stderr": 0.0008684325901721706,
+    "rel_error": 0.03864006871984988,
+    "paths": 16384,
+    "seconds": 0.0016544749999809483
+   },
+   "exponential_twisting": {
+    "value": 0.01186419085727797,
+    "ci95": [
+     0.011369535327162048,
+     0.012358846387393891
+    ],
+    "ci_method": "normal",
+    "stderr": 0.0002523752704673068,
+    "rel_error": 0.01515184519149181,
+    "paths": 16384,
+    "seconds": 0.008155601999987994,
+    "ess": 1947.395973081895,
+    "interval_reliable": true,
+    "theta_x_threshold": 3.0
+   },
+   "rdpo": {
+    "value": 0.0120106602410516,
+    "ci95": [
+     0.011847286505103222,
+     0.012174033976999978
+    ],
+    "ci_method": "max(batch-means t(15), iid normal)",
+    "stderr": 7.664912185641555e-05,
+    "rel_error": 0.0029934010059019726,
+    "paths": 16384,
+    "training_paths": 3072,
+    "ess": 10208.27990882739,
+    "interval_reliable": true,
+    "level_reached": true,
+    "seconds": 0.6845248289999972
+   }
+  },
+  "term_portfolio_stop_loss_usd": {
+   "exact": 282354.698566141,
+   "mc": {
+    "value": 276031.494140625,
+    "ci95": [
+     225077.58819130372,
+     326985.4000899463
+    ],
+    "ci_method": "normal",
+    "stderr": 25996.89079047005,
+    "rel_error": 0.022394542954753828,
+    "paths": 16384,
+    "seconds": 0.0016544749999809483
+   },
+   "exponential_twisting": {
+    "value": 279750.2363577303,
+    "ci95": [
+     271990.7219374791,
+     287509.7507779815
+    ],
+    "ci_method": "normal",
+    "stderr": 3958.935928699588,
+    "rel_error": 0.009224079576634476,
+    "paths": 16384,
+    "seconds": 0.008155601999987994,
+    "ess": 3827.121423175932,
+    "interval_reliable": true,
+    "theta_x_threshold": 4.0
+   },
+   "rdpo": {
+    "value": 284769.7271368719,
+    "ci95": [
+     282535.23058538436,
+     287004.22368835943
+    ],
+    "ci_method": "max(batch-means t(15), iid normal)",
+    "stderr": 1140.0492609630394,
+    "rel_error": 0.008553172952300505,
+    "paths": 16384,
+    "training_paths": 3072,
+    "ess": 10971.377220675478,
+    "interval_reliable": true,
+    "level_reached": true,
+    "seconds": 0.608896551999976
+   }
+  },
+  "term_both_bonds_exhausted_probability": {
+   "exact": 3.163304630917887e-05,
+   "mc": {
+    "value": 6.103515625e-05,
+    "ci95": [
+     1.0774007900293798e-05,
+     0.00034568538086997595
+    ],
+    "ci_method": "wilson",
+    "stderr": 6.103515625e-05,
+    "rel_error": 0.9294745012366894,
+    "paths": 16384,
+    "seconds": 0.0016544749999809483
+   },
+   "exponential_twisting": {
+    "value": 2.4503517604560682e-05,
+    "ci95": [
+     1.8912801232018664e-05,
+     3.00942339771027e-05
+    ],
+    "ci_method": "normal",
+    "stderr": 2.852406312521438e-06,
+    "rel_error": 0.2253822990974294,
+    "paths": 16384,
+    "seconds": 0.008155601999987994,
+    "ess": 73.46977980830053,
+    "interval_reliable": false,
+    "theta_x_threshold": 4.0
+   },
+   "rdpo": {
+    "value": 3.1332488369438576e-05,
+    "ci95": [
+     3.1038222295685606e-05,
+     3.1626754443191546e-05
+    ],
+    "ci_method": "max(batch-means t(15), iid normal)",
+    "stderr": 1.380591318082325e-07,
+    "rel_error": 0.00950139094422538,
+    "paths": 16384,
+    "training_paths": 5120,
+    "ess": 9466.277675876148,
+    "interval_reliable": true,
+    "level_reached": true,
+    "seconds": 1.109061287000003
+   }
+  }
+ },
+ "validation": {
+  "requested_seeds": 20,
+  "runs": 20,
+  "seeds": [
+   1,
+   20
+  ],
+  "paths_per_run": 16384,
+  "time_limit_s": 75.0,
+  "stopped_by_time_limit": false,
+  "definition": "coverage = share of runs whose 95% interval contains the exact value (about 0.95 when calibrated); coverage_ci95 is a Wilson interval for that share; read it with median_rel_half_width (interval half-width / exact value): a very wide interval covers without being informative; seeds differ from the main run's seed",
+  "targets": {
+   "term_expected_principal_loss_usd": {
+    "mc": {
+     "runs": 20,
+     "covered": 19,
+     "coverage": 0.95,
+     "coverage_ci95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ],
+     "median_abs_rel_error": 0.010822360310523305,
+     "max_abs_rel_error": 0.042511958202237125,
+     "median_rel_half_width": 0.032978925209616816,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "runs": 20,
+     "covered": 19,
+     "coverage": 0.95,
+     "coverage_ci95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ],
+     "median_abs_rel_error": 0.007881775385897127,
+     "max_abs_rel_error": 0.01876814188515083,
+     "median_rel_half_width": 0.015977904166450244,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.0029751757337837205,
+     "max_abs_rel_error": 0.010542248926183325,
+     "median_rel_half_width": 0.011037632070401399,
+     "unreliable_intervals": 0
+    }
+   },
+   "term_joint_attachment_probability": {
+    "mc": {
+     "runs": 20,
+     "covered": 16,
+     "coverage": 0.8,
+     "coverage_ci95": [
+      0.5839782779742401,
+      0.9193436467288
+     ],
+     "median_abs_rel_error": 0.04494206742124758,
+     "max_abs_rel_error": 0.11456327204694008,
+     "median_rel_half_width": 0.07156544030307753,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.018632814512964824,
+     "max_abs_rel_error": 0.05586322753045618,
+     "median_rel_half_width": 0.053979831893667556,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "runs": 20,
+     "covered": 19,
+     "coverage": 0.95,
+     "coverage_ci95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ],
+     "median_abs_rel_error": 0.002513033678381245,
+     "max_abs_rel_error": 0.01903467043371002,
+     "median_rel_half_width": 0.010699905609057888,
+     "unreliable_intervals": 0
+    }
+   },
+   "term_portfolio_loss_exceedance_probability": {
+    "mc": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.03864006871984988,
+     "max_abs_rel_error": 0.10322296505651986,
+     "median_rel_half_width": 0.1414212290855048,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.008406940182180012,
+     "max_abs_rel_error": 0.031240881869826032,
+     "median_rel_half_width": 0.04130256924261301,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "runs": 20,
+     "covered": 19,
+     "coverage": 0.95,
+     "coverage_ci95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ],
+     "median_abs_rel_error": 0.0027539458878420965,
+     "max_abs_rel_error": 0.011943940575512799,
+     "median_rel_half_width": 0.009761694151140695,
+     "unreliable_intervals": 0
+    }
+   },
+   "term_portfolio_stop_loss_usd": {
+    "mc": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.04326552505574778,
+     "max_abs_rel_error": 0.1235167192908053,
+     "median_rel_half_width": 0.18163232601250373,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "runs": 20,
+     "covered": 17,
+     "coverage": 0.85,
+     "coverage_ci95": [
+      0.6395767041130426,
+      0.9476322080405041
+     ],
+     "median_abs_rel_error": 0.016116428561608852,
+     "max_abs_rel_error": 0.03937917922710231,
+     "median_rel_half_width": 0.02750518833894481,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.0028465592308628994,
+     "max_abs_rel_error": 0.013624224911916023,
+     "median_rel_half_width": 0.007541806804516261,
+     "unreliable_intervals": 0
+    }
+   },
+   "term_both_bonds_exhausted_probability": {
+    "mc": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 1.0,
+     "max_abs_rel_error": 1.0,
+     "median_rel_half_width": 3.7052658384521786,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "runs": 20,
+     "covered": 20,
+     "coverage": 1.0,
+     "coverage_ci95": [
+      0.8388698745050667,
+      1.0
+     ],
+     "median_abs_rel_error": 0.03654871977636944,
+     "max_abs_rel_error": 0.14521050829060855,
+     "median_rel_half_width": 0.20252995813193747,
+     "unreliable_intervals": 18
+    },
+    "rdpo": {
+     "runs": 20,
+     "covered": 19,
+     "coverage": 0.95,
+     "coverage_ci95": [
+      0.7638641064874331,
+      0.9911187805671268
+     ],
+     "median_abs_rel_error": 0.0034617418527284633,
+     "max_abs_rel_error": 0.009169915111426915,
+     "median_rel_half_width": 0.007901991685771173,
+     "unreliable_intervals": 0
+    }
+   }
+  },
+  "pooled": {
+   "mc": {
+    "covered": 95,
+    "intervals": 100,
+    "max_abs_rel_error": 1.0,
+    "coverage": 0.95,
+    "coverage_ci95": [
+     0.8882480347279118,
+     0.9784566385436864
+    ]
+   },
+   "exponential_twisting": {
+    "covered": 96,
+    "intervals": 100,
+    "max_abs_rel_error": 0.14521050829060855,
+    "coverage": 0.96,
+    "coverage_ci95": [
+     0.9016278276739262,
+     0.984336949448152
+    ]
+   },
+   "rdpo": {
+    "covered": 97,
+    "intervals": 100,
+    "max_abs_rel_error": 0.01903467043371002,
+    "coverage": 0.97,
+    "coverage_ci95": [
+     0.915479219195973,
+     0.9897456617765851
+    ]
+   }
+  },
+  "seconds": 62.17881849
+ },
+ "decisions": {
+  "expected_loss_usd": 10063513.348954108,
+  "pooled_limit": {
+   "80000000": {
+    "limit_usd": 80000000.0,
+    "expected_paid_usd": 9781158.650387965,
+    "payout_share": 0.9719427312534457,
+    "expected_unpaid_usd": 282354.69856614247
+   },
+   "100000000": {
+    "limit_usd": 100000000.0,
+    "expected_paid_usd": 9942871.319278678,
+    "payout_share": 0.9880119372338322,
+    "expected_unpaid_usd": 120642.02967542969
+   },
+   "120000000": {
+    "limit_usd": 120000000.0,
+    "expected_paid_usd": 10018924.62155273,
+    "payout_share": 0.9955692683205899,
+    "expected_unpaid_usd": 44588.72740137763
+   }
+  },
+  "capital": {
+   "0.95": {
+    "reliability": 0.95,
+    "capital_usd": 70000000.0,
+    "capital_above_expected_usd": 59936486.65104589
+   },
+   "0.99": {
+    "reliability": 0.99,
+    "capital_usd": 87500000.0,
+    "capital_above_expected_usd": 77436486.65104589
+   }
+  },
+  "contingency": {
+   "facility_usd": 40000000.0,
+   "prob_both_countries_draw_same_term": 0.044137768730843456,
+   "prob_both_countries_draw_same_year": 0.010533060113445587,
+   "prob_liquidity_gap": 0.09525583268448673,
+   "expected_liquidity_gap_usd": 2859845.2011092943,
+   "liquidity_gap_quantiles_usd": {
+    "0.5": 0.0,
+    "0.9": 0.0,
+    "0.95": 30000000.0,
+    "0.99": 47500000.0
+   }
+  }
+ },
+ "inputs_used": {
+  "schema": "adb_drb",
+  "name": "adb_drb",
+  "countries": [
+   "KGZ",
+   "TJK"
+  ],
+  "term_years": 3,
+  "earthquake_annual_exceedance_probabilities": {
+   "KGZ": [
+    0.03883,
+    0.02331,
+    0.0179,
+    0.01184
+   ],
+   "TJK": [
+    0.03925,
+    0.01743,
+    0.01332,
+    0.01043
+   ]
+  },
+  "earthquake_conditional_trigger_probabilities": {
+   "TJK_given_KGZ": 0.075,
+   "KGZ_given_TJK": 0.074
+  },
+  "earthquake_common_rate_multiplier": 1.0,
+  "earthquake_sublimit_usd": [
+   70000000.0,
+   70000000.0
+  ],
+  "precipitation_sublimit_usd": [
+   10000000.0,
+   10000000.0
+  ],
+  "precipitation_annual_trigger_probability": [
+   0.02,
+   0.02
+  ],
+  "precipitation_common_rate_share": 0.25,
+  "precipitation_rate_multiplier": 1.0,
+  "portfolio_threshold_usd": 80000000.0,
+  "terms_source": {
+   "tiers": "embedded brief defaults",
+   "conditional": "embedded brief defaults",
+   "terms_file": "../data/adb_terms.json not available; using embedded defaults"
+  },
+  "solver_params": {
+   "compare": true,
+   "paths": 16384,
+   "seed": 0,
+   "decisions": true,
+   "facility_usd": 40000000.0,
+   "pool_limits_usd": [
+    80000000.0,
+    100000000.0,
+    120000000.0
+   ],
+   "reliabilities": [
+    0.95,
+    0.99
+   ],
+   "validation_seeds": 20,
+   "validation_time_s": 75.0
+  },
+  "solver_params_set_in": {
+   "input_data": [
+    "validation_seeds",
+    "validation_time_s"
+   ],
+   "argument": []
+  }
+ },
+ "timing": {
+  "parse_s": 0.0005099019999761367,
+  "exact_s": 0.0009628219999910925,
+  "sampling_s": 3.0193204919999914,
+  "decisions_s": 0.00017896099998893078,
+  "validation_s": 62.17889761000001,
+  "total_s": 65.20100022
+ },
+ "solver": {
+  "name": "adb-drb-joint-tail",
+  "version": "0.2.5",
+  "git_commit": "f9ef595",
+  "source": "github.com/CL0908/adb-quantum-challenge",
+  "runtime": {
+   "python": "3.11.18",
+   "numpy": "2.3.3",
+   "scipy": "1.16.2"
+  },
+  "methods": {
+   "exact": "closed form on the 100-state annual law (reference)",
+   "mc": "plain Monte Carlo, Wilson interval for probabilities",
+   "exponential_twisting": "one tilt of the total loss, defensive mixture; ESS flag",
+   "rdpo": "learned state-dependent sampler (multilevel cross-entropy), training charged, conservative interval (wider of batch-means t and i.i.d.); ESS flag"
+  }
+ }
+}

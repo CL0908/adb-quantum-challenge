@@ -74,3 +74,10 @@ git add -A && git commit -m "Solver <version>" && git push origin HEAD
 ```
 
 Then Platform › Solvers › Repositories › **Pull & build**, and run a job with the team-05 solver.
+
+## Platform evidence
+
+`results/phase2/platform/job_10102_validation.json` is the raw output of Platform job 10102 (solver 0.2.5, base case,
+`validation_seeds` 20, 1/4 vCPU, Python 3.11.18, numpy 2.3.3, scipy 1.16.2). A local run of
+`solver/datasets/validate-adb-base.json` with the same numpy and scipy reproduces every estimate and every field of
+its `validation` block exactly.
