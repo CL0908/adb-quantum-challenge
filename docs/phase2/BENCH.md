@@ -102,6 +102,10 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 | scaling | numpy | 2.0 s | rdpo_cold (time-normalised) | - | 2/16 | 13.93, 3/16, 2/16 |
 | scaling | numpy | 2.0 s | rdpo_amortised (time-normalised) | - | 6/16 | 1.45, 11/16, 6/16 |
 | scaling | numpy | 2.0 s | rdpo_transfer (time-normalised) | - | 2/16 | 5.18, 3/16, 2/16 |
+| pools | numpy | auto | rdpo_cold | - | 2/9 | 3.95, 1/7, 0/7 |
+| pools | numpy | auto | rdpo_amortised | - | 4/9 | 1.35, 4/7, 2/7 |
+| pools | numpy | auto | rdpo_cold (time-normalised) | - | 2/9 | 3.40, 1/7, 0/7 |
+| pools | numpy | auto | rdpo_amortised (time-normalised) | - | 3/9 | 1.62, 4/7, 1/7 |
 <!-- END:m1 -->
 
 ### Benchmark suite, relative RMSE at equal time (numpy backend; best per row in bold)
@@ -211,7 +215,17 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 ### Data-calibrated pools (auto budget)
 
 <!-- BEGIN:pools_numpy -->
-(not run)
+| cell | budget s | mc | twist | rdpo_cold | rdpo_amortised |
+|---|---|---|---|---|---|
+| carec|exceedance|240 | 4.76 | 0.0103 | **0.000952** | 0.00295 | 0.00295 |
+| carec|exceedance|500 | 18 | 1 | 0.00387 | 0.00813 | **0.00344** |
+| carec|stop_loss|240 | 4.41 | 0.019 | **0.000686** | 0.00663 | 0.002 |
+| carec|stop_loss|500 | 14.3 | 1 | 0.00452 | 0.00509 | **0.00188** |
+| carec|joint_exhaustion|None | 0.337 | 0.412 | - | 0.00357 | **0.00294** |
+| asia_pacific|exceedance|450 | 14.4 | 0.013 | **0.000592** | 0.00304 | 0.0016 |
+| asia_pacific|exceedance|850 | 38.6 | 1 | **0.00124** | 0.00717 | 0.00168 |
+| asia_pacific|stop_loss|850 | 24.6 | 1 | **0.00167** | 0.00658 | 0.00209 |
+| asia_pacific|joint_exhaustion|None | 0.474 | 1.11 | - | 0.00558 | **0.00272** |
 <!-- END:pools_numpy -->
 
 ### Speed of the backends (one thread, CPU time)
@@ -260,6 +274,12 @@ Not part of the M1 criterion, but the same story by pool size: RDPO trained in b
 smallest pools and falls further behind twisting as the ring grows, failing outright on the largest one; a reused
 (amortised) policy stays within 2x of twisting in most cells, but it fails on the largest ring too (the policy it
 reuses comes from the same training). The counts are in `REPORT.md`.
+
+### Data-calibrated pools
+
+Also outside the M1 criterion. On the CAREC and Asia-Pacific pools RDPO trained in budget wins the joint-exhaustion
+cells, where twisting does not apply and plain Monte Carlo is far off, and loses the exceedance and stop-loss cells to
+twisting; a reused policy is close to twisting there and wins some of them.
 
 ### Dense cells
 
