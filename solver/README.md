@@ -27,6 +27,11 @@ Also accepted: `{"schema": "jointtail-v1", ...}` (two-country portfolios; larger
 `pool_limits_usd` ([80e6, 100e6, 120e6]), `reliabilities` ([0.95, 0.99]),
 `validation_seeds` (0 = off), `validation_time_s` (60).
 
+Parameters can also be put inside the input JSON as a `solver_params` object (the Platform's job wizard accepts
+custom input but has no field for solver parameters); the `solver_params` argument wins on a clash, and
+`inputs_used.solver_params_set_in` records where each came from. `datasets/validate-adb-base.json` is the base case
+with `{"validation_seeds": 20, "validation_time_s": 75}`.
+
 Multi-seed validation: `{"validation_seeds": 20}` reruns plain MC, exponential twisting and RDPO on seeds
 `seed+1 ... seed+20` at the same path budget and adds a `validation` block: per target and method, the share of runs
 whose 95% interval contains the exact value (`coverage`, with a Wilson `coverage_ci95`), the median interval
@@ -90,3 +95,8 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
   With the Platform's libraries, 20 seeds on the base case: RDPO covers 97% of 100 intervals (Wilson 92-99%) with a
   worst relative error of 1.9%; exponential twisting covers 96% with a worst error of 14.5%, and its joint-exhaustion
   interval is flagged unreliable in 18 of 20 runs.
+
+## Changes in 0.2.5
+
+* Solver parameters can be given inside the input JSON (`solver_params` object), so a Platform job started from
+  custom input can turn on validation; `datasets/validate-adb-base.json` does this for the base case.

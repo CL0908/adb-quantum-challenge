@@ -44,6 +44,8 @@ dashboard under the `qcentroid-user-log` logger.
 
 Solver parameters: `compare`, `paths`, `seed`, `decisions`, `facility_usd`, `pool_limits_usd`, `reliabilities`,
 `validation_seeds` (multi-seed coverage check, off by default) and `validation_time_s` (its time cap, 60 s).
+The job wizard has no field for them: put them in the input JSON as a `solver_params` object (Jobs → Run job →
+Custom input), e.g. paste `solver/datasets/validate-adb-base.json`.
 
 ## Troubleshooting
 * `ModuleNotFoundError: engine` or `schema`: the tree was not copied to the repository root, or `engine/`

@@ -227,6 +227,15 @@ def _parse_jointtail(d):
     return Problem("jointtail-v1", "custom", ids, md, {"tiers": "input", "conditional": "input"}, qs, budget, seed, d)
 
 
+def input_solver_params(input_data):
+    """Optional `solver_params` object inside the input JSON (the Platform's no-code job wizard takes custom input
+    but has no field for solver parameters)."""
+    sp = _unwrap(input_data).get("solver_params", {})
+    if not isinstance(sp, dict):
+        raise ValueError("solver_params in the input must be a JSON object")
+    return sp
+
+
 def parse(input_data):
     d = _unwrap(input_data)
     if d.get("schema") == "jointtail-v1":

@@ -17,7 +17,7 @@ except ImportError:  # flat layout (hosted repository root)
     from engine import model as em, sampler, rdpo, decisions as dec, validate
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.2.4"
+NAME, VERSION = "adb-drb-joint-tail", "0.2.5"
 TARGET_KEYS = em.TARGETS
 
 
@@ -112,7 +112,10 @@ def _answers(prob, md, term, annual, exact, pr):
 
 def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = None) -> dict:
     t_all = time.perf_counter()
-    pr = _params(solver_params)
+    # parameters may also come inside the input JSON; the solver_params argument wins on a clash
+    from_input, from_arg = schema.input_solver_params(input_data), dict(solver_params or {})
+    pr = _params({**from_input, **from_arg})
+    pr_source = {"input_data": sorted(from_input), "argument": sorted(from_arg)}
     prob = schema.parse(input_data)
     log.info("parsed input: schema=%s countries=%s", prob.schema, list(prob.countries))
     if prob.external:
@@ -188,7 +191,7 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
         "precipitation_annual_trigger_probability": list(md.rain_q),
         "precipitation_common_rate_share": md.rain_share, "precipitation_rate_multiplier": md.rain_mult,
         "portfolio_threshold_usd": md.threshold, "terms_source": prob.terms_source,
-        "solver_params": pr}
+        "solver_params": pr, "solver_params_set_in": pr_source}
     log.info("terms: tiers from %s, conditional from %s", prob.terms_source.get("tiers"),
              prob.terms_source.get("conditional"))
     out["timing"] = {"parse_s": t_parse, "exact_s": t_exact, "sampling_s": t_sample,

@@ -180,3 +180,21 @@ def test_validation_off_by_default_and_time_guard():
     assert v["runs"] == 0 and v["stopped_by_time_limit"]
     with pytest.raises(ValueError):
         run(load("adb-base"), {"validation_seeds": -1}, {})
+
+
+def test_solver_params_inside_input():
+    d = load("adb-base")
+    d["solver_params"] = {"paths": 2048, "validation_seeds": 2, "decisions": False}
+    out = run(d, {}, {})
+    assert out["validation"]["runs"] == 2 and "decisions" not in out
+    assert out["inputs_used"]["solver_params_set_in"]["input_data"] == ["decisions", "paths", "validation_seeds"]
+    out = run(d, {"validation_seeds": 0}, {})          # the argument wins on a clash
+    assert "validation" not in out and out["inputs_used"]["solver_params"]["paths"] == 2048
+    d["solver_params"] = [1]
+    with pytest.raises(ValueError):
+        run(d, {}, {})
+
+
+def test_validate_dataset_is_base_plus_params():
+    v, b = load("validate-adb-base"), load("adb-base")
+    assert v.pop("solver_params") == {"validation_seeds": 20, "validation_time_s": 75} and v == b
