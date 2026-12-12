@@ -1978,9 +1978,9 @@
      {
       "file": "results/phase2/variants/benchmark_fallback.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/benchmark_fallback.json",
-      "commit": "uncommitted",
-      "date": null,
-      "ts": null
+      "commit": "2cb8a58",
+      "date": "2026-12-12",
+      "ts": 1797077498
      },
      {
       "file": "results/phase2/variants/dense_fallback.json",
@@ -2006,16 +2006,16 @@
      {
       "file": "results/phase2/variants/per_query_fallback.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/per_query_fallback.json",
-      "commit": "uncommitted",
-      "date": null,
-      "ts": null
+      "commit": "2cb8a58",
+      "date": "2026-12-12",
+      "ts": 1797077498
      },
      {
       "file": "results/phase2/variants/throughput_fallback.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/throughput_fallback.json",
-      "commit": "uncommitted",
-      "date": null,
-      "ts": null
+      "commit": "2cb8a58",
+      "date": "2026-12-12",
+      "ts": 1797077498
      }
     ]
    },
@@ -2782,9 +2782,9 @@
      {
       "file": "results/phase2/variants/benchmark_overshoot.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/benchmark_overshoot.json",
-      "commit": "uncommitted",
-      "date": null,
-      "ts": null
+      "commit": "2cb8a58",
+      "date": "2026-12-12",
+      "ts": 1797077498
      },
      {
       "file": "results/phase2/variants/dense_overshoot.json",
@@ -2817,9 +2817,9 @@
      {
       "file": "results/phase2/variants/throughput_overshoot.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/throughput_overshoot.json",
-      "commit": "7fe152a",
+      "commit": "2cb8a58",
       "date": "2026-12-12",
-      "ts": 1797076514
+      "ts": 1797077498
      }
     ]
    },
@@ -3586,9 +3586,9 @@
      {
       "file": "results/phase2/variants/benchmark_both.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/benchmark_both.json",
-      "commit": "uncommitted",
-      "date": null,
-      "ts": null
+      "commit": "2cb8a58",
+      "date": "2026-12-12",
+      "ts": 1797077498
      },
      {
       "file": "results/phase2/variants/dense_both.json",
@@ -3621,9 +3621,9 @@
      {
       "file": "results/phase2/variants/throughput_both.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/variants/throughput_both.json",
-      "commit": "7fe152a",
+      "commit": "2cb8a58",
       "date": "2026-12-12",
-      "ts": 1797076514
+      "ts": 1797077498
      }
     ]
    }
@@ -4826,13 +4826,7 @@
  },
  "asof": {
   "date": "2026-12-12",
-  "commit": "7fe152a",
-  "uncommitted": [
-   "results/phase2/variants/benchmark_fallback.json",
-   "results/phase2/variants/per_query_fallback.json",
-   "results/phase2/variants/throughput_fallback.json",
-   "results/phase2/variants/benchmark_overshoot.json",
-   "results/phase2/variants/benchmark_both.json"
-  ]
+  "commit": "2cb8a58",
+  "uncommitted": []
  }
 }
