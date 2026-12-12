@@ -258,8 +258,8 @@ The counts, the comparison with exponential twisting and the before/after figure
 
 Not part of the M1 criterion, but the same story by pool size: RDPO trained in budget is the best method only on the
 smallest pools and falls further behind twisting as the ring grows, failing outright on the largest one; a reused
-(amortised) policy stays within 2x of twisting in most cells, but it fails on the largest ring too, because the policy
-it reuses was trained the same way. The counts are in `REPORT.md`.
+(amortised) policy stays within 2x of twisting in most cells, but it fails on the largest ring too (the policy it
+reuses comes from the same training). The counts are in `REPORT.md`.
 
 ### Dense cells
 
