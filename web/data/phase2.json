@@ -786,7 +786,254 @@
     ],
     "twist_paths_per_rdpo_path": 340.168
    },
-   "scaling": null,
+   "scaling": {
+    "provenance": {
+     "file": "results/phase2/bench_scaling_numpy.json",
+     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_scaling_numpy.json",
+     "commit": "79de092",
+     "date": "2026-12-12",
+     "ts": 1797058633
+    },
+    "budget_s": "2.0",
+    "cells": 16,
+    "summary": {
+     "rdpo_cold": {
+      "cells": 16,
+      "wins_vs_all_baselines": 3,
+      "vs_twist": {
+       "cells": 16,
+       "wins_ratio_lt_1": 3,
+       "within_2x": 3,
+       "median_ratio": 14.30230111726965,
+       "worst_ratio": 148.13786626684882
+      }
+     },
+     "rdpo_amortised": {
+      "cells": 16,
+      "wins_vs_all_baselines": 6,
+      "vs_twist": {
+       "cells": 16,
+       "wins_ratio_lt_1": 6,
+       "within_2x": 11,
+       "median_ratio": 1.3974665713005052,
+       "worst_ratio": 56.04669166061716
+      }
+     },
+     "rdpo_transfer": {
+      "cells": 16,
+      "wins_vs_all_baselines": 2,
+      "vs_twist": {
+       "cells": 16,
+       "wins_ratio_lt_1": 2,
+       "within_2x": 4,
+       "median_ratio": 5.730460777999728,
+       "worst_ratio": 56.0300294675821
+      }
+     }
+    },
+    "time_normalised": {
+     "rdpo_cold": {
+      "cells": 16,
+      "wins_vs_all_baselines": 2,
+      "vs_twist": {
+       "cells": 16,
+       "wins_ratio_lt_1": 2,
+       "within_2x": 3,
+       "median_ratio": 13.931533189545947,
+       "worst_ratio": 149.2539033294149
+      }
+     },
+     "rdpo_amortised": {
+      "cells": 16,
+      "wins_vs_all_baselines": 6,
+      "vs_twist": {
+       "cells": 16,
+       "wins_ratio_lt_1": 6,
+       "within_2x": 11,
+       "median_ratio": 1.4477107060896117,
+       "worst_ratio": 58.98227126771627
+      }
+     },
+     "rdpo_transfer": {
+      "cells": 16,
+      "wins_vs_all_baselines": 2,
+      "vs_twist": {
+       "cells": 16,
+       "wins_ratio_lt_1": 2,
+       "within_2x": 3,
+       "median_ratio": 5.183752166786004,
+       "worst_ratio": 61.79343476479109
+      }
+     }
+    },
+    "rows": [
+     {
+      "cell": "ring2-exceedance",
+      "rel_rmse": {
+       "twist": 0.0006240888396710677,
+       "rdpo_cold": 9.66982070338505e-05,
+       "rdpo_amortised": 0.00010609629501629069,
+       "rdpo_transfer": 0.00014974503437368652
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring2-stop_loss",
+      "rel_rmse": {
+       "twist": 0.00036001319468164365,
+       "rdpo_cold": 0.0001332538329874911,
+       "rdpo_amortised": 9.722910842110064e-05,
+       "rdpo_transfer": 9.439920441043762e-05
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring8-exceedance",
+      "rel_rmse": {
+       "twist": 0.0013580352392450425,
+       "rdpo_cold": 0.008365669135028668,
+       "rdpo_amortised": 0.0019338497439406693,
+       "rdpo_transfer": 0.005650354239226623
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring8-stop_loss",
+      "rel_rmse": {
+       "twist": 0.0007122069055141325,
+       "rdpo_cold": 0.00621222465313527,
+       "rdpo_amortised": 0.002318807022138125,
+       "rdpo_transfer": 0.00646006642009297
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring16-exceedance",
+      "rel_rmse": {
+       "twist": 0.005973844380014072,
+       "rdpo_cold": 0.3739012871787208,
+       "rdpo_amortised": 0.007001384084059533,
+       "rdpo_transfer": 0.021584046540643886
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring16-stop_loss",
+      "rel_rmse": {
+       "twist": 0.005724726228586052,
+       "rdpo_cold": 0.39760565154649924,
+       "rdpo_amortised": 0.007848185036578595,
+       "rdpo_transfer": 0.011160665113339
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring20-exceedance",
+      "rel_rmse": {
+       "twist": 0.006169994284547817,
+       "rdpo_cold": 0.9140097881915661,
+       "rdpo_amortised": 0.012806773891683098,
+       "rdpo_transfer": 0.11000033987314473
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring20-stop_loss",
+      "rel_rmse": {
+       "twist": 0.005618898001474282,
+       "rdpo_cold": 0.7687142549392032,
+       "rdpo_amortised": 0.008138149683106095,
+       "rdpo_transfer": 0.036041479403443565
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring28-exceedance",
+      "rel_rmse": {
+       "twist": 0.018784323632721485,
+       "rdpo_cold": 0.9217018410729069,
+       "rdpo_amortised": 0.9999831517488712,
+       "rdpo_transfer": 0.9999970812806717
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "ring28-stop_loss",
+      "rel_rmse": {
+       "twist": 0.01784197790458551,
+       "rdpo_cold": 0.8895065831519967,
+       "rdpo_amortised": 0.9999838342338482,
+       "rdpo_transfer": 0.9996865477538748
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "complete4-exceedance",
+      "rel_rmse": {
+       "twist": 0.001639369351499053,
+       "rdpo_cold": 0.0015798734076402302,
+       "rdpo_amortised": 0.0009245300738874634,
+       "rdpo_transfer": 0.00192304660499859
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "complete4-stop_loss",
+      "rel_rmse": {
+       "twist": 0.0007482345617313667,
+       "rdpo_cold": 0.002453794393507456,
+       "rdpo_amortised": 0.000590924081911125,
+       "rdpo_transfer": 0.0024368295247556462
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "complete6-exceedance",
+      "rel_rmse": {
+       "twist": 0.002098266139049193,
+       "rdpo_cold": 0.029684690192278283,
+       "rdpo_amortised": 0.00151132287400917,
+       "rdpo_transfer": 0.010589087180960546
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "complete6-stop_loss",
+      "rel_rmse": {
+       "twist": 0.0016252737699506748,
+       "rdpo_cold": 0.022800958833086065,
+       "rdpo_amortised": 0.0023551578241575145,
+       "rdpo_transfer": 0.014408456167207297
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "complete7-exceedance",
+      "rel_rmse": {
+       "twist": 0.002428967335890785,
+       "rdpo_cold": 0.04865437093172709,
+       "rdpo_amortised": 0.0012852874302268864,
+       "rdpo_transfer": 0.017956635226961646
+      },
+      "seconds": 2.0
+     },
+     {
+      "cell": "complete7-stop_loss",
+      "rel_rmse": {
+       "twist": 0.0023432424662693588,
+       "rdpo_cold": 0.03387708778469709,
+       "rdpo_amortised": 0.005635005105004521,
+       "rdpo_transfer": 0.01980128614448364
+      },
+      "seconds": 2.0
+     }
+    ],
+    "exceedance_range": [
+     1.3220243960861647e-13,
+     0.012046720904162762
+    ],
+    "twist_paths_per_rdpo_path": 323.818072530555
+   },
    "pools": null
   },
   "anchor_paths": 16384,
@@ -2001,7 +2248,7 @@
  },
  "asof": {
   "date": "2026-12-12",
-  "commit": "986fc9a",
+  "commit": "79de092",
   "uncommitted": []
  }
 }
