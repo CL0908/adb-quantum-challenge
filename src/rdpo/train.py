@@ -46,6 +46,13 @@ class RDPOConfig:
     beta: float = 0.7
     ce_extra: int = 1                # CE iterations after reaching the level
     fallback_unreached: bool = False  # Phase 2 diagnosis: estimate with the warm start if training never reached the level
+    overshoot: float = 0.0           # Phase 2 diagnosis: every training batch's mean of w f is an unbiased estimate of the
+                                     # target from the policy that drew it. Stop training when a batch with at least
+                                     # `overshoot_hits` paths in the event has a mean below `overshoot` x the largest batch
+                                     # mean so far: the policy reaches the event but has left the region that carries the
+                                     # probability. Estimate with the policy that drew the largest batch mean, from fresh
+                                     # paths only (training batches are not recycled then). 0 = off.
+    overshoot_hits: int = 10
     ce_ess: float = 0.0              # Phase 2: after ce_extra, keep refitting at the level until a batch's weight ESS
                                      # (w f) is >= ce_ess * b (0 = off, the Phase 1 rule); a fit dominated by a few
                                      # heavy paths can miss part of the event and gives rare large errors
@@ -116,6 +123,21 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
     if cfg.theta0 is not None and len(cfg.theta0) == pol.d:
         pol.theta = np.array(cfg.theta0, dtype=float)
 
+    best = {"mean": 0.0, "theta": None, "tripped": False}
+
+    def overshot(g, f):
+        """Overshoot check on a training batch drawn with the current policy (see RDPOConfig.overshoot)."""
+        if cfg.overshoot <= 0:
+            return False
+        m = float(g.mean())
+        if best["mean"] > 0 and int((f > 0).sum()) >= cfg.overshoot_hits and m < cfg.overshoot * best["mean"]:
+            best["tripped"] = True
+            log["overshoot"] = {"batch_mean": m, "best_batch_mean": best["mean"], "batch": len(batches) - 1}
+            return True
+        if m > best["mean"]:
+            best["mean"], best["theta"] = m, pol.theta.copy()
+        return False
+
     def draw(n, record):
         nonlocal used
         out = pol.rollout(n, rng, record=record)
@@ -129,7 +151,9 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
     init_theta, init_chi2 = pol.theta.copy(), np.inf
     if cfg.ce:
         while used + b <= train_cap:
-            out, _ = draw(b, True)
+            out, g = draw(b, True)
+            if overshot(g, out["f"]):
+                break
             sc, w = out["score"], out["w"]
             gam = min(level, np.quantile(sc, 1 - cfg.rho))
             if gam < level and (sc >= gam).sum() > 2 * cfg.rho * b:
@@ -143,7 +167,8 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
                     init_chi2 = (g0 ** 2).mean() / g0.mean() ** 2 - 1 if g0.mean() > 0 else np.inf
             else:
                 W = w * (sc >= max(gam, 1e-12))
-            log["ce"].append({"gamma": float(gam), "elite": int((W > 0).sum())})
+            log["ce"].append({"gamma": float(gam), "elite": int((W > 0).sum()), "batch_mean": float((w * out["f"]).mean()),
+                              "hit_share": float((out["f"] > 0).mean())})
             keep = W > 0
             if keep.any():
                 c = W[keep] / W[keep].sum(); acts = out["acts"][keep]
@@ -175,7 +200,7 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
         eligible = True                  # warm start / zero init used as is
 
     # ---- stage 2: Rényi-2 (χ²) policy gradient ----------------------------------------------
-    if cfg.pg and eligible:
+    if cfg.pg and eligible and not best["tripped"]:
         m = np.zeros(pol.d); s2 = np.zeros(pol.d)
         best_chi2, best_th, since = np.inf, pol.theta.copy(), 0
         hist = []
@@ -190,9 +215,11 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
                 if r_hat > (R_left - b) / R_left:
                     break
             out, g = draw(b, True)
+            if overshot(g, out["f"]):
+                break
             mu, M2 = g.mean(), (g ** 2).mean()
             chi2 = M2 / mu ** 2 - 1 if mu > 0 else np.inf
-            log["pg"].append({"chi2_hat": float(chi2)})
+            log["pg"].append({"chi2_hat": float(chi2), "batch_mean": float(mu), "hit_share": float((out["f"] > 0).mean())})
             hist.append(max(min(chi2, best_chi2), 1e-12) if np.isfinite(chi2) else (best_chi2 if np.isfinite(best_chi2) else 1e12))
             if chi2 < best_chi2 * 0.97:
                 best_chi2, best_th, since = chi2, pol.theta.copy(), 0
@@ -216,8 +243,10 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
         if cfg.select and init_chi2 < best_chi2:
             pol.theta = init_theta; log["selected"] = "initial"
 
+    if best["tripped"]:
+        pol.theta = best["theta"]; log["selected"] = "overshoot_revert"
     # ---- stage 3: estimation ------------------------------------------------------------------
-    if not eligible and cfg.fallback_unreached and eta is not None:
+    if not eligible and cfg.fallback_unreached and eta is not None and not best["tripped"]:
         # training never reached the target level: its policy is fitted to a lower level and can be worse than the
         # warm start it began from (the exponential twist at eta*), so estimate with the warm start (off by default;
         # measured in tools/dense_diagnosis.py)
@@ -239,7 +268,7 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
         n = min(b * 4, budget - used)
         draw(n, False)
         batches[-1]["final"] = True
-    if cfg.recycle:
+    if cfg.recycle and not best["tripped"]:
         use = [bt for bt in batches if bt["eligible"]]
     else:
         use = [bt for bt in batches if bt.get("final")]
@@ -268,4 +297,4 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
     return {"estimate": float(est), "se": se, "ci": (float(est - zq * se), float(est + zq * se)), "dof": dof,
             "paths_used": int(used), "paths_in_estimate": int(n_tot), "n_params": pol.n_params,
             "ce_iters": len(log["ce"]), "pg_steps": len(log["pg"]), "eta_warm": eta,
-            "reached_level": bool(final_policy_is_eligible), "log": log, "theta": pol.theta.tolist()}
+            "reached_level": bool(final_policy_is_eligible), "overshoot_tripped": best["tripped"], "log": log, "theta": pol.theta.tolist()}

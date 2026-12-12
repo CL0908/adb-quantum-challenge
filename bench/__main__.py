@@ -1,4 +1,4 @@
-"""python -m bench equal_time|per_query|throughput ..."""
+"""python -m bench equal_time|per_query|throughput|variant ..."""
 import argparse
 import sys
 
@@ -26,6 +26,14 @@ def parse(argv):
     pq.add_argument("--reps", type=int, default=0)
     pq.add_argument("--only", default=None)
     pq.add_argument("--queries", default="1,10,100", help="amortisation horizons Q")
+    va = sub.add_parser("variant", help="before / after of an RDPO training change, paired with the published run")
+    va.add_argument("--suite", choices=["benchmark", "pools", "scaling", "dense", "per_query", "throughput"], required=True)
+    va.add_argument("--variant", choices=["fallback", "overshoot", "both"], required=True)
+    va.add_argument("--workers", type=int, default=2)
+    va.add_argument("--phase", choices=["all", "timing", "reps", "summary"], default="all")
+    va.add_argument("--shard", default=None, help="i/W (internal)")
+    va.add_argument("--only", default=None, help="substring filter on cell ids (timing)")
+    va.add_argument("--n", type=int, default=16384)
     th = sub.add_parser("throughput", help="rollout / fit speed of the backends")
     th.add_argument("--backend", default="all")
     th.add_argument("--n", type=int, default=16384)
@@ -45,6 +53,9 @@ def main(argv=None):
             args.clock = "wall" if args.backend == "jax" and _accelerated() else "cpu"
         from . import equal_time
         equal_time.main(args)
+    elif args.cmd == "variant":
+        from . import variants
+        variants.main(args)
     elif args.cmd == "per_query":
         from . import per_query
         per_query.main(args)

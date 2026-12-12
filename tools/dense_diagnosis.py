@@ -4,6 +4,8 @@ For each named dense cell, four replications of:
   * exponential twisting at the path budget,
   * RDPO with the Phase 2 configuration (training + estimation inside the budget),
   * the same with `fallback_unreached` (estimate with the warm start when training never reached the target level),
+  * the same with the overshoot check (`overshoot`: stop training when a batch estimate falls below 1/100 of the largest
+    one so far, and estimate with the policy that drew the largest),
 at two budgets: the paths RDPO trained in budget could afford in the equal-time run (from
 results/phase2/bench_dense_numpy.json) and the suite's anchor of 16,384 paths.
 
@@ -36,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 warnings.simplefilter("ignore")
 
 from bench.suites import cells  # noqa: E402
+from bench.variants import VARIANTS  # noqa: E402
 from jointtail.backends import get_backend  # noqa: E402
 from jointtail.backends.numpy_backend import default_cfg  # noqa: E402
 
@@ -74,17 +77,18 @@ def main(want):
             errs = [float(np.atleast_1d(tw.estimate(B, seed=s).mean)[0] / mu - 1) for s in SEEDS]
             cell["runs"].append({"method": "twist", "paths": B, "rel_errors": errs})
             print(c.id, "twist", B, np.round(errs, 3).tolist(), flush=True)
-            for fb in (False, True):
-                cfg = replace(default_cfg(P.target), fallback_unreached=fb)
+            for name, kw in (("rdpo", {}), ("rdpo_fallback", VARIANTS["fallback"]), ("rdpo_overshoot", VARIANTS["overshoot"])):
+                cfg = replace(default_cfg(P.target), **kw)
                 fits = []
                 for s in SEEDS:
                     t0 = time.process_time()
                     r = be.fit(P, B, seed=s, cfg=cfg)
                     fits.append({"rel_error": r["estimate"] / mu - 1, "seconds": time.process_time() - t0,
                                  "reached_level": r["reached_level"], "selected": r["log"].get("selected"),
+                                 "overshoot_tripped": r.get("overshoot_tripped"),
                                  "final_policy": policy_check(be, P, r["theta"], mu, s)})
-                cell["runs"].append({"method": "rdpo" + ("_fallback" if fb else ""), "paths": B, "fits": fits})
-                print(c.id, "rdpo fallback" if fb else "rdpo", B,
+                cell["runs"].append({"method": name, "paths": B, "fits": fits})
+                print(c.id, name, B,
                       [(round(f["rel_error"], 3), f["reached_level"], round(f["final_policy"]["hit_share"], 3))
                        for f in fits], flush=True)
         out["cells"].append(cell)

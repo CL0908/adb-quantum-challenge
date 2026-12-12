@@ -135,8 +135,8 @@ PHASE2_CE_ESS = 0.25
 
 def default_cfg(target):
     """Phase 1 final configuration plus the Phase 2 refit rule: at the target level, keep refitting until a batch's
-    weight ESS is >= 1/4 of the batch (found on the QCentroid Platform, where 1 seed in 50 of the solver's sampler
-    stopped on a fit dominated by a few heavy paths; on the benchmark's joint-exhaustion cells it halves the RMSE)."""
+    weight ESS is >= 1/4 of the batch (a fit dominated by a few heavy paths can miss part of the event; on the
+    benchmark's joint-exhaustion cells the rule halves the RMSE, results/phase2/archive/)."""
     from dataclasses import replace
     from src.rdpo.experiments_v2 import final_config
     return replace(final_config(target), ce_ess=PHASE2_CE_ESS)
