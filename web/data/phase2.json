@@ -1034,7 +1034,160 @@
     ],
     "twist_paths_per_rdpo_path": 323.818072530555
    },
-   "pools": null
+   "pools": {
+    "provenance": {
+     "file": "results/phase2/bench_pools_numpy.json",
+     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_pools_numpy.json",
+     "commit": "788e4e0",
+     "date": "2026-12-12",
+     "ts": 1797063448
+    },
+    "budget_s": "auto",
+    "cells": 9,
+    "summary": {
+     "rdpo_cold": {
+      "cells": 9,
+      "wins_vs_all_baselines": 2,
+      "vs_twist": {
+       "cells": 7,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 1,
+       "median_ratio": 3.945414455296024,
+       "worst_ratio": 9.662418514952199
+      }
+     },
+     "rdpo_amortised": {
+      "cells": 9,
+      "wins_vs_all_baselines": 4,
+      "vs_twist": {
+       "cells": 7,
+       "wins_ratio_lt_1": 2,
+       "within_2x": 4,
+       "median_ratio": 1.3503705699550184,
+       "worst_ratio": 3.100123521374726
+      }
+     }
+    },
+    "time_normalised": {
+     "rdpo_cold": {
+      "cells": 9,
+      "wins_vs_all_baselines": 2,
+      "vs_twist": {
+       "cells": 7,
+       "wins_ratio_lt_1": 0,
+       "within_2x": 1,
+       "median_ratio": 3.397659636010879,
+       "worst_ratio": 9.129863472989628
+      }
+     },
+     "rdpo_amortised": {
+      "cells": 9,
+      "wins_vs_all_baselines": 3,
+      "vs_twist": {
+       "cells": 7,
+       "wins_ratio_lt_1": 1,
+       "within_2x": 4,
+       "median_ratio": 1.6226010648532734,
+       "worst_ratio": 2.945689387514026
+      }
+     }
+    },
+    "rows": [
+     {
+      "cell": "carec|exceedance|240",
+      "rel_rmse": {
+       "mc": 0.01033087890298352,
+       "twist": 0.0009515175805735617,
+       "rdpo_cold": 0.002954336371111233,
+       "rdpo_amortised": 0.0029498220325376696
+      },
+      "seconds": 4.7602601799999995
+     },
+     {
+      "cell": "carec|exceedance|500",
+      "rel_rmse": {
+       "mc": 1.0,
+       "twist": 0.003867561129601724,
+       "rdpo_cold": 0.00813097353718767,
+       "rdpo_amortised": 0.0034378060900495605
+      },
+      "seconds": 18.031707542000007
+     },
+     {
+      "cell": "carec|stop_loss|240",
+      "rel_rmse": {
+       "mc": 0.01897665272812899,
+       "twist": 0.0006864347826289459,
+       "rdpo_cold": 0.006632620152981114,
+       "rdpo_amortised": 0.002001783722725871
+      },
+      "seconds": 4.410921033000022
+     },
+     {
+      "cell": "carec|stop_loss|500",
+      "rel_rmse": {
+       "mc": 1.0,
+       "twist": 0.004523137958534596,
+       "rdpo_cold": 0.005085720470876777,
+       "rdpo_amortised": 0.00188181935348118
+      },
+      "seconds": 14.34633931899998
+     },
+     {
+      "cell": "carec|joint_exhaustion|None",
+      "rel_rmse": {
+       "mc": 0.41186783888347206,
+       "rdpo_cold": 0.0035688961820578157,
+       "rdpo_amortised": 0.0029392758317939543
+      },
+      "seconds": 0.33689992600000096
+     },
+     {
+      "cell": "asia_pacific|exceedance|450",
+      "rel_rmse": {
+       "mc": 0.013009070303031455,
+       "twist": 0.0005924956901438143,
+       "rdpo_cold": 0.0030401474566657542,
+       "rdpo_amortised": 0.0015973517508972928
+      },
+      "seconds": 14.42368947500006
+     },
+     {
+      "cell": "asia_pacific|exceedance|850",
+      "rel_rmse": {
+       "mc": 0.9999999999999998,
+       "twist": 0.0012440911647381156,
+       "rdpo_cold": 0.007171451785745883,
+       "rdpo_amortised": 0.0016799840952034118
+      },
+      "seconds": 38.57822054300004
+     },
+     {
+      "cell": "asia_pacific|stop_loss|850",
+      "rel_rmse": {
+       "mc": 1.0024289974420133,
+       "twist": 0.001667226953710686,
+       "rdpo_cold": 0.006577901323429295,
+       "rdpo_amortised": 0.0020887696325148377
+      },
+      "seconds": 24.635940159999997
+     },
+     {
+      "cell": "asia_pacific|joint_exhaustion|None",
+      "rel_rmse": {
+       "mc": 1.1105945228632903,
+       "rdpo_cold": 0.005579201207040569,
+       "rdpo_amortised": 0.0027166397045812595
+      },
+      "seconds": 0.47417758200003846
+     }
+    ],
+    "exceedance_range": [
+     4.349786095142258e-09,
+     0.001795839594804731
+    ],
+    "twist_paths_per_rdpo_path": null
+   }
   },
   "anchor_paths": 16384,
   "before_after": [
@@ -2248,7 +2401,7 @@
  },
  "asof": {
   "date": "2026-12-12",
-  "commit": "79de092",
+  "commit": "788e4e0",
   "uncommitted": []
  }
 }
