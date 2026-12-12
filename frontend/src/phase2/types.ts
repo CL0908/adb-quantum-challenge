@@ -21,7 +21,7 @@ export interface VSuite {
 export interface TrainingChange {
   variant: 'fallback' | 'overshoot' | 'both'; label: string; what: string; suites: Record<string, VSuite | null>
   per_query: Record<string, { wins_vs_brief4_before: number; wins_vs_brief4_after: number; cells: number }> | null
-  fit_seconds: { problem: string; before: number; after: number }[] | null; complete: boolean; provenance: Prov[]
+  fit_seconds: { problem: string; before: number; after: number; acted: boolean | null }[] | null; complete: boolean; provenance: Prov[]
 }
 export interface M1 {
   provenance: Prov[]; machine: { cpu: string }; reps: number; anchor_paths: number

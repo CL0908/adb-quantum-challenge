@@ -184,6 +184,12 @@ body { background: var(--bg); }
 }
 @media (max-width: 760px) {
   .p2-chg { grid-template-columns: minmax(0, 1fr); }
+  .p2-vt table, .p2-vt thead, .p2-vt tbody { display: block; }
+  .p2-vt tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 8px; }
+  .p2-vt thead th:first-child { display: none; }
+  .p2-vt thead th { text-align: left; padding: 0 0 6px; }
+  .p2-vt th[scope='row'] { grid-column: 1 / -1; min-width: 0; padding: 10px 0 2px; }
+  .p2-vt td { border-top: 0; text-align: left; padding: 0 0 8px; }
   .p2-dots li, .p2-dots-ax { grid-template-columns: minmax(0, 1fr) 70px; }
   .p2-dots .l { grid-column: 1 / -1; }
   .p2-dots-ax > span:first-child { display: none; }

@@ -111,6 +111,58 @@ def variants_table(suite, method="rdpo_cold"):
     return "\n".join(rows)
 
 
+def variants_text():
+    """What the two training changes did, counted from results/phase2/variants (no number typed here)."""
+    import numpy as np
+    V = [("fallback", "Warm-start fallback"), ("overshoot", "Overshoot check"), ("both", "Both changes")]
+    S = ["benchmark", "dense", "scaling", "pools"]
+    d = {(v, s): load(f"variants/{s}_{v}.json") for v, _ in V for s in S}
+    if not any(d.values()):
+        return "(not run)"
+    out = []
+    for v, lab in V:
+        ds = {s: d[(v, s)] for s in S if d[(v, s)]}
+        if not ds:
+            continue
+        fits = sum(c["fit_info"].get("rdpo_cold", {}).get("reps", 0) for x in ds.values() for c in x["cells"])
+        fired = sum(c["fit_info"].get("rdpo_cold", {}).get("overshoot_tripped", 0) for x in ds.values() for c in x["cells"])
+        fb = sum(c["fit_info"].get("rdpo_cold", {}).get("warm_start_fallback", 0) for x in ds.values() for c in x["cells"])
+        moved = {m: [0, 0] for m in ("rdpo_cold", "rdpo_amortised", "rdpo_transfer")}
+        worse = []
+        for s, x in ds.items():
+            for c in x["cells"]:
+                for m in moved:
+                    if m in c["rel_rmse_after"] and m in c["rel_rmse_before"]:
+                        a, b = c["rel_rmse_after"][m], c["rel_rmse_before"][m]
+                        if a < b * (1 - 1e-9):
+                            moved[m][0] += 1
+                        elif a > b * (1 + 1e-9):
+                            moved[m][1] += 1
+                            if a > 1.5 * b:
+                                worse.append(f"{c['cell']} ({m.replace('rdpo_', '')}, {b:.3g} to {a:.3g})")
+        parts = [f"**{lab}** ({', '.join(ds)} done): "
+                 + (f"the check fired in {fired}" if v != "fallback" else "") + (" and " if v == "both" else "")
+                 + (f"the fallback was used in {fb}" if v != "overshoot" else "") + f" of {fits} fits trained in budget."]
+        parts.append("Relative RMSE lower / higher than published: " + "; ".join(
+            f"{m.replace('rdpo_', '')} {a} / {b}" for m, (a, b) in moved.items()) + " cells.")
+        dn = ds.get("dense")
+        if dn:
+            parts.append("Dense, ratio to twisting's RMSE (median, within 2x): " + "; ".join(
+                f"{m.replace('rdpo_', '')} {dn['M1_before'][m]['vs_twist']['median_ratio']:.1f} to "
+                f"{dn['M1_after'][m]['vs_twist']['median_ratio']:.1f}, {dn['M1_before'][m]['vs_twist']['within_2x']} to "
+                f"{dn['M1_after'][m]['vs_twist']['within_2x']} of {dn['M1_after'][m]['vs_twist']['cells']}"
+                for m in ("rdpo_cold", "rdpo_amortised", "rdpo_transfer") if m in dn["M1_after"]) + ".")
+        bm = ds.get("benchmark")
+        if bm:
+            parts.append("Benchmark, wins against the brief's four: " + "; ".join(
+                f"{m.replace('rdpo_', '')} {bm['M1_before'][m]['wins_vs_brief4']} to {bm['M1_after'][m]['wins_vs_brief4']} of "
+                f"{bm['M1_after'][m]['cells_vs_brief4']}" for m in ("rdpo_cold", "rdpo_amortised") if m in bm["M1_after"]) + ".")
+        if worse:
+            parts.append("More than 1.5x worse: " + ", ".join(worse) + ".")
+        out.append("* " + " ".join(parts))
+    return "\n".join(out)
+
+
 BLOCKS = {
     "m1": m1_table,
     "benchmark_numpy": lambda: cells_table("benchmark", "numpy", ["mc", "sobol", "stratified", "importance", "twist", "smc", "rdpo_cold", "rdpo_amortised"]),
@@ -121,6 +173,7 @@ BLOCKS = {
     "throughput": throughput_table,
     "per_query_numpy": lambda: per_query_table("numpy"),
     "per_query_jax": lambda: per_query_table("jax"),
+    "variants_text": variants_text,
     "variants_dense_cold": lambda: variants_table("dense", "rdpo_cold"),
     "variants_dense_amortised": lambda: variants_table("dense", "rdpo_amortised"),
     "variants_scaling_cold": lambda: variants_table("scaling", "rdpo_cold"),

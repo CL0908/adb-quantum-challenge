@@ -322,9 +322,129 @@ Phase 1 pointed the same way on these graphs: RDPO ahead of twisting per path at
 (`results/dense_exact.json`), behind it at equal CPU time (`results/equal_time.json`). What this changes for the
 product: the jointtail router already
 sends large dense pools to the exact junction solver or to twisting rather than to RDPO (`docs/phase2/JOINTTAIL.md`);
-RDPO is the tool for the bond-scale joint targets, where it wins. The fallback and an overshoot check (stop
-training when the share of hits rises while the batch estimate falls) are the next method changes to test; neither
-is in the reported numbers.
+RDPO is the tool for the bond-scale joint targets, where it wins.
+
+### Two training changes, before and after
+
+Two changes aimed at the two failure modes above, both off by default (`RDPOConfig.fallback_unreached`,
+`RDPOConfig.overshoot` in `src/rdpo/train.py`):
+
+* **Warm-start fallback.** If training never reaches the target level, estimate with the warm start (the exponential
+  twist RDPO begins from) instead of the policy fitted to a lower level.
+* **Overshoot check.** Every training batch's mean of `w f` is an unbiased estimate from the policy that drew it. When
+  a batch with at least 10 paths in the event falls below 1/100 of the largest batch mean so far, training stops and
+  the policy that drew the largest is used, with fresh paths only (training batches are not recycled then). The
+  threshold was set from the band228 trajectory in the diagnosis (within one fit the batch estimates fall from
+  0.1-0.8 of the exact value to about 1e-9) before any suite was rerun, and was not changed afterwards.
+
+`python -m bench variant --suite benchmark|dense|scaling|pools|per_query|throughput --variant fallback|overshoot|both`
+reruns the RDPO columns of a suite with the change on, at the published budgets and seeds, and reuses the published
+replications of the classical methods (protocol in `bench/variants.py`; output `results/phase2/variants/`). A fit the
+change does not touch reproduces the published estimates exactly, so every difference below comes from the change.
+Equal time is checked rather than assumed: the changed and the published configuration are timed back to back, and a
+changed policy that is slower per path has its budget cut to the published time (marked \*).
+
+<!-- BEGIN:variants_text -->
+* **Warm-start fallback** (benchmark, dense, scaling, pools done): the fallback was used in 59 of 862 fits trained in budget. Relative RMSE lower / higher than published: cold 9 / 0; amortised 0 / 0; transfer 0 / 0 cells. Dense, ratio to twisting's RMSE (median, within 2x): cold 63.3 to 18.8, 0 to 0 of 10; amortised 52.5 to 52.5, 0 to 0 of 10; transfer 59.5 to 59.5, 0 to 0 of 10. Benchmark, wins against the brief's four: cold 11 to 11 of 25; amortised 16 to 16 of 25.
+* **Overshoot check** (benchmark, dense, scaling, pools done): the check fired in 5 of 862 fits trained in budget. Relative RMSE lower / higher than published: cold 4 / 0; amortised 6 / 2; transfer 7 / 0 cells. Dense, ratio to twisting's RMSE (median, within 2x): cold 63.3 to 63.3, 0 to 0 of 10; amortised 52.5 to 12.0, 0 to 0 of 10; transfer 59.5 to 35.5, 0 to 0 of 10. Benchmark, wins against the brief's four: cold 11 to 11 of 25; amortised 16 to 16 of 25. More than 1.5x worse: ladder-xdiag28-stop_loss (amortised, 1 to 2.9).
+* **Both changes** (benchmark, dense, scaling, pools done): the check fired in 5 and the fallback was used in 59 of 862 fits trained in budget. Relative RMSE lower / higher than published: cold 12 / 0; amortised 7 / 1; transfer 7 / 0 cells. Dense, ratio to twisting's RMSE (median, within 2x): cold 63.3 to 18.8, 0 to 0 of 10; amortised 52.5 to 11.9, 0 to 0 of 10; transfer 59.5 to 31.8, 0 to 0 of 10. Benchmark, wins against the brief's four: cold 11 to 11 of 25; amortised 16 to 16 of 25. More than 1.5x worse: ladder-xdiag28-stop_loss (amortised, 1 to 3.05).
+<!-- END:variants_text -->
+
+How to read it:
+
+* **The fallback acts only where training fails to reach the level** (almost only on the dense cells at 2 s), and
+  there it never made a cell worse: the warm start is a policy RDPO already had, estimated without bias. It narrows
+  the dense gap to twisting several-fold but closes it in no cell.
+* **The overshoot check needs more training batches than 2 s allows**, so it rarely fires in a fit trained in budget.
+  It fires in the longer training of the reused and transferred policies and of the largest rings, where it shortens
+  training and mostly improves the estimate (on the largest ring it brings the reused policy within 2x of twisting).
+  The policy it falls back to can have a heavier tail and cost more per path, which is how it made the reused
+  policy worse on the ladder cells; it needs a guard on that before it can be a default.
+* **Neither change touches the benchmark, the regional pools or the equal-path comparison**: there training reaches
+  the level and its batch estimates do not collapse, so the fits are the published ones exactly.
+* **What remains on dense graphs is cost per path.** With the fallback RDPO is more accurate per path than twisting
+  on band228 (diagnosis table in `REPORT.md`), but twisting runs hundreds of times as many paths in the same CPU time.
+
+Dense cells, RDPO trained in budget (relative RMSE; twisting for reference):
+
+<!-- BEGIN:variants_dense_cold -->
+| cell | twisting | before | warm-start fallback | overshoot check | both |
+|---|---|---|---|---|---|
+| band228-exceedance | 0.0174 | 13.2 | 0.134 | 13.2 | 0.134 |
+| band228-stop_loss | 0.0211 | 0.99 | 0.161 | 0.99 | 0.161 |
+| band320-exceedance | 0.00992 | 1.97 | 0.554 | 1.97 | 0.554 |
+| band320-stop_loss | 0.0134 | 3.06 | 0.25 | 3.06 | 0.25 |
+| band412-exceedance | 0.00377 | 0.121 | 0.121 | 0.121 | 0.121 |
+| band412-stop_loss | 0.00419 | 0.162 | 0.162 | 0.162 | 0.162 |
+| band420-exceedance | 0.00808 | 4.73 | 0.109 | 4.73 | 0.109 |
+| band420-stop_loss | 0.0125 | 0.82 | 0.356 | 0.82 | 0.356 |
+| ladder-xdiag28-exceedance | 0.0162 | 0.991 | 0.156 | 0.991 | 0.156 |
+| ladder-xdiag28-stop_loss | 0.0169 | 0.997 | 0.322 | 0.997 | 0.322 |
+
+\* budget cut to keep equal time (the changed policy is slower per path).
+<!-- END:variants_dense_cold -->
+
+Dense cells, policy reused (trained once at 16,384 paths, not charged):
+
+<!-- BEGIN:variants_dense_amortised -->
+| cell | twisting | before | warm-start fallback | overshoot check | both |
+|---|---|---|---|---|---|
+| band228-exceedance | 0.0174 | 1 | 1 | 0.0768* | 0.0521* |
+| band228-stop_loss | 0.0211 | 1 | 1 | 0.087* | 0.067* |
+| band320-exceedance | 0.00992 | 0.195 | 0.195 | 0.195 | 0.195 |
+| band320-stop_loss | 0.0134 | 0.0559 | 0.0559 | 0.0559 | 0.0559 |
+| band412-exceedance | 0.00377 | 0.012 | 0.012 | 0.012 | 0.012 |
+| band412-stop_loss | 0.00419 | 0.0135 | 0.0135 | 0.0135 | 0.0135 |
+| band420-exceedance | 0.00808 | 1 | 1 | 0.795* | 0.809* |
+| band420-stop_loss | 0.0125 | 1.43 | 1.43 | 0.284 | 0.284 |
+| ladder-xdiag28-exceedance | 0.0162 | 1 | 1 | 1.17* | 0.474* |
+| ladder-xdiag28-stop_loss | 0.0169 | 1 | 1 | 2.9* | 3.05* |
+
+\* budget cut to keep equal time (the changed policy is slower per path).
+<!-- END:variants_dense_amortised -->
+
+Pool-size scaling, RDPO trained in budget:
+
+<!-- BEGIN:variants_scaling_cold -->
+| cell | twisting | before | warm-start fallback | overshoot check | both |
+|---|---|---|---|---|---|
+| ring2-exceedance | 0.000624 | 9.67e-05 | 9.67e-05 | 9.67e-05 | 9.67e-05 |
+| ring2-stop_loss | 0.00036 | 0.000133 | 0.000133 | 0.000133 | 0.000133 |
+| ring8-exceedance | 0.00136 | 0.00837 | 0.00837 | 0.00837 | 0.00837 |
+| ring8-stop_loss | 0.000712 | 0.00621 | 0.00621 | 0.00621 | 0.00621 |
+| ring16-exceedance | 0.00597 | 0.374 | 0.374 | 0.374 | 0.374 |
+| ring16-stop_loss | 0.00572 | 0.398 | 0.398 | 0.235 | 0.235 |
+| ring20-exceedance | 0.00617 | 0.914 | 0.914 | 0.914 | 0.914 |
+| ring20-stop_loss | 0.00562 | 0.769 | 0.769 | 0.686 | 0.686 |
+| ring28-exceedance | 0.0188 | 0.922 | 0.922 | 0.89 | 0.89 |
+| ring28-stop_loss | 0.0178 | 0.89 | 0.816 | 0.75 | 0.662 |
+| complete4-exceedance | 0.00164 | 0.00158 | 0.00158 | 0.00158 | 0.00158 |
+| complete4-stop_loss | 0.000748 | 0.00245 | 0.00245 | 0.00245 | 0.00245 |
+| complete6-exceedance | 0.0021 | 0.0297 | 0.0297 | 0.0297 | 0.0297 |
+| complete6-stop_loss | 0.00163 | 0.0228 | 0.0228 | 0.0228 | 0.0228 |
+| complete7-exceedance | 0.00243 | 0.0487 | 0.0487 | 0.0487 | 0.0487 |
+| complete7-stop_loss | 0.00234 | 0.0339 | 0.0339 | 0.0339 | 0.0339 |
+
+\* budget cut to keep equal time (the changed policy is slower per path).
+<!-- END:variants_scaling_cold -->
+
+Data-calibrated pools, RDPO trained in budget:
+
+<!-- BEGIN:variants_pools_cold -->
+| cell | twisting | before | warm-start fallback | overshoot check | both |
+|---|---|---|---|---|---|
+| carec|exceedance|240 | 0.000952 | 0.00295 | 0.00295 | 0.00295 | 0.00295 |
+| carec|exceedance|500 | 0.00387 | 0.00813 | 0.00813 | 0.00813 | 0.00813 |
+| carec|stop_loss|240 | 0.000686 | 0.00663 | 0.00663 | 0.00663 | 0.00663 |
+| carec|stop_loss|500 | 0.00452 | 0.00509 | 0.00509 | 0.00509 | 0.00509 |
+| carec|joint_exhaustion|None | - | 0.00357 | 0.00357 | 0.00357 | 0.00357 |
+| asia_pacific|exceedance|450 | 0.000592 | 0.00304 | 0.00304 | 0.00304 | 0.00304 |
+| asia_pacific|exceedance|850 | 0.00124 | 0.00717 | 0.00717 | 0.00717 | 0.00717 |
+| asia_pacific|stop_loss|850 | 0.00167 | 0.00658 | 0.00658 | 0.00658 | 0.00658 |
+| asia_pacific|joint_exhaustion|None | - | 0.00558 | 0.00558 | 0.00558 | 0.00558 |
+
+\* budget cut to keep equal time (the changed policy is slower per path).
+<!-- END:variants_pools_cold -->
 
 ## Running on the sandbox GPU (Phase 2 credits)
 

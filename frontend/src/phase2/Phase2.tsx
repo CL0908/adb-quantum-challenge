@@ -176,9 +176,15 @@ function M1Band({ m1 }: { m1: M1 }) {
   const lower = (ts: Target[]) => ts.map((t) => T_LABEL[t].toLowerCase()).join(' or ')
   const IN_TEXT: Record<string, string> = { mc: 'plain Monte Carlo', sobol: 'Sobol sampling', stratified: 'stratified sampling', importance: 'importance sampling' }
   const bestOf = (_: Target[]) => noneBest.map((k) => IN_TEXT[k] ?? k).join(' and ')
+  const PHRASE: Record<string, string> = { fallback: 'A warm-start fallback', overshoot: 'An overshoot check', both: 'The two training changes together' }
+  const bestDense = (m1.variants ?? []).reduce<{ phrase: string; before: number; after: number; within: number } | null>((acc, v) => {
+    const sd = v.suites.dense, a = sd?.after.rdpo_cold?.twist, b = sd?.before.rdpo_cold?.twist
+    if (!a || !b || (acc && acc.after <= a.median_ratio)) return acc
+    return { phrase: PHRASE[v.variant], before: b.median_ratio, after: a.median_ratio, within: a.within_2x }
+  }, null)
   return (
     <Band id="m1" q="Does RDPO beat the classical methods at the same computing time?"
-      a={<>In <b className="t">{c.cold} of {c.cells}</b> benchmark cells it beats the best of the brief&rsquo;s four methods (milestone {c.required}), with its training charged; {c.amortised} of {c.cells} once a trained policy is reused.{allWon.length > 0 && <> It wins every {lower(allWon)} cell</>}{noneWon.length > 0 && <>{allWon.length > 0 ? ' and' : ' It wins'} no {lower(noneWon)} cell, where {bestOf(noneWon)} {noneBest.length > 1 ? 'are' : 'is'} already accurate</>}.{dn && dn.within_2x < dn.cells && <> On dense dependence graphs it does <b>not</b> keep within 2× of exponential twisting ({dn.within_2x} of {dn.cells} cells): there its training does not reach the target level within the budget, and twisting runs far more paths in the same time.</>}</>}>
+      a={<>In <b className="t">{c.cold} of {c.cells}</b> benchmark cells it beats the best of the brief&rsquo;s four methods (milestone {c.required}), with its training charged; {c.amortised} of {c.cells} once a trained policy is reused.{allWon.length > 0 && <> It wins every {lower(allWon)} cell</>}{noneWon.length > 0 && <>{allWon.length > 0 ? ' and' : ' It wins'} no {lower(noneWon)} cell, where {bestOf(noneWon)} {noneBest.length > 1 ? 'are' : 'is'} already accurate</>}.{dn && dn.within_2x < dn.cells && <> On dense dependence graphs it does <b>not</b> keep within 2× of exponential twisting ({dn.within_2x} of {dn.cells} cells): twisting runs far more paths in the same time, and RDPO&rsquo;s training stops short of the target level or overshoots it.{bestDense && <> {bestDense.phrase} narrows the gap from {times(bestDense.before)}× to {times(bestDense.after)}× (median){bestDense.within ? `, with ${bestDense.within} cells within 2×` : ' but closes it in no cell'}.</>}</>}</>}>
       <div className="panel">
         <div className="ph">
           <div>
@@ -260,8 +266,9 @@ const within = (b: VBrief): [number, string] | null => (b.twist ? [b.twist.withi
 const C_ROWS: CRow[] = [
   { suite: 'dense', m: 'rdpo_cold', label: 'Dense graphs: cells within 2× of twisting', pick: within, higher: true },
   { suite: 'dense', m: 'rdpo_cold', label: 'Dense graphs: error against twisting (median)', pick: (b) => (b.twist ? [b.twist.median_ratio, `${times(b.twist.median_ratio)}×`] : null), higher: false },
-  { suite: 'dense', m: 'rdpo_amortised', label: 'Dense graphs, policy reused: within 2×', pick: within, higher: true },
+  { suite: 'dense', m: 'rdpo_amortised', label: 'Dense graphs, policy reused: error against twisting (median)', pick: (b) => (b.twist ? [b.twist.median_ratio, `${times(b.twist.median_ratio)}×`] : null), higher: false },
   { suite: 'scaling', m: 'rdpo_cold', label: 'Pool size scaling: within 2× of twisting', pick: within, higher: true },
+  { suite: 'scaling', m: 'rdpo_amortised', label: 'Pool size scaling, policy reused: within 2×', pick: within, higher: true },
   { suite: 'pools', m: 'rdpo_cold', label: 'Regional pools: within 2× of twisting', pick: within, higher: true },
   { suite: 'benchmark', m: 'rdpo_cold', label: 'Benchmark: wins against the brief’s four', pick: (b) => (b.wins_vs_brief4 != null ? [b.wins_vs_brief4, `${b.wins_vs_brief4} of ${b.cells_vs_brief4}`] : null), higher: true },
 ]
@@ -278,7 +285,7 @@ function Changes({ vs }: { vs: TrainingChange[] }) {
   const dv = ready.find((v) => v.variant === sel)
   const rows = dv?.suites.dense?.rows.filter((r) => r.before != null && r.after != null && r.twist) ?? []
   const ratios = rows.flatMap((r) => [r.before! / r.twist!, r.after! / r.twist!])
-  const lo = Math.floor(Math.log10(Math.min(0.5, ...ratios))), hi = Math.ceil(Math.log10(Math.max(4, ...ratios)))
+  const lo = Math.floor(Math.log10(Math.min(1, ...ratios))), hi = Math.ceil(Math.log10(Math.max(4, ...ratios)))
   const x = (v: number) => `${((Math.log10(v) - lo) / (hi - lo)) * 100}%`
   const ticks = Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i))
   return (
@@ -361,7 +368,7 @@ function Changes({ vs }: { vs: TrainingChange[] }) {
               )
             })}
           </ul>
-          <div className="p2-dots-ax" aria-hidden="true"><span /><span className="ax">{ticks.map((t) => <i key={t} style={{ left: x(t) }}>{t >= 1 ? `${t}×` : `${t}×`}</i>)}</span><span /></div>
+          <div className="p2-dots-ax" aria-hidden="true"><span /><span className="ax">{ticks.map((t) => <i key={t} style={{ left: x(t) }}>{t}×</i>)}</span><span /></div>
         </>
       )}
       <Sources list={ready.flatMap((v) => v.provenance)} />

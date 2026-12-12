@@ -308,7 +308,8 @@ def per_query(args):
 
 def throughput(args):
     """Cold-fit CPU time at 16,384 paths on the throughput problems, published default vs the variant (rollout speed
-    does not depend on training and is not re-measured)."""
+    does not depend on training and is not re-measured). `change_acted` says whether the change did anything in that
+    fit; where it did not, the two fits are the same computation and their times differ by timing noise only."""
     from .throughput import cpu_best, problems
     from jointtail.backends import get_backend
     be0 = get_backend("numpy")
@@ -316,9 +317,11 @@ def throughput(args):
     rows = []
     for name, P in problems():
         be0.fit(P, args.n, seed=0)
+        r = be.fit(P, args.n, seed=2)
         rows.append({"problem": name, "paths": args.n,
-                     "fit_seconds_default": cpu_best(lambda: be0.fit(P, args.n, seed=2), reps=2),
-                     "fit_seconds_variant": cpu_best(lambda: be.fit(P, args.n, seed=2), reps=2)})
+                     "fit_seconds_default": cpu_best(lambda: be0.fit(P, args.n, seed=2), reps=3),
+                     "fit_seconds_variant": cpu_best(lambda: be.fit(P, args.n, seed=2), reps=3),
+                     "change_acted": bool(r.get("overshoot_tripped")) or r["log"].get("selected") == "warm_start_fallback"})
         log(rows[-1])
     out = {"meta": meta({"backend": "numpy", "variant": VARIANTS[args.variant]}, suite="throughput", variant=args.variant),
            "overrides": VARIANTS[args.variant], "rows": rows}

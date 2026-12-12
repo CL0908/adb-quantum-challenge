@@ -22,13 +22,13 @@
     "overshoot": 0.01
    }
   },
-  "commit": "6d2cf76798ed2829717c06ba4627cbe7f3350bb9+dirty",
+  "commit": "7fe152afaf360b12de7d8d2cb4c1cb6ce48dc0fa+dirty",
   "load_average_at_write": [
-   3.0,
-   3.0,
-   3.0
+   2.94970703125,
+   2.39306640625,
+   2.61962890625
   ],
-  "written": "2026-12-12 11:53:49",
+  "written": "2026-12-12 12:02:26",
   "suite": "throughput",
   "variant": "overshoot"
  },
@@ -39,32 +39,37 @@
   {
    "problem": "adb-base joint_exhaustion",
    "paths": 16384,
-   "fit_seconds_default": 0.05563126400000007,
-   "fit_seconds_variant": 0.05685710200000005
+   "fit_seconds_default": 0.05519159699999998,
+   "fit_seconds_variant": 0.054050296,
+   "change_acted": false
   },
   {
    "problem": "adb-base exceedance",
    "paths": 16384,
-   "fit_seconds_default": 0.05212790300000003,
-   "fit_seconds_variant": 0.05138667299999988
+   "fit_seconds_default": 0.05145507500000002,
+   "fit_seconds_variant": 0.05033007100000009,
+   "change_acted": false
   },
   {
    "problem": "ring8 stop_loss",
    "paths": 16384,
-   "fit_seconds_default": 1.3731508970000004,
-   "fit_seconds_variant": 1.3492535960000005
+   "fit_seconds_default": 1.2894700360000009,
+   "fit_seconds_variant": 1.3070056260000005,
+   "change_acted": false
   },
   {
    "problem": "complete7 exceedance",
    "paths": 16384,
-   "fit_seconds_default": 8.617856111999998,
-   "fit_seconds_variant": 7.976150785999998
+   "fit_seconds_default": 7.312759372000002,
+   "fit_seconds_variant": 8.171069720999995,
+   "change_acted": false
   },
   {
    "problem": "ring28 exceedance",
    "paths": 16384,
-   "fit_seconds_default": 12.190453887000004,
-   "fit_seconds_variant": 5.341210653999994
+   "fit_seconds_default": 10.503885656000008,
+   "fit_seconds_variant": 4.443695133999995,
+   "change_acted": true
   }
  ]
 }

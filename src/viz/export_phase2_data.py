@@ -42,13 +42,26 @@ JOB_IDS = {"m3_job_quantum": 10103, "carec10": 10104, "asia-pacific28": 10105}
 SUITES = ["dense", "scaling", "pools"]
 
 
-def m1_dense_note(sd):
-    """Why the dense part fails (diagnosis in docs/phase2/BENCH.md, "Dense cells"); numbers from the suite file."""
+def m1_dense_note(sd, variants=None):
+    """Why the dense part fails (diagnosis in docs/phase2/BENCH.md, "Dense cells"); numbers from the suite and
+    variant files."""
     rng = sd.get("exceedance_range")
     r = sd.get("twist_paths_per_rdpo_path")
-    return ("On these graphs" + (f" (exceedance probabilities {rng[0]:.1e} to {rng[1]:.1e})" if rng else "")
-            + " RDPO's training does not reach the target level inside the budget" + (f", and in the same CPU time twisting runs {r:.0f} times as many paths (median)" if r else "")
-            + "; see BENCH.md, \"Dense cells\".")
+    txt = ("On these graphs" + (f" (exceedance probabilities {rng[0]:.1e} to {rng[1]:.1e})" if rng else "")
+           + (f" twisting runs {r:.0f} times as many paths as RDPO in the same CPU time (median), and" if r else "")
+           + " RDPO's training either stops short of the target level or overshoots it")
+    best = None
+    for v in variants or []:
+        dv = (v["suites"].get("dense") or {}).get("after", {}).get("rdpo_cold")
+        if dv and dv.get("twist") and (best is None or dv["twist"]["median_ratio"] < best[1]["twist"]["median_ratio"]):
+            best = (v, dv, v["suites"]["dense"]["before"]["rdpo_cold"])
+    if best:
+        v, a, b = best
+        phrase = {"fallback": "warm-start fallback", "overshoot": "overshoot check", "both": "two training changes together"}
+        txt += (f". With the {phrase[v['variant']]} the median gap to twisting falls from {b['twist']['median_ratio']:.0f}x to "
+                f"{a['twist']['median_ratio']:.0f}x" + (f", with {a['twist']['within_2x']} of {a['twist']['cells']} cells within 2x"
+                                                        if a['twist']['within_2x'] else ", still outside 2x in every cell"))
+    return txt + "; see BENCH.md, \"Dense cells\"."
 
 
 def git(*a):
@@ -171,6 +184,11 @@ def m1_variants():
                          "cold_fallback": sum(f["warm_start_fallback"] for f in fi),
                          "budget_cut": sum(1 for c in d["cells"] for x in c["recalibrated"].values() if x),
                          "cold_better": moved("rdpo_cold", -1), "cold_worse": moved("rdpo_cold", 1),
+                         "moved": {m: [moved(m, -1), moved(m, 1)] for m in RDPO_V},
+                         "much_worse": [{"cell": c["cell"], "method": m, "before": c["rel_rmse_before"][m],
+                                         "after": c["rel_rmse_after"][m], "budget_cut": bool(c["recalibrated"].get(m))}
+                                        for c in d["cells"] for m in RDPO_V
+                                        if m in c["rel_rmse_after"] and c["rel_rmse_after"][m] > 1.5 * c["rel_rmse_before"][m]],
                          "rows": [{"cell": c["cell"], "before": c["rel_rmse_before"].get("rdpo_cold"),
                                    "after": c["rel_rmse_after"].get("rdpo_cold"), "twist": c["rel_rmse_before"].get("twist")}
                                   for c in d["cells"]]}
@@ -178,8 +196,8 @@ def m1_variants():
         provs += [provenance(f"phase2/variants/{k}_{v}.json") for k, x in (("per_query", pq), ("throughput", th)) if x]
         out.append({"variant": v, "label": VARIANT_LABEL[v], "what": VARIANT_WHAT[v], "suites": suites,
                     "per_query": pq["summary"] if pq else None,
-                    "fit_seconds": [{"problem": r["problem"], "before": r["fit_seconds_default"], "after": r["fit_seconds_variant"]}
-                                    for r in th["rows"]] if th else None,
+                    "fit_seconds": [{"problem": r["problem"], "before": r["fit_seconds_default"], "after": r["fit_seconds_variant"],
+                                     "acted": r.get("change_acted")} for r in th["rows"]] if th else None,
                     "complete": all(suites.values()) and bool(pq) and bool(th), "provenance": provs})
     return out
 
@@ -432,7 +450,7 @@ def report(o):
         L += ["", f"**Milestone M1.** Benchmark part {'met' if cr['cold'] >= cr['required'] else 'not met'} "
               f"({cr['cold']} of {cr['cells']} against {cr['required']} required). Dense part (within 2x of twisting on the "
               f"dense threshold cells) {'met' if ok else 'not met'}: {dn['within_2x']} of {dn['cells']}."
-              + ("" if ok else " " + m1_dense_note(a["suites"]["dense"]))]
+              + ("" if ok else " " + m1_dense_note(a["suites"]["dense"], a.get("variants")))]
     dg = load("phase2/dense_diagnosis.json")
     if dg:
         med = lambda xs: float(np.median(xs))
@@ -575,7 +593,8 @@ def variants_report(vs):
     L = ["", "### Two training changes for the dense cells, before and after", "",
          "Each change reruns the RDPO columns of every suite with the change switched on, at the published budgets and "
          "seeds, with the baselines' published runs reused (`python -m bench variant`, protocol in `bench/variants.py`). "
-         "Equal time is checked: where the changed RDPO needs more than the cell's time, its budget is cut until it fits.",
+         "Equal time is checked: where the changed RDPO costs more than the published one did, its budget is cut until "
+         "it fits.",
          ""]
     L += [f"* **{v['label']}**: {v['what']}." for v in vs]
 
@@ -590,7 +609,7 @@ def variants_report(vs):
         sd = first["suites"].get(s)
         return key(sd["before"][m]) if sd and sd["before"].get(m) else "-"
     wins4 = lambda o: f"{o['wins_vs_brief4']}/{o['cells_vs_brief4']}"
-    w2 = lambda o: f"{o['twist']['within_2x']}/{o['twist']['cells']} (median {o['twist']['median_ratio']:.2f})" if o["twist"] else "-"
+    w2 = lambda o: f"{o['twist']['within_2x']}/{o['twist']['cells']} (median {o['twist']['median_ratio']:.3g}x)" if o["twist"] else "-"
     allw = lambda o: f"{o['wins_vs_all']}/{o['cells']}"
     rows = [("benchmark", "rdpo_cold", "cold: wins against the best of the brief's four", wins4),
             ("benchmark", "rdpo_amortised", "amortised: wins against the best of the brief's four", wins4),
@@ -613,16 +632,28 @@ def variants_report(vs):
               f"{pb['rdpo_cold']['wins_vs_brief4_before']}/{pb['rdpo_cold']['cells']} | "
               + " | ".join(f"{v['per_query']['rdpo_cold']['wins_vs_brief4_after']}/{v['per_query']['rdpo_cold']['cells']}"
                            if v.get("per_query") else "-" for v in vs) + " |"]
-    L += ["", "What changed in the cold fits (all equal-time suites; a cell counts as better or worse when its relative "
-          "RMSE moved at all, since an unchanged fit reproduces the published estimates exactly):", ""]
+    L += ["", "Where each change acted (all four equal-time suites; a fit the change does not touch reproduces the "
+          "published estimates exactly, so a cell counts as better or worse when its relative RMSE moved at all):", ""]
     for v in vs:
         ss = [x for x in v["suites"].values() if x]
-        fits = sum(x["cold_fits"] for x in ss)
-        L += [f"* {v['label']}: the check fired in {sum(x['cold_tripped'] for x in ss)} and the fallback in "
-              f"{sum(x['cold_fallback'] for x in ss)} of {fits} cold fits; cold RMSE lower in "
-              f"{sum(x['cold_better'] for x in ss)} cells, higher in {sum(x['cold_worse'] for x in ss)}, of "
-              f"{sum(x['cells'] for x in ss)}; budgets cut to keep equal time in {sum(x['budget_cut'] for x in ss)} "
-              f"cell-variant pairs."]
+        fits, n = sum(x["cold_fits"] for x in ss), sum(x["cells"] for x in ss)
+        acted = []
+        if v["variant"] in ("fallback", "both"):
+            acted.append(f"the fallback was used in {sum(x['cold_fallback'] for x in ss)}")
+        if v["variant"] in ("overshoot", "both"):
+            acted.append(f"the check fired in {sum(x['cold_tripped'] for x in ss)}")
+        mv = {m: [sum(x["moved"][m][k] for x in ss) for k in (0, 1)] for m in RDPO_V}
+        worse = [w for x in ss for w in x["much_worse"]]
+        L += [f"* {v['label']}: " + " and ".join(acted) + f" of {fits} fits trained in budget. Relative RMSE lower / "
+              f"higher than published, of {n} cells: trained in budget {mv['rdpo_cold'][0]} / {mv['rdpo_cold'][1]}, "
+              f"reused policy {mv['rdpo_amortised'][0]} / {mv['rdpo_amortised'][1]}, transferred policy "
+              f"{mv['rdpo_transfer'][0]} / {mv['rdpo_transfer'][1]}. Budgets cut to keep equal time: "
+              f"{sum(x['budget_cut'] for x in ss)} columns (policies the change altered that cost more per path)."
+              + ("".join(f" More than 1.5x worse: {w['cell']}, {w['method'].replace('rdpo_', '')}, "
+                         f"{pct(w['before'], 1)} to {pct(w['after'], 1)}" + (" (budget cut)" if w["budget_cut"] else "") + "."
+                         for w in worse))
+              + ("".join(f" Cold fit of {f['problem']} at 16,384 paths: {f['before']:.1f} s to {f['after']:.1f} s."
+                         for f in v.get("fit_seconds") or [] if f.get("acted")))]
     return L
 
 

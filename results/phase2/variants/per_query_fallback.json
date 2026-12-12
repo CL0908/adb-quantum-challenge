@@ -1,0 +1,747 @@
+{
+ "meta": {
+  "machine": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  },
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "versions": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "jax": "0.12.1"
+  },
+  "backend": {
+   "backend": "numpy",
+   "variant": {
+    "fallback_unreached": true
+   }
+  },
+  "commit": "7fe152afaf360b12de7d8d2cb4c1cb6ce48dc0fa+dirty",
+  "load_average_at_write": [
+   2.13427734375,
+   2.4931640625,
+   2.77734375
+  ],
+  "written": "2026-12-12 11:57:49",
+  "suite": "per_query",
+  "variant": "fallback"
+ },
+ "overrides": {
+  "fallback_unreached": true
+ },
+ "summary": {
+  "rdpo_cold": {
+   "wins_vs_brief4_before": 21,
+   "wins_vs_brief4_after": 21,
+   "cells": 25
+  },
+  "rdpo_amortised": {
+   "wins_vs_brief4_before": 24,
+   "wins_vs_brief4_after": 24,
+   "cells": 25
+  }
+ },
+ "cells": [
+  {
+   "cell": "adb-base|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.018594563343459783,
+    "sobol": 0.0019024573823572895,
+    "stratified": 0.007313168870717466,
+    "importance": 0.008699297397933679,
+    "smc": 0.021290713823764504,
+    "rdpo_cold": 0.002678580425742975,
+    "rdpo_amortised": 0.0011051775639886365
+   },
+   "rel_rmse_after": {
+    "mc": 0.018594563343459783,
+    "sobol": 0.0019024573823572895,
+    "stratified": 0.007313168870717466,
+    "importance": 0.008699297397933679,
+    "smc": 0.021290713823764504,
+    "rdpo_cold": 0.002678580425742975,
+    "rdpo_amortised": 0.0011051775639886365
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.04353440700000005,
+    "rdpo_amortised": 0.01414897550000005
+   }
+  },
+  {
+   "cell": "adb-base|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.036872028394825195,
+    "sobol": 0.020590183006151577,
+    "stratified": 0.02169933000057888,
+    "importance": 0.021121147518050103,
+    "smc": 0.022504701904360856,
+    "rdpo_cold": 0.0037104461696710663,
+    "rdpo_amortised": 0.0021208807743566434
+   },
+   "rel_rmse_after": {
+    "mc": 0.036872028394825195,
+    "sobol": 0.020590183006151577,
+    "stratified": 0.02169933000057888,
+    "importance": 0.021121147518050103,
+    "smc": 0.022504701904360856,
+    "rdpo_cold": 0.0037104461696710663,
+    "rdpo_amortised": 0.0021208807743566434
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.03729236249999979,
+    "rdpo_amortised": 0.013354366499999992
+   }
+  },
+  {
+   "cell": "adb-base|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.06418107128517551,
+    "sobol": 0.04037777518629899,
+    "stratified": 0.040525138547398615,
+    "importance": 0.02460193020544499,
+    "smc": 0.020815751489938906,
+    "twist": 0.020815751489940495,
+    "rdpo_cold": 0.0022841749003877773,
+    "rdpo_amortised": 0.0010128115786104959
+   },
+   "rel_rmse_after": {
+    "mc": 0.06418107128517551,
+    "sobol": 0.04037777518629899,
+    "stratified": 0.040525138547398615,
+    "importance": 0.02460193020544499,
+    "smc": 0.020815751489938906,
+    "twist": 0.020815751489940495,
+    "rdpo_cold": 0.0022841749003877773,
+    "rdpo_amortised": 0.0010128115786104959
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.0516018869999999,
+    "rdpo_amortised": 0.014776099000000098
+   }
+  },
+  {
+   "cell": "adb-base|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.09612924680505713,
+    "sobol": 0.05779262560601958,
+    "stratified": 0.04000435177561567,
+    "importance": 0.034870781165662654,
+    "smc": 0.0136835559219749,
+    "twist": 0.013683555921970948,
+    "rdpo_cold": 0.0024586142425906394,
+    "rdpo_amortised": 0.0008942964894494516
+   },
+   "rel_rmse_after": {
+    "mc": 0.09612924680505713,
+    "sobol": 0.05779262560601958,
+    "stratified": 0.04000435177561567,
+    "importance": 0.034870781165662654,
+    "smc": 0.0136835559219749,
+    "twist": 0.013683555921970948,
+    "rdpo_cold": 0.0024586142425906394,
+    "rdpo_amortised": 0.0008942964894494516
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.0504826184999998,
+    "rdpo_amortised": 0.014966953500000102
+   }
+  },
+  {
+   "cell": "adb-base|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 1.1820830789711456,
+    "sobol": 1.1820830789711456,
+    "stratified": 0.7294309975561039,
+    "importance": 0.3544973857197941,
+    "smc": 0.09940118522155922,
+    "rdpo_cold": 0.006723138911289357,
+    "rdpo_amortised": 0.001471875830495399
+   },
+   "rel_rmse_after": {
+    "mc": 1.1820830789711456,
+    "sobol": 1.1820830789711456,
+    "stratified": 0.7294309975561039,
+    "importance": 0.3544973857197941,
+    "smc": 0.09940118522155922,
+    "rdpo_cold": 0.006723138911289357,
+    "rdpo_amortised": 0.001471875830495399
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.05365660449999998,
+    "rdpo_amortised": 0.013041387499999946
+   }
+  },
+  {
+   "cell": "adb-independent|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.015901078904634904,
+    "sobol": 0.0022314247181401074,
+    "stratified": 0.006330406888077057,
+    "importance": 0.007683959100653636,
+    "smc": 0.012492000730468208,
+    "rdpo_cold": 0.0020825353312906316,
+    "rdpo_amortised": 0.00043085472640822794
+   },
+   "rel_rmse_after": {
+    "mc": 0.015901078904634904,
+    "sobol": 0.0022314247181401074,
+    "stratified": 0.006330406888077057,
+    "importance": 0.007683959100653636,
+    "smc": 0.012492000730468208,
+    "rdpo_cold": 0.0020825353312906316,
+    "rdpo_amortised": 0.00043085472640822794
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.045652169500000284,
+    "rdpo_amortised": 0.015016482000000053
+   }
+  },
+  {
+   "cell": "adb-independent|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.04256048988734643,
+    "sobol": 0.023878626721787102,
+    "stratified": 0.026332001979656895,
+    "importance": 0.023357366668860815,
+    "smc": 0.05356265343854489,
+    "rdpo_cold": 0.003307431670201391,
+    "rdpo_amortised": 0.00037871023924831873
+   },
+   "rel_rmse_after": {
+    "mc": 0.04256048988734643,
+    "sobol": 0.023878626721787102,
+    "stratified": 0.026332001979656895,
+    "importance": 0.023357366668860815,
+    "smc": 0.05356265343854489,
+    "rdpo_cold": 0.003307431670201391,
+    "rdpo_amortised": 0.00037871023924831873
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.04224728400000011,
+    "rdpo_amortised": 0.015203867499999468
+   }
+  },
+  {
+   "cell": "adb-independent|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.11952765239050332,
+    "sobol": 0.05051667006821939,
+    "stratified": 0.04113708893272469,
+    "importance": 0.0294680106834795,
+    "smc": 0.011694892296116841,
+    "twist": 0.011694892296116841,
+    "rdpo_cold": 0.002970664857062975,
+    "rdpo_amortised": 0.0009467041547855731
+   },
+   "rel_rmse_after": {
+    "mc": 0.11952765239050332,
+    "sobol": 0.05051667006821939,
+    "stratified": 0.04113708893272469,
+    "importance": 0.0294680106834795,
+    "smc": 0.011694892296116841,
+    "twist": 0.011694892296116841,
+    "rdpo_cold": 0.002970664857062975,
+    "rdpo_amortised": 0.0009467041547855731
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.04199384999999989,
+    "rdpo_amortised": 0.014635801000000725
+   }
+  },
+  {
+   "cell": "adb-independent|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.13804360367786211,
+    "sobol": 0.11908931940246181,
+    "stratified": 0.07207947957509449,
+    "importance": 0.024309266587491912,
+    "smc": 0.012525124004476937,
+    "twist": 0.012525124004476937,
+    "rdpo_cold": 0.0026177188921785075,
+    "rdpo_amortised": 0.000526651957685618
+   },
+   "rel_rmse_after": {
+    "mc": 0.13804360367786211,
+    "sobol": 0.11908931940246181,
+    "stratified": 0.07207947957509449,
+    "importance": 0.024309266587491912,
+    "smc": 0.012525124004476937,
+    "twist": 0.012525124004476937,
+    "rdpo_cold": 0.0026177188921785075,
+    "rdpo_amortised": 0.000526651957685618
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.043783812500000074,
+    "rdpo_amortised": 0.014844837500000096
+   }
+  },
+  {
+   "cell": "adb-independent|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 1.0,
+    "sobol": 1.0,
+    "stratified": 2.4115193378734525,
+    "importance": 0.8569709082313595,
+    "smc": 0.1732065602181842,
+    "rdpo_cold": 0.001793074504347022,
+    "rdpo_amortised": 0.0005998586783186936
+   },
+   "rel_rmse_after": {
+    "mc": 1.0,
+    "sobol": 1.0,
+    "stratified": 2.4115193378734525,
+    "importance": 0.8569709082313595,
+    "smc": 0.1732065602181842,
+    "rdpo_cold": 0.001793074504347022,
+    "rdpo_amortised": 0.0005998586783186936
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.044288656499999135,
+    "rdpo_amortised": 0.011866585000000818
+   }
+  },
+  {
+   "cell": "adb-common-shock|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.016930109528280876,
+    "sobol": 0.002314468146740129,
+    "stratified": 0.006722704634393981,
+    "importance": 0.006458689235312504,
+    "smc": 0.016080945439930532,
+    "rdpo_cold": 0.0026386541241682922,
+    "rdpo_amortised": 0.0010636592059637023
+   },
+   "rel_rmse_after": {
+    "mc": 0.016930109528280876,
+    "sobol": 0.002314468146740129,
+    "stratified": 0.006722704634393981,
+    "importance": 0.006458689235312504,
+    "smc": 0.016080945439930532,
+    "rdpo_cold": 0.0026386541241682922,
+    "rdpo_amortised": 0.0010636592059637023
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.04365851749999905,
+    "rdpo_amortised": 0.014880311499999799
+   }
+  },
+  {
+   "cell": "adb-common-shock|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.029539699410758114,
+    "sobol": 0.017937094034898314,
+    "stratified": 0.01541386651935635,
+    "importance": 0.0261677296293445,
+    "smc": 0.0341707287637601,
+    "rdpo_cold": 0.0026402977607986816,
+    "rdpo_amortised": 0.0022384385318303065
+   },
+   "rel_rmse_after": {
+    "mc": 0.029539699410758114,
+    "sobol": 0.017937094034898314,
+    "stratified": 0.01541386651935635,
+    "importance": 0.0261677296293445,
+    "smc": 0.0341707287637601,
+    "rdpo_cold": 0.0026402977607986816,
+    "rdpo_amortised": 0.0022384385318303065
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.03596732199999941,
+    "rdpo_amortised": 0.014322116999998968
+   }
+  },
+  {
+   "cell": "adb-common-shock|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.05058713095948713,
+    "sobol": 0.0272667239781078,
+    "stratified": 0.0368181932066075,
+    "importance": 0.031304063345298,
+    "smc": 0.016081230535016547,
+    "twist": 0.01608123053503333,
+    "rdpo_cold": 0.002526820212887057,
+    "rdpo_amortised": 0.000848788997353322
+   },
+   "rel_rmse_after": {
+    "mc": 0.05058713095948713,
+    "sobol": 0.0272667239781078,
+    "stratified": 0.0368181932066075,
+    "importance": 0.031304063345298,
+    "smc": 0.016081230535016547,
+    "twist": 0.01608123053503333,
+    "rdpo_cold": 0.002526820212887057,
+    "rdpo_amortised": 0.000848788997353322
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.048527054000000014,
+    "rdpo_amortised": 0.014052847500000354
+   }
+  },
+  {
+   "cell": "adb-common-shock|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.0901420060679606,
+    "sobol": 0.03193013877880162,
+    "stratified": 0.035393987515191294,
+    "importance": 0.022560472565371737,
+    "smc": 0.011176935238175435,
+    "twist": 0.01117693523826528,
+    "rdpo_cold": 0.0019432065945816349,
+    "rdpo_amortised": 0.0012310654733549808
+   },
+   "rel_rmse_after": {
+    "mc": 0.0901420060679606,
+    "sobol": 0.03193013877880162,
+    "stratified": 0.035393987515191294,
+    "importance": 0.022560472565371737,
+    "smc": 0.011176935238175435,
+    "twist": 0.01117693523826528,
+    "rdpo_cold": 0.0019432065945816349,
+    "rdpo_amortised": 0.0012310654733549808
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.05120485949999942,
+    "rdpo_amortised": 0.014228144500000539
+   }
+  },
+  {
+   "cell": "adb-common-shock|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 1.2509781268944151,
+    "sobol": 1.5648310044421256,
+    "stratified": 0.7525644942634551,
+    "importance": 0.18772066337229032,
+    "smc": 0.07808767059480529,
+    "rdpo_cold": 0.019889871497472917,
+    "rdpo_amortised": 0.0020204787440875546
+   },
+   "rel_rmse_after": {
+    "mc": 1.2509781268944151,
+    "sobol": 1.5648310044421256,
+    "stratified": 0.7525644942634551,
+    "importance": 0.18772066337229032,
+    "smc": 0.07808767059480529,
+    "rdpo_cold": 0.019889871497472917,
+    "rdpo_amortised": 0.0020204787440875546
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.05494589050000087,
+    "rdpo_amortised": 0.013099910499999368
+   }
+  },
+  {
+   "cell": "adb-rain-stress|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.01323223836338796,
+    "sobol": 0.001923215053537571,
+    "stratified": 0.0043472872093026065,
+    "importance": 0.0077909911295691745,
+    "smc": 0.014262003976188667,
+    "rdpo_cold": 0.0027522426399230206,
+    "rdpo_amortised": 0.0014154949092232791
+   },
+   "rel_rmse_after": {
+    "mc": 0.01323223836338796,
+    "sobol": 0.001923215053537571,
+    "stratified": 0.0043472872093026065,
+    "importance": 0.0077909911295691745,
+    "smc": 0.014262003976188667,
+    "rdpo_cold": 0.0027522426399230206,
+    "rdpo_amortised": 0.0014154949092232791
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.043281048000000766,
+    "rdpo_amortised": 0.015450874500000822
+   }
+  },
+  {
+   "cell": "adb-rain-stress|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.029257847353361163,
+    "sobol": 0.014156683760469477,
+    "stratified": 0.016037790399747107,
+    "importance": 0.02287513581192552,
+    "smc": 0.036424661694993206,
+    "rdpo_cold": 0.003967446454339319,
+    "rdpo_amortised": 0.0015572385026371134
+   },
+   "rel_rmse_after": {
+    "mc": 0.029257847353361163,
+    "sobol": 0.014156683760469477,
+    "stratified": 0.016037790399747107,
+    "importance": 0.02287513581192552,
+    "smc": 0.036424661694993206,
+    "rdpo_cold": 0.003967446454339319,
+    "rdpo_amortised": 0.0015572385026371134
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.03912945249999922,
+    "rdpo_amortised": 0.015173120500000081
+   }
+  },
+  {
+   "cell": "adb-rain-stress|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.06565737338186724,
+    "sobol": 0.04951197694044669,
+    "stratified": 0.04872031235267365,
+    "importance": 0.03167164892473614,
+    "smc": 0.021033135816883347,
+    "twist": 0.021033135816880207,
+    "rdpo_cold": 0.0015538614897327796,
+    "rdpo_amortised": 0.0010260471665287532
+   },
+   "rel_rmse_after": {
+    "mc": 0.06565737338186724,
+    "sobol": 0.04951197694044669,
+    "stratified": 0.04872031235267365,
+    "importance": 0.03167164892473614,
+    "smc": 0.021033135816883347,
+    "twist": 0.021033135816880207,
+    "rdpo_cold": 0.0015538614897327796,
+    "rdpo_amortised": 0.0010260471665287532
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.051300318999999206,
+    "rdpo_amortised": 0.015410377000000253
+   }
+  },
+  {
+   "cell": "adb-rain-stress|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.07494841175440181,
+    "sobol": 0.04367049763836366,
+    "stratified": 0.044724208073211945,
+    "importance": 0.027880428319333874,
+    "smc": 0.01753963331452632,
+    "twist": 0.017539633314521224,
+    "rdpo_cold": 0.0025343845334665277,
+    "rdpo_amortised": 0.00110050628262168
+   },
+   "rel_rmse_after": {
+    "mc": 0.07494841175440181,
+    "sobol": 0.04367049763836366,
+    "stratified": 0.044724208073211945,
+    "importance": 0.027880428319333874,
+    "smc": 0.01753963331452632,
+    "twist": 0.017539633314521224,
+    "rdpo_cold": 0.0025343845334665277,
+    "rdpo_amortised": 0.00110050628262168
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.053618188999999816,
+    "rdpo_amortised": 0.01511685799999718
+   }
+  },
+  {
+   "cell": "adb-rain-stress|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.8528697678919859,
+    "sobol": 1.3246610983258436,
+    "stratified": 0.5853942281427861,
+    "importance": 0.16051860120062333,
+    "smc": 0.0690268680310378,
+    "rdpo_cold": 0.006066885047969462,
+    "rdpo_amortised": 0.002251694640907764
+   },
+   "rel_rmse_after": {
+    "mc": 0.8528697678919859,
+    "sobol": 1.3246610983258436,
+    "stratified": 0.5853942281427861,
+    "importance": 0.16051860120062333,
+    "smc": 0.0690268680310378,
+    "rdpo_cold": 0.006066885047969462,
+    "rdpo_amortised": 0.002251694640907764
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.05823967449999934,
+    "rdpo_amortised": 0.01293422150000012
+   }
+  },
+  {
+   "cell": "adb-rain-cover|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.011664184683760863,
+    "sobol": 0.0019998557104765587,
+    "stratified": 0.0037454520007138897,
+    "importance": 0.008790123302066855,
+    "smc": 0.012081815355799334,
+    "rdpo_cold": 0.00288427166853075,
+    "rdpo_amortised": 0.003898619091890302
+   },
+   "rel_rmse_after": {
+    "mc": 0.011664184683760863,
+    "sobol": 0.0019998557104765587,
+    "stratified": 0.0037454520007138897,
+    "importance": 0.008790123302066855,
+    "smc": 0.012081815355799334,
+    "rdpo_cold": 0.00288427166853075,
+    "rdpo_amortised": 0.003898619091890302
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.043031939500000504,
+    "rdpo_amortised": 0.014753831500000203
+   }
+  },
+  {
+   "cell": "adb-rain-cover|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.04166800751475797,
+    "sobol": 0.018479885620161868,
+    "stratified": 0.016628304992347163,
+    "importance": 0.024178212752278154,
+    "smc": 0.02630823533257061,
+    "rdpo_cold": 0.0036630636600601505,
+    "rdpo_amortised": 0.0020107701740854386
+   },
+   "rel_rmse_after": {
+    "mc": 0.04166800751475797,
+    "sobol": 0.018479885620161868,
+    "stratified": 0.016628304992347163,
+    "importance": 0.024178212752278154,
+    "smc": 0.02630823533257061,
+    "rdpo_cold": 0.0036630636600601505,
+    "rdpo_amortised": 0.0020107701740854386
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.03737819400000042,
+    "rdpo_amortised": 0.014008269500001447
+   }
+  },
+  {
+   "cell": "adb-rain-cover|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.05755760667693483,
+    "sobol": 0.08307897983465364,
+    "stratified": 0.030439250028648064,
+    "importance": 0.032541845347905336,
+    "smc": 0.013509725564816517,
+    "twist": 0.01350972556481435,
+    "rdpo_cold": 0.0031285908873010205,
+    "rdpo_amortised": 0.0016358331541145412
+   },
+   "rel_rmse_after": {
+    "mc": 0.05755760667693483,
+    "sobol": 0.08307897983465364,
+    "stratified": 0.030439250028648064,
+    "importance": 0.032541845347905336,
+    "smc": 0.013509725564816517,
+    "twist": 0.01350972556481435,
+    "rdpo_cold": 0.0031285908873010205,
+    "rdpo_amortised": 0.0016358331541145412
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.05339477199999898,
+    "rdpo_amortised": 0.015550478500001574
+   }
+  },
+  {
+   "cell": "adb-rain-cover|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 0.13773798067519252,
+    "sobol": 0.07271463538609377,
+    "stratified": 0.06890295826369411,
+    "importance": 0.024380079950757395,
+    "smc": 0.011615302981207576,
+    "twist": 0.01161530298120325,
+    "rdpo_cold": 0.0023781955766396497,
+    "rdpo_amortised": 0.0011085534695428711
+   },
+   "rel_rmse_after": {
+    "mc": 0.13773798067519252,
+    "sobol": 0.07271463538609377,
+    "stratified": 0.06890295826369411,
+    "importance": 0.024380079950757395,
+    "smc": 0.011615302981207576,
+    "twist": 0.01161530298120325,
+    "rdpo_cold": 0.0023781955766396497,
+    "rdpo_amortised": 0.0011085534695428711
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.051848062999999556,
+    "rdpo_amortised": 0.014806336999999559
+   }
+  },
+  {
+   "cell": "adb-rain-cover|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "rel_rmse_before": {
+    "mc": 1.9319989995826636,
+    "sobol": 1.3616807867423604,
+    "stratified": 0.6935081656001387,
+    "importance": 0.2097815465760957,
+    "smc": 0.07012315555327943,
+    "rdpo_cold": 0.002654458573639769,
+    "rdpo_amortised": 0.0012028541124282266
+   },
+   "rel_rmse_after": {
+    "mc": 1.9319989995826636,
+    "sobol": 1.3616807867423604,
+    "stratified": 0.6935081656001387,
+    "importance": 0.2097815465760957,
+    "smc": 0.07012315555327943,
+    "rdpo_cold": 0.002654458573639769,
+    "rdpo_amortised": 0.0012028541124282266
+   },
+   "seconds_per_query_after": {
+    "rdpo_cold": 0.05435086449999993,
+    "rdpo_amortised": 0.013840117499997362
+   }
+  }
+ ]
+}

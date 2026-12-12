@@ -1,0 +1,75 @@
+{
+ "meta": {
+  "machine": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  },
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "versions": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "jax": "0.12.1"
+  },
+  "backend": {
+   "backend": "numpy",
+   "variant": {
+    "fallback_unreached": true
+   }
+  },
+  "commit": "7fe152afaf360b12de7d8d2cb4c1cb6ce48dc0fa+dirty",
+  "load_average_at_write": [
+   2.2333984375,
+   2.2734375,
+   2.572265625
+  ],
+  "written": "2026-12-12 12:02:55",
+  "suite": "throughput",
+  "variant": "fallback"
+ },
+ "overrides": {
+  "fallback_unreached": true
+ },
+ "rows": [
+  {
+   "problem": "adb-base joint_exhaustion",
+   "paths": 16384,
+   "fit_seconds_default": 0.05725619399999993,
+   "fit_seconds_variant": 0.05705339000000009,
+   "change_acted": false
+  },
+  {
+   "problem": "adb-base exceedance",
+   "paths": 16384,
+   "fit_seconds_default": 0.051747013000000175,
+   "fit_seconds_variant": 0.05143179000000009,
+   "change_acted": false
+  },
+  {
+   "problem": "ring8 stop_loss",
+   "paths": 16384,
+   "fit_seconds_default": 1.5137926369999999,
+   "fit_seconds_variant": 1.3358194139999995,
+   "change_acted": false
+  },
+  {
+   "problem": "complete7 exceedance",
+   "paths": 16384,
+   "fit_seconds_default": 8.377957217000002,
+   "fit_seconds_variant": 8.087431092000003,
+   "change_acted": false
+  },
+  {
+   "problem": "ring28 exceedance",
+   "paths": 16384,
+   "fit_seconds_default": 11.400279902999998,
+   "fit_seconds_variant": 10.542788970000004,
+   "change_acted": false
+  }
+ ]
+}
