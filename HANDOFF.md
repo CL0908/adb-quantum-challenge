@@ -1,5 +1,31 @@
 # HANDOFF: state of the project (for a new Claude Code session)
 
+## Phase 2 status (12 Dec 2026, Deep Development: 2 Dec 2026 – 22 Jan 2027, pitch 25 Jan 2027)
+
+Start with **`docs/phase2/REPORT.md`** (generated, every number read from `results/phase2/*.json` by
+`PYTHONPATH=. python -m src.viz.export_phase2_data`, which also writes the site's `frontend/public/data/phase2.json`).
+The milestones M1–M4 are defined in `docs/phase2/ARCHITECTURE.md`; the live page is `/phase2/` on the site.
+
+| Objective | Where | State |
+|---|---|---|
+| M1 benchmark, equal CPU time | `bench/`, `docs/phase2/BENCH.md`, `results/phase2/bench_*.json` | benchmark suite met (with the `ce_ess` refit rule in `src/rdpo/train.py`); dense, scaling, pools, per-query and throughput suites were running on 12 Dec: when their `results/phase2/bench_{suite}_numpy.json` exist, run `python -m bench.table docs/phase2/BENCH.md` and the exporter, rebuild the site and commit (the raw `results/raw/phase2_*_numpy_*.jsonl` too) |
+| M2 dependence at trigger level | `jointtail/data/`, `docs/phase2/DATA.md`, `results/phase2/dependence_*.json` | met |
+| M3 Platform and hardware | `solver/` (QCentroid solver 0.3.0: two-country engine, guarded quantum stage emulated on CPU, n-country inputs through the vendored `jointtail`), `docs/phase2/SOLVER.md`, `results/phase2/platform/`, `quantum_stage.json`, `solver_regional.json` | partly met: Platform job 10102 ran solver 0.2.5; **solver 0.3.0 is not yet redeployed** (steps in `docs/phase2/SOLVER.md`, "Updating the deployed solver"); no GPU run yet (the jax backend has only run on CPU) |
+| M4 three ADB questions | `python -m jointtail adb-questions`, `results/phase2/adb_questions.json` | met |
+
+Library: `jointtail/` (router, exact junction solver, pair reduction, sampling, decisions; `docs/phase2/JOINTTAIL.md`).
+Tests: `OMP_NUM_THREADS=1 python -m pytest -q tests/` (Phase 2 tests in `tests/phase2/`).
+Site: React/Vite in `frontend/` (pages: home, solution, dashboard, phase2), built into `web/` with `cd frontend && npm run build`;
+Vercel deploys `web/` from `main`. Platform runs use the Platform's library versions; a matching local venv is the way to time them.
+
+Next steps: redeploy solver 0.3.0 and run `adb-base` (quantum stage) plus the custom inputs
+`solver/datasets/jointtail-v1-carec10.json` and `jointtail-v1-asia-pacific28.json` on the Platform; finish the M1 suites;
+a GPU run of `bench` if Phase 2 credits give one (commands in `docs/phase2/BENCH.md`); the pitch deck.
+
+---
+
+# Phase 1 record (kept for reference)
+
 **New team member: start with `TEAMMATE.md`** (to-do list before the 22 Nov deadline).
 
 **Status 18 Nov 2026: two-person team (Tan Chun Loong, Xu Zi Yu); team text, cover and slides updated; final pass done; remaining items are in `TEAMMATE.md` (final checklist for Ziyu).** Earlier status 17 Nov 2026: Main proposal rewritten around the brief's five Phase 1 deliverables (`docs/paper/short.md`, ~12 pages) and the annex aligned (`proposal.md`, ~58 pages). New since 10 Nov: equal wall-clock audit (`results/equal_time.json`: at equal CPU time RDPO keeps 5/25 benchmark cells and 4/9 pool cells, the joint-exhaustion ones), method v3 negative result (`results/rdpo_v3_equal_time.json`: a learned product-form tilt and an automatic selector only tie twisting), exploratory cutset conditioning (`src/tensor/cutset.py`, unfinished). Portal package: `python -m src.viz.package_submission --cv ...` (organisers want a PDF proposal, a GitHub URL and a CV PDF). The repository is currently private (the visibility change was blocked); it must be made public before submitting.
