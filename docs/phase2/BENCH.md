@@ -231,13 +231,24 @@ Phase 1 (`results/equal_time.json`, FastPolicy engine, CPU time): RDPO kept 5/25
 ### Speed of the backends (one thread, CPU time)
 
 <!-- BEGIN:throughput -->
-(not run)
+| problem | K | rollout paths/s numpy-fast | numpy (grouped) | jax (CPU) | cold fit s (16384 paths) numpy-fast | numpy | jax |
+|---|---|---|---|---|---|---|---|
+| adb-base joint_exhaustion | 6 | 4.03e+05 | 2.88e+06 | 1.24e+06 | 0.0749 | 0.0516 | 0.0682 |
+| adb-base exceedance | 6 | 4.63e+05 | 2.86e+06 | 1.19e+06 | 0.0695 | 0.0482 | 0.0632 |
+| ring8 stop_loss | 32 | 6.09e+04 | 2.32e+05 | 2.1e+05 | 1.31 | 1.31 | 1.31 |
+| complete7 exceedance | 56 | 1.45e+04 | 7.82e+04 | 7.79e+04 | 9 | 7.2 | 6.12 |
+| ring28 exceedance | 112 | 1.53e+04 | 3.97e+04 | 3.6e+04 | 11.1 | 10.1 | 14.6 |
 <!-- END:throughput -->
 
 ### Per query at equal paths, and what a query costs (cold / warm / amortised)
 
 <!-- BEGIN:per_query_numpy -->
-(not run)
+| variant | wins vs brief's four (equal paths) | median (best baseline RMSE / RDPO RMSE) |
+|---|---|---|
+| rdpo_cold | 21/25 | 5.55 |
+| rdpo_amortised | 24/25 | 12.35 |
+
+Median seconds per query over the 25 cells (CPU time, numpy): cold (train + estimate) 0.0483 s, warm (cached policy) 0.0148 s, training once 0.0486 s; amortised over Q = 1: 0.063 s, 10: 0.0193 s, 100: 0.0153 s.
 <!-- END:per_query_numpy -->
 
 ## How to read it
@@ -265,8 +276,14 @@ The counts, the comparison with exponential twisting and the before/after figure
   amortised count is slightly lower than before, and both versions are reported.
 * **The jax table** was run before the refit rule, on CPU, and is kept as a record of the backend's agreement; it is not
   used for the milestone. No GPU run has been made yet (see below).
-* **Dense, scaling, pools, throughput and per-query** sections read "(not run)" until those suites finish; the same
-  command fills them.
+* **Per query at equal paths** is the Phase 1 protocol (every method gets the same number of paths, training
+  included): there RDPO wins most cells, and a cached policy nearly all. The distance between that table and the
+  equal-time one is the cost of training and of RDPO's slower paths; the per-query line prices a query cold, warm
+  and amortised over many queries on the same portfolio.
+* **Speed of the backends.** The grouped numpy engine is the fastest CPU rollout on every problem; the jax backend on a
+  CPU is slower than it, so its value depends on an accelerator, which has not been run (see below). Cold fits on the
+  larger pools take several times the 2 s budget of the dense and scaling suites, which is why RDPO trained in budget
+  cannot keep up there.
 
 ### Pool-size scaling
 

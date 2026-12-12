@@ -1,0 +1,972 @@
+{
+ "meta": {
+  "machine": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  },
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "versions": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "jax": "0.12.1"
+  },
+  "backend": {
+   "backend": "numpy",
+   "engine": "grouped",
+   "device": "cpu",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "python": "3.13.18"
+  },
+  "commit": "fdb5cb0f741fbc22018da0d63477e49805d8a53b",
+  "load_average_at_write": [
+   1.3232421875,
+   1.51953125,
+   1.6845703125
+  ],
+  "written": "2026-12-12 08:18:02",
+  "suite": "benchmark",
+  "clock": "cpu",
+  "protocol": "equal paths"
+ },
+ "summary": {
+  "rdpo_cold": {
+   "wins_vs_brief4": 21,
+   "cells": 25,
+   "median_ratio_best_baseline_over_rdpo": 5.549247196861209
+  },
+  "rdpo_amortised": {
+   "wins_vs_brief4": 24,
+   "cells": 25,
+   "median_ratio_best_baseline_over_rdpo": 12.353270276674465
+  }
+ },
+ "cells": [
+  {
+   "cell": "adb-base|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "mu": 10063513.34895411,
+   "rel_rmse": {
+    "mc": 0.018594563343459783,
+    "sobol": 0.0019024573823572895,
+    "stratified": 0.007313168870717466,
+    "importance": 0.008699297397933679,
+    "smc": 0.021290713823764504,
+    "rdpo_cold": 0.002678580425742975,
+    "rdpo_amortised": 0.0011051775639886365
+   },
+   "seconds_per_query": {
+    "mc": 0.0013058810000000087,
+    "sobol": 0.002491028999999978,
+    "stratified": 0.0011266389999999848,
+    "importance": 0.002413364500000015,
+    "smc": 0.0016398304999999391,
+    "rdpo_cold": 0.049290232499999864,
+    "rdpo_amortised": 0.015591068500000027
+   },
+   "train_seconds_once": 0.09821107600000001,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.049290232499999864,
+    "warm_seconds": 0.015591068500000027,
+    "train_seconds_once": 0.09821107600000001,
+    "amortised_seconds": {
+     "1": 0.11380214450000004,
+     "10": 0.025412176100000027,
+     "100": 0.01657317926000003
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-base|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "mu": 0.04413776873084355,
+   "rel_rmse": {
+    "mc": 0.036872028394825195,
+    "sobol": 0.020590183006151577,
+    "stratified": 0.02169933000057888,
+    "importance": 0.021121147518050103,
+    "smc": 0.022504701904360856,
+    "rdpo_cold": 0.0037104461696710663,
+    "rdpo_amortised": 0.0021208807743566434
+   },
+   "seconds_per_query": {
+    "mc": 0.0008527154999999897,
+    "sobol": 0.0023948939999998142,
+    "stratified": 0.0010528770000000076,
+    "importance": 0.0022513989999999318,
+    "smc": 0.00669387900000018,
+    "rdpo_cold": 0.03969878249999992,
+    "rdpo_amortised": 0.014989806999999855
+   },
+   "train_seconds_once": 0.03950524700000013,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.03969878249999992,
+    "warm_seconds": 0.014989806999999855,
+    "train_seconds_once": 0.03950524700000013,
+    "amortised_seconds": {
+     "1": 0.05449505399999999,
+     "10": 0.01894033169999987,
+     "100": 0.015384859469999856
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-base|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "mu": 0.012046720907534038,
+   "rel_rmse": {
+    "mc": 0.06418107128517551,
+    "sobol": 0.04037777518629899,
+    "stratified": 0.040525138547398615,
+    "importance": 0.02460193020544499,
+    "smc": 0.020815751489938906,
+    "twist": 0.020815751489940495,
+    "rdpo_cold": 0.0022841749003877773,
+    "rdpo_amortised": 0.0010128115786104959
+   },
+   "seconds_per_query": {
+    "mc": 0.0008145845000000485,
+    "sobol": 0.0022679580000002364,
+    "stratified": 0.0010101340000001624,
+    "importance": 0.0021751039999999833,
+    "smc": 0.006433394000000092,
+    "twist": 0.00220163750000002,
+    "rdpo_cold": 0.049195365000000546,
+    "rdpo_amortised": 0.014770177000000384
+   },
+   "train_seconds_once": 0.04835343300000039,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.049195365000000546,
+    "warm_seconds": 0.014770177000000384,
+    "train_seconds_once": 0.04835343300000039,
+    "amortised_seconds": {
+     "1": 0.06312361000000077,
+     "10": 0.01960552030000042,
+     "100": 0.015253711330000388
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-base|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "mu": 282354.698566141,
+   "rel_rmse": {
+    "mc": 0.09612924680505713,
+    "sobol": 0.05779262560601958,
+    "stratified": 0.04000435177561567,
+    "importance": 0.034870781165662654,
+    "smc": 0.0136835559219749,
+    "twist": 0.013683555921970948,
+    "rdpo_cold": 0.0024586142425906394,
+    "rdpo_amortised": 0.0008942964894494516
+   },
+   "seconds_per_query": {
+    "mc": 0.0008446140000000213,
+    "sobol": 0.0023290860000000357,
+    "stratified": 0.0010589784999996965,
+    "importance": 0.0022653565000005926,
+    "smc": 0.0063121370000001065,
+    "twist": 0.0022248314999999685,
+    "rdpo_cold": 0.0496859409999999,
+    "rdpo_amortised": 0.014388690000000093
+   },
+   "train_seconds_once": 0.05087615699999937,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.0496859409999999,
+    "warm_seconds": 0.014388690000000093,
+    "train_seconds_once": 0.05087615699999937,
+    "amortised_seconds": {
+     "1": 0.06526484699999946,
+     "10": 0.01947630570000003,
+     "100": 0.014897451570000086
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-base|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "mu": 3.163304630917903e-05,
+   "rel_rmse": {
+    "mc": 1.1820830789711456,
+    "sobol": 1.1820830789711456,
+    "stratified": 0.7294309975561039,
+    "importance": 0.3544973857197941,
+    "smc": 0.09940118522155922,
+    "rdpo_cold": 0.006723138911289357,
+    "rdpo_amortised": 0.001471875830495399
+   },
+   "seconds_per_query": {
+    "mc": 0.0008460439999997682,
+    "sobol": 0.0023310210000002662,
+    "stratified": 0.0010028485000002085,
+    "importance": 0.0021655474999997537,
+    "smc": 0.006188310499999794,
+    "rdpo_cold": 0.055021594000000285,
+    "rdpo_amortised": 0.013362828500000035
+   },
+   "train_seconds_once": 0.05792418099999974,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.055021594000000285,
+    "warm_seconds": 0.013362828500000035,
+    "train_seconds_once": 0.05792418099999974,
+    "amortised_seconds": {
+     "1": 0.07128700949999978,
+     "10": 0.01915524660000001,
+     "100": 0.013942070310000032
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-independent|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "mu": 10063513.348954108,
+   "rel_rmse": {
+    "mc": 0.015901078904634904,
+    "sobol": 0.0022314247181401074,
+    "stratified": 0.006330406888077057,
+    "importance": 0.007683959100653636,
+    "smc": 0.012492000730468208,
+    "rdpo_cold": 0.0020825353312906316,
+    "rdpo_amortised": 0.00043085472640822794
+   },
+   "seconds_per_query": {
+    "mc": 0.000864298500000249,
+    "sobol": 0.0023480785000002946,
+    "stratified": 0.0010365989999994163,
+    "importance": 0.002222647499999564,
+    "smc": 0.001561725999999819,
+    "rdpo_cold": 0.04449104950000038,
+    "rdpo_amortised": 0.014859329499999241
+   },
+   "train_seconds_once": 0.04693030199999981,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04449104950000038,
+    "warm_seconds": 0.014859329499999241,
+    "train_seconds_once": 0.04693030199999981,
+    "amortised_seconds": {
+     "1": 0.061789631499999054,
+     "10": 0.019552359699999224,
+     "100": 0.01532863251999924
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-independent|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "mu": 0.027156372630856768,
+   "rel_rmse": {
+    "mc": 0.04256048988734643,
+    "sobol": 0.023878626721787102,
+    "stratified": 0.026332001979656895,
+    "importance": 0.023357366668860815,
+    "smc": 0.05356265343854489,
+    "rdpo_cold": 0.003307431670201391,
+    "rdpo_amortised": 0.00037871023924831873
+   },
+   "seconds_per_query": {
+    "mc": 0.0008270749999992333,
+    "sobol": 0.00232628849999994,
+    "stratified": 0.0009991689999999664,
+    "importance": 0.0021409669999998826,
+    "smc": 0.005515343999999089,
+    "rdpo_cold": 0.04169052850000021,
+    "rdpo_amortised": 0.015066743000000216
+   },
+   "train_seconds_once": 0.042654259999999056,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04169052850000021,
+    "warm_seconds": 0.015066743000000216,
+    "train_seconds_once": 0.042654259999999056,
+    "amortised_seconds": {
+     "1": 0.05772100299999927,
+     "10": 0.01933216900000012,
+     "100": 0.015493285600000207
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-independent|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "mu": 0.007185934925690393,
+   "rel_rmse": {
+    "mc": 0.11952765239050332,
+    "sobol": 0.05051667006821939,
+    "stratified": 0.04113708893272469,
+    "importance": 0.0294680106834795,
+    "smc": 0.011694892296116841,
+    "twist": 0.011694892296116841,
+    "rdpo_cold": 0.002970664857062975,
+    "rdpo_amortised": 0.0009467041547855731
+   },
+   "seconds_per_query": {
+    "mc": 0.0007978209999999208,
+    "sobol": 0.0023134064999998927,
+    "stratified": 0.001040719999999773,
+    "importance": 0.0021556205000008433,
+    "smc": 0.005502719999999961,
+    "twist": 0.002051052499999706,
+    "rdpo_cold": 0.04268710400000053,
+    "rdpo_amortised": 0.015669566499998844
+   },
+   "train_seconds_once": 0.03558997000000019,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04268710400000053,
+    "warm_seconds": 0.015669566499998844,
+    "train_seconds_once": 0.03558997000000019,
+    "amortised_seconds": {
+     "1": 0.05125953649999904,
+     "10": 0.019228563499998862,
+     "100": 0.016025466199998846
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-independent|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "mu": 171266.4454338066,
+   "rel_rmse": {
+    "mc": 0.13804360367786211,
+    "sobol": 0.11908931940246181,
+    "stratified": 0.07207947957509449,
+    "importance": 0.024309266587491912,
+    "smc": 0.012525124004476937,
+    "twist": 0.012525124004476937,
+    "rdpo_cold": 0.0026177188921785075,
+    "rdpo_amortised": 0.000526651957685618
+   },
+   "seconds_per_query": {
+    "mc": 0.0008812085000009517,
+    "sobol": 0.0024299425000000596,
+    "stratified": 0.0010529859999994784,
+    "importance": 0.002307339500000616,
+    "smc": 0.005699598999999722,
+    "twist": 0.002223558499999889,
+    "rdpo_cold": 0.043855445999999354,
+    "rdpo_amortised": 0.01559555049999961
+   },
+   "train_seconds_once": 0.039844409000000525,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.043855445999999354,
+    "warm_seconds": 0.01559555049999961,
+    "train_seconds_once": 0.039844409000000525,
+    "amortised_seconds": {
+     "1": 0.055439959500000136,
+     "10": 0.019579991399999663,
+     "100": 0.015993994589999616
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-independent|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "mu": 3.9239179307530354e-06,
+   "rel_rmse": {
+    "mc": 1.0,
+    "sobol": 1.0,
+    "stratified": 2.4115193378734525,
+    "importance": 0.8569709082313595,
+    "smc": 0.1732065602181842,
+    "rdpo_cold": 0.001793074504347022,
+    "rdpo_amortised": 0.0005998586783186936
+   },
+   "seconds_per_query": {
+    "mc": 0.0008940654999998188,
+    "sobol": 0.002410033000000311,
+    "stratified": 0.0010664220000000668,
+    "importance": 0.0023367734999997225,
+    "smc": 0.005862598000000219,
+    "rdpo_cold": 0.043073852000000024,
+    "rdpo_amortised": 0.012539115500000086
+   },
+   "train_seconds_once": 0.05047372099999947,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.043073852000000024,
+    "warm_seconds": 0.012539115500000086,
+    "train_seconds_once": 0.05047372099999947,
+    "amortised_seconds": {
+     "1": 0.06301283649999956,
+     "10": 0.017586487600000034,
+     "100": 0.013043852710000081
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-common-shock|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "mu": 10063513.348954108,
+   "rel_rmse": {
+    "mc": 0.016930109528280876,
+    "sobol": 0.002314468146740129,
+    "stratified": 0.006722704634393981,
+    "importance": 0.006458689235312504,
+    "smc": 0.016080945439930532,
+    "rdpo_cold": 0.0026386541241682922,
+    "rdpo_amortised": 0.0010636592059637023
+   },
+   "seconds_per_query": {
+    "mc": 0.0008696334999998001,
+    "sobol": 0.002385252499999879,
+    "stratified": 0.0010873404999998115,
+    "importance": 0.002354812000000095,
+    "smc": 0.0016836459999991504,
+    "rdpo_cold": 0.04901379499999958,
+    "rdpo_amortised": 0.015802344999999107
+   },
+   "train_seconds_once": 0.05204728300000028,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04901379499999958,
+    "warm_seconds": 0.015802344999999107,
+    "train_seconds_once": 0.05204728300000028,
+    "amortised_seconds": {
+     "1": 0.06784962799999938,
+     "10": 0.021007073299999134,
+     "100": 0.01632281782999911
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-common-shock|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "mu": 0.05052567031293324,
+   "rel_rmse": {
+    "mc": 0.029539699410758114,
+    "sobol": 0.017937094034898314,
+    "stratified": 0.01541386651935635,
+    "importance": 0.0261677296293445,
+    "smc": 0.0341707287637601,
+    "rdpo_cold": 0.0026402977607986816,
+    "rdpo_amortised": 0.0022384385318303065
+   },
+   "seconds_per_query": {
+    "mc": 0.0008546559999995651,
+    "sobol": 0.0023693455000000085,
+    "stratified": 0.0010708030000001756,
+    "importance": 0.0023314000000000945,
+    "smc": 0.006575539500000005,
+    "rdpo_cold": 0.03839944350000035,
+    "rdpo_amortised": 0.015643231499998578
+   },
+   "train_seconds_once": 0.03966567099999985,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.03839944350000035,
+    "warm_seconds": 0.015643231499998578,
+    "train_seconds_once": 0.03966567099999985,
+    "amortised_seconds": {
+     "1": 0.055308902499998425,
+     "10": 0.019609798599998562,
+     "100": 0.016039888209998576
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-common-shock|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "mu": 0.016066409986690622,
+   "rel_rmse": {
+    "mc": 0.05058713095948713,
+    "sobol": 0.0272667239781078,
+    "stratified": 0.0368181932066075,
+    "importance": 0.031304063345298,
+    "smc": 0.016081230535016547,
+    "twist": 0.01608123053503333,
+    "rdpo_cold": 0.002526820212887057,
+    "rdpo_amortised": 0.000848788997353322
+   },
+   "seconds_per_query": {
+    "mc": 0.0008732775000002135,
+    "sobol": 0.002356458999999589,
+    "stratified": 0.0010975984999994637,
+    "importance": 0.0029022585000006984,
+    "smc": 0.0065605309999998696,
+    "twist": 0.0022336804999980586,
+    "rdpo_cold": 0.050678180000002016,
+    "rdpo_amortised": 0.01560960149999957
+   },
+   "train_seconds_once": 0.051387892999997575,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.050678180000002016,
+    "warm_seconds": 0.01560960149999957,
+    "train_seconds_once": 0.051387892999997575,
+    "amortised_seconds": {
+     "1": 0.06699749449999715,
+     "10": 0.02074839079999933,
+     "100": 0.016123480429999545
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-common-shock|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "mu": 385043.3702234681,
+   "rel_rmse": {
+    "mc": 0.0901420060679606,
+    "sobol": 0.03193013877880162,
+    "stratified": 0.035393987515191294,
+    "importance": 0.022560472565371737,
+    "smc": 0.011176935238175435,
+    "twist": 0.01117693523826528,
+    "rdpo_cold": 0.0019432065945816349,
+    "rdpo_amortised": 0.0012310654733549808
+   },
+   "seconds_per_query": {
+    "mc": 0.0008681480000003461,
+    "sobol": 0.0023636544999998677,
+    "stratified": 0.001114676999998565,
+    "importance": 0.002384950999999802,
+    "smc": 0.006696369000000146,
+    "twist": 0.002332181499999919,
+    "rdpo_cold": 0.05254097949999981,
+    "rdpo_amortised": 0.01556740949999913
+   },
+   "train_seconds_once": 0.05418778499999988,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.05254097949999981,
+    "warm_seconds": 0.01556740949999913,
+    "train_seconds_once": 0.05418778499999988,
+    "amortised_seconds": {
+     "1": 0.06975519449999901,
+     "10": 0.020986187999999118,
+     "100": 0.016109287349999127
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-common-shock|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "mu": 4.400154217606936e-05,
+   "rel_rmse": {
+    "mc": 1.2509781268944151,
+    "sobol": 1.5648310044421256,
+    "stratified": 0.7525644942634551,
+    "importance": 0.18772066337229032,
+    "smc": 0.07808767059480529,
+    "rdpo_cold": 0.019889871497472917,
+    "rdpo_amortised": 0.0020204787440875546
+   },
+   "seconds_per_query": {
+    "mc": 0.000872686999999317,
+    "sobol": 0.0023715689999992406,
+    "stratified": 0.0010761805000001345,
+    "importance": 0.0023274470000007597,
+    "smc": 0.006662809000001602,
+    "rdpo_cold": 0.054128508500001615,
+    "rdpo_amortised": 0.013139696499999687
+   },
+   "train_seconds_once": 0.06167387900000065,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.054128508500001615,
+    "warm_seconds": 0.013139696499999687,
+    "train_seconds_once": 0.06167387900000065,
+    "amortised_seconds": {
+     "1": 0.07481357550000034,
+     "10": 0.01930708439999975,
+     "100": 0.013756435289999694
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-stress|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "mu": 11170505.731674107,
+   "rel_rmse": {
+    "mc": 0.01323223836338796,
+    "sobol": 0.001923215053537571,
+    "stratified": 0.0043472872093026065,
+    "importance": 0.0077909911295691745,
+    "smc": 0.014262003976188667,
+    "rdpo_cold": 0.0027522426399230206,
+    "rdpo_amortised": 0.0014154949092232791
+   },
+   "seconds_per_query": {
+    "mc": 0.000896063500000821,
+    "sobol": 0.002413040500000463,
+    "stratified": 0.001015568999999772,
+    "importance": 0.0021643830000019904,
+    "smc": 0.0016137020000002167,
+    "rdpo_cold": 0.04495618299999826,
+    "rdpo_amortised": 0.014952252000000499
+   },
+   "train_seconds_once": 0.049092278999999905,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04495618299999826,
+    "warm_seconds": 0.014952252000000499,
+    "train_seconds_once": 0.049092278999999905,
+    "amortised_seconds": {
+     "1": 0.0640445310000004,
+     "10": 0.01986147990000049,
+     "100": 0.015443174790000498
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-stress|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "mu": 0.07046389659987537,
+   "rel_rmse": {
+    "mc": 0.029257847353361163,
+    "sobol": 0.014156683760469477,
+    "stratified": 0.016037790399747107,
+    "importance": 0.02287513581192552,
+    "smc": 0.036424661694993206,
+    "rdpo_cold": 0.003967446454339319,
+    "rdpo_amortised": 0.0015572385026371134
+   },
+   "seconds_per_query": {
+    "mc": 0.0008707920000006197,
+    "sobol": 0.002365226499998485,
+    "stratified": 0.0010257844999994603,
+    "importance": 0.002215765500000799,
+    "smc": 0.006469286499999782,
+    "rdpo_cold": 0.03700578950000022,
+    "rdpo_amortised": 0.014813510000001529
+   },
+   "train_seconds_once": 0.036868757000000585,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.03700578950000022,
+    "warm_seconds": 0.014813510000001529,
+    "train_seconds_once": 0.036868757000000585,
+    "amortised_seconds": {
+     "1": 0.05168226700000211,
+     "10": 0.018500385700001586,
+     "100": 0.015182197570001534
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-stress|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "mu": 0.013215038883593148,
+   "rel_rmse": {
+    "mc": 0.06565737338186724,
+    "sobol": 0.04951197694044669,
+    "stratified": 0.04872031235267365,
+    "importance": 0.03167164892473614,
+    "smc": 0.021033135816883347,
+    "twist": 0.021033135816880207,
+    "rdpo_cold": 0.0015538614897327796,
+    "rdpo_amortised": 0.0010260471665287532
+   },
+   "seconds_per_query": {
+    "mc": 0.0008829324999997112,
+    "sobol": 0.002368185499999953,
+    "stratified": 0.0010188500000012368,
+    "importance": 0.0022319810000013263,
+    "smc": 0.00641474549999721,
+    "twist": 0.0022600880000016588,
+    "rdpo_cold": 0.04834080300000032,
+    "rdpo_amortised": 0.015102745000000084
+   },
+   "train_seconds_once": 0.05104157699999945,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04834080300000032,
+    "warm_seconds": 0.015102745000000084,
+    "train_seconds_once": 0.05104157699999945,
+    "amortised_seconds": {
+     "1": 0.06614432199999953,
+     "10": 0.02020690270000003,
+     "100": 0.015613160770000079
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-stress|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "mu": 306285.7963275195,
+   "rel_rmse": {
+    "mc": 0.07494841175440181,
+    "sobol": 0.04367049763836366,
+    "stratified": 0.044724208073211945,
+    "importance": 0.027880428319333874,
+    "smc": 0.01753963331452632,
+    "twist": 0.017539633314521224,
+    "rdpo_cold": 0.0025343845334665277,
+    "rdpo_amortised": 0.00110050628262168
+   },
+   "seconds_per_query": {
+    "mc": 0.0008936135000006118,
+    "sobol": 0.002325530000000242,
+    "stratified": 0.0009989609999987437,
+    "importance": 0.002214933999999502,
+    "smc": 0.006650871999999808,
+    "twist": 0.0023599860000000916,
+    "rdpo_cold": 0.056132766000001055,
+    "rdpo_amortised": 0.014691069999997808
+   },
+   "train_seconds_once": 0.048035887000001054,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.056132766000001055,
+    "warm_seconds": 0.014691069999997808,
+    "train_seconds_once": 0.048035887000001054,
+    "amortised_seconds": {
+     "1": 0.06272695699999886,
+     "10": 0.019494658699997912,
+     "100": 0.015171428869997818
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-stress|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "mu": 6.924565668457676e-05,
+   "rel_rmse": {
+    "mc": 0.8528697678919859,
+    "sobol": 1.3246610983258436,
+    "stratified": 0.5853942281427861,
+    "importance": 0.16051860120062333,
+    "smc": 0.0690268680310378,
+    "rdpo_cold": 0.006066885047969462,
+    "rdpo_amortised": 0.002251694640907764
+   },
+   "seconds_per_query": {
+    "mc": 0.0008804159999993288,
+    "sobol": 0.0023747580000019752,
+    "stratified": 0.0010002674999984862,
+    "importance": 0.002177850500000744,
+    "smc": 0.00633631300000026,
+    "rdpo_cold": 0.054801934999998636,
+    "rdpo_amortised": 0.012850221499999037
+   },
+   "train_seconds_once": 0.058708358000000516,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.054801934999998636,
+    "warm_seconds": 0.012850221499999037,
+    "train_seconds_once": 0.058708358000000516,
+    "amortised_seconds": {
+     "1": 0.07155857949999955,
+     "10": 0.018721057299999087,
+     "100": 0.013437305079999042
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-cover|expected_loss",
+   "target": "expected_loss",
+   "paths": 16384,
+   "mu": 9970051.441960666,
+   "rel_rmse": {
+    "mc": 0.011664184683760863,
+    "sobol": 0.0019998557104765587,
+    "stratified": 0.0037454520007138897,
+    "importance": 0.008790123302066855,
+    "smc": 0.012081815355799334,
+    "rdpo_cold": 0.00288427166853075,
+    "rdpo_amortised": 0.003898619091890302
+   },
+   "seconds_per_query": {
+    "mc": 0.0008555214999983463,
+    "sobol": 0.002320076500000212,
+    "stratified": 0.0010246229999992806,
+    "importance": 0.0021413439999999895,
+    "smc": 0.0015498454999995914,
+    "rdpo_cold": 0.04233401950000015,
+    "rdpo_amortised": 0.013685341499998671
+   },
+   "train_seconds_once": 0.041413969000000606,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04233401950000015,
+    "warm_seconds": 0.013685341499998671,
+    "train_seconds_once": 0.041413969000000606,
+    "amortised_seconds": {
+     "1": 0.05509931049999928,
+     "10": 0.01782673839999873,
+     "100": 0.014099481189998677
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-cover|joint_attachment",
+   "target": "joint_attachment",
+   "paths": 16384,
+   "mu": 0.04413776873084355,
+   "rel_rmse": {
+    "mc": 0.04166800751475797,
+    "sobol": 0.018479885620161868,
+    "stratified": 0.016628304992347163,
+    "importance": 0.024178212752278154,
+    "smc": 0.02630823533257061,
+    "rdpo_cold": 0.0036630636600601505,
+    "rdpo_amortised": 0.0020107701740854386
+   },
+   "seconds_per_query": {
+    "mc": 0.0008594805000008421,
+    "sobol": 0.002306107000000779,
+    "stratified": 0.001053251500001906,
+    "importance": 0.0021112825000013657,
+    "smc": 0.006721320500000516,
+    "rdpo_cold": 0.034832568500000605,
+    "rdpo_amortised": 0.013855274999999168
+   },
+   "train_seconds_once": 0.03620374400000159,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.034832568500000605,
+    "warm_seconds": 0.013855274999999168,
+    "train_seconds_once": 0.03620374400000159,
+    "amortised_seconds": {
+     "1": 0.05005901900000076,
+     "10": 0.017475649399999328,
+     "100": 0.014217312439999184
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-cover|exceedance",
+   "target": "exceedance",
+   "paths": 16384,
+   "mu": 0.006997089316821918,
+   "rel_rmse": {
+    "mc": 0.05755760667693483,
+    "sobol": 0.08307897983465364,
+    "stratified": 0.030439250028648064,
+    "importance": 0.032541845347905336,
+    "smc": 0.013509725564816517,
+    "twist": 0.01350972556481435,
+    "rdpo_cold": 0.0031285908873010205,
+    "rdpo_amortised": 0.0016358331541145412
+   },
+   "seconds_per_query": {
+    "mc": 0.0008131585000015207,
+    "sobol": 0.002254803999999666,
+    "stratified": 0.001081912500000115,
+    "importance": 0.002158912999998819,
+    "smc": 0.006161326000000855,
+    "twist": 0.0021074975000026086,
+    "rdpo_cold": 0.04652025349999889,
+    "rdpo_amortised": 0.013811134999999197
+   },
+   "train_seconds_once": 0.04856485399999855,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04652025349999889,
+    "warm_seconds": 0.013811134999999197,
+    "train_seconds_once": 0.04856485399999855,
+    "amortised_seconds": {
+     "1": 0.062375988999997745,
+     "10": 0.01866762039999905,
+     "100": 0.014296783539999183
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-cover|stop_loss",
+   "target": "stop_loss",
+   "paths": 16384,
+   "mu": 170927.46112726923,
+   "rel_rmse": {
+    "mc": 0.13773798067519252,
+    "sobol": 0.07271463538609377,
+    "stratified": 0.06890295826369411,
+    "importance": 0.024380079950757395,
+    "smc": 0.011615302981207576,
+    "twist": 0.01161530298120325,
+    "rdpo_cold": 0.0023781955766396497,
+    "rdpo_amortised": 0.0011085534695428711
+   },
+   "seconds_per_query": {
+    "mc": 0.0008186435000006043,
+    "sobol": 0.002301701499998643,
+    "stratified": 0.0010291969999975947,
+    "importance": 0.002108580499999846,
+    "smc": 0.006291325499999445,
+    "twist": 0.0021229960000006542,
+    "rdpo_cold": 0.04948657900000164,
+    "rdpo_amortised": 0.013298720000001651
+   },
+   "train_seconds_once": 0.04768820900000037,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.04948657900000164,
+    "warm_seconds": 0.013298720000001651,
+    "train_seconds_once": 0.04768820900000037,
+    "amortised_seconds": {
+     "1": 0.06098692900000202,
+     "10": 0.018067540900001688,
+     "100": 0.013775602090001655
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  },
+  {
+   "cell": "adb-rain-cover|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "paths": 16384,
+   "mu": 3.163304630917903e-05,
+   "rel_rmse": {
+    "mc": 1.9319989995826636,
+    "sobol": 1.3616807867423604,
+    "stratified": 0.6935081656001387,
+    "importance": 0.2097815465760957,
+    "smc": 0.07012315555327943,
+    "rdpo_cold": 0.002654458573639769,
+    "rdpo_amortised": 0.0012028541124282266
+   },
+   "seconds_per_query": {
+    "mc": 0.0008046139999997592,
+    "sobol": 0.002281100500002964,
+    "stratified": 0.001055538500001063,
+    "importance": 0.0021387019999998813,
+    "smc": 0.006358149499998689,
+    "rdpo_cold": 0.05305523999999906,
+    "rdpo_amortised": 0.012719762999999773
+   },
+   "train_seconds_once": 0.05448153600000438,
+   "rdpo_cost_accounting": {
+    "cold_seconds": 0.05305523999999906,
+    "warm_seconds": 0.012719762999999773,
+    "train_seconds_once": 0.05448153600000438,
+    "amortised_seconds": {
+     "1": 0.06720129900000416,
+     "10": 0.018167916600000212,
+     "100": 0.013264578359999817
+    },
+    "label": "cold = train + estimate; warm = cached policy; amortised(Q) = train/Q + warm"
+   }
+  }
+ ]
+}
