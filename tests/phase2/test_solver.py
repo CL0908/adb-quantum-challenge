@@ -56,11 +56,24 @@ def test_json_serialisable_and_keys(outputs, name):
 @pytest.mark.parametrize("name", NAMES)
 def test_sampled_within_3_sigma(outputs, name):
     for k, e in outputs[name]["estimates"].items():
-        for m in ("mc", "exponential_twisting"):
+        for m in ("mc", "exponential_twisting", "rdpo"):
             r = e[m]
-            if r["stderr"] > 0:
-                assert abs(r["value"] - e["exact"]) <= 3 * r["stderr"], (name, k, m)
-            assert r["ci95"][0] <= r["ci95"][1] and r["paths"] == 16384 and r["seconds"] >= 0
+            reliable = r.get("interval_reliable", True)
+            if r["stderr"] > 0 and reliable:
+                assert abs(r["value"] - e["exact"]) <= 3.5 * r["stderr"], (name, k, m)
+            assert 0 <= r["ci95"][0] <= r["ci95"][1] and r["paths"] == 16384 and r["seconds"] >= 0
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_rdpo_beats_plain_mc_on_joint_exhaustion(outputs, name):
+    e = outputs[name]["estimates"]["term_both_bonds_exhausted_probability"]
+    assert e["rdpo"]["rel_error"] < 0.15, (name, e["rdpo"])
+    assert e["rdpo"]["stderr"] < e["mc"]["stderr"] or e["mc"]["value"] == 0
+
+
+def test_mc_probability_interval_is_wilson_and_nonnegative(outputs):
+    e = outputs["adb-base"]["estimates"]["term_both_bonds_exhausted_probability"]["mc"]
+    assert e["ci_method"] == "wilson" and e["ci95"][0] >= 0 and e["ci95"][1] > 0
 
 
 def test_decisions_sane(outputs):

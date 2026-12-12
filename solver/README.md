@@ -36,3 +36,15 @@ reliability, contingency: probability both countries draw in the same term and l
 Designed for 1/4 vCPU, 512 MB: the default call takes well under a second and a few tens of MB.
 Only numpy and scipy are imported. The twisted interval for the rarest target (both bonds exhausted,
 about 4e-6 in the independent scenario) is optimistic at the default budget; use the exact value.
+
+## Changes in 0.2.0
+
+* **RDPO-lite** (`engine/rdpo.py`): the learned, state-dependent importance sampler (soft-value policy per year,
+  multilevel cross-entropy, defensive mixture), trained inside the same path budget with training charged, reported
+  under `estimates.<target>.rdpo` with a batch-means Student-t interval, its effective sample size and an
+  `interval_reliable` flag. On the base case it estimates the joint-exhaustion probability (3.2e-5) to well under 1%
+  relative error with 16,384 paths, where plain Monte Carlo usually sees zero or one event.
+* Plain Monte Carlo probabilities use a **Wilson** interval (never below zero).
+* Exponential twisting reports its effective sample size and flags its interval as unreliable when ESS < 100 (one
+  tilt of the total loss is not built for joint events).
+* `solver.git_commit` is now the GitHub source commit the build came from (`github/main` in the hosted repository).

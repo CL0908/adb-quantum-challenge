@@ -55,3 +55,19 @@ Solver parameters: `compare`, `paths`, `seed`, `decisions`, `facility_usd`, `poo
 * Timeout or memory kill: lower `solver_params.paths` or set `compare` to false.
 * Terms: the dataset only names `terms_file`; the brief's values are embedded and reported in
   `inputs_used.terms_source`.
+
+
+## Updating the deployed solver
+
+The same steps deploy a new version (the hosted repository keeps its other files):
+
+```bash
+git fetch github main
+git checkout github/main -- solver tools/build_solver.py
+python tools/build_solver.py
+cp -r build/qcentroid-solver/. .
+git rm -r -q --cached solver tools && rm -rf solver tools build __pycache__ engine/__pycache__
+git add -A && git commit -m "Solver <version>" && git push origin HEAD
+```
+
+Then Platform › Solvers › Repositories › **Pull & build**, and run a job with the team-05 solver.

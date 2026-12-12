@@ -35,11 +35,19 @@ print(json.dumps({"seconds": time.perf_counter() - t0,
 
 
 def git_commit():
-    try:
-        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=5)
-        return r.stdout.strip() if r.returncode == 0 else None
-    except (OSError, subprocess.SubprocessError):
-        return None
+    """Commit of the GitHub source the build came from.
+
+    In the hosted repository the sources are checked out from the `github` remote, so its HEAD is the hosted
+    repository's own commit; prefer `github/main` there, and fall back to HEAD in the GitHub checkout itself.
+    """
+    for ref, label in (("github/main", "github/main"), ("HEAD", "HEAD")):
+        try:
+            r = subprocess.run(["git", "rev-parse", "--short", ref], cwd=ROOT, capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return None, None
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip(), label
+    return None, None
 
 
 def build():
@@ -51,7 +59,9 @@ def build():
         shutil.copy2(SRC / f, OUT / f)
     shutil.copytree(SRC / "engine", OUT / "engine", ignore=ignore)
     shutil.copytree(SRC / "datasets", OUT / "datasets", ignore=ignore)
-    (OUT / "BUILD_INFO.json").write_text(json.dumps({"git_commit": git_commit()}) + "\n")
+    sha, ref = git_commit()
+    (OUT / "BUILD_INFO.json").write_text(json.dumps({"git_commit": sha, "ref": ref,
+                                                     "source": "github.com/CL0908/adb-quantum-challenge"}) + "\n")
     return sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file())
 
 

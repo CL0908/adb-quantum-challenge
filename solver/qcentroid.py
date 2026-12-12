@@ -10,21 +10,26 @@ from pathlib import Path
 
 try:
     from . import schema
-    from .engine import model as em, sampler, decisions as dec
+    from .engine import model as em, sampler, rdpo, decisions as dec
 except ImportError:  # flat layout (hosted repository root)
     import schema
-    from engine import model as em, sampler, decisions as dec
+    from engine import model as em, sampler, rdpo, decisions as dec
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.1.0"
+NAME, VERSION = "adb-drb-joint-tail", "0.2.0"
 TARGET_KEYS = em.TARGETS
+
+
+def _build_info():
+    info = Path(__file__).resolve().parent / "BUILD_INFO.json"
+    return json.loads(info.read_text()) if info.is_file() else {}
 
 
 def _commit():
     here = Path(__file__).resolve().parent
-    info = here / "BUILD_INFO.json"
-    if info.is_file():
-        return json.loads(info.read_text()).get("git_commit")
+    info = _build_info()
+    if info:
+        return info.get("git_commit")
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=here, capture_output=True,
                              text=True, timeout=2)
@@ -116,8 +121,15 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
     if pr["compare"]:
         t0 = time.perf_counter()
         samples = sampler.compare(md, exact, paths=pr["paths"], seed=pr["seed"])
+        log.info("plain MC and exponential twisting (%d paths) in %.3f s", pr["paths"], time.perf_counter() - t0)
+        t1 = time.perf_counter()
+        samples["rdpo"] = rdpo.fit_and_estimate(md, exact, paths=pr["paths"], seed=pr["seed"])
+        log.info("RDPO-lite (%d paths per target, training charged) in %.3f s", pr["paths"], time.perf_counter() - t1)
+        for k in TARGET_KEYS:
+            r = samples["rdpo"][k]
+            log.info("  RDPO %s: rel. error %.4f, ESS %.0f, interval %s", k, r["rel_error"], r["ess"],
+                     "ok" if r["interval_reliable"] else "unreliable")
         t_sample = time.perf_counter() - t0
-        log.info("sampled comparison (%d paths) in %.3f s", pr["paths"], t_sample)
 
     t0 = time.perf_counter()
     decs = (dec.decisions(md, annual, term, pr["pool_limits_usd"], pr["reliabilities"], pr["facility_usd"])
@@ -131,6 +143,7 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
         if samples:
             e["mc"] = samples["mc"][k]
             e["exponential_twisting"] = {**samples["twist"][k], "theta_x_threshold": samples["twist_theta_k"][k]}
+            e["rdpo"] = samples["rdpo"][k]
         out["estimates"][k] = e
     if decs is not None:
         out["decisions"] = decs
@@ -154,6 +167,13 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
              prob.terms_source.get("conditional"))
     out["timing"] = {"parse_s": t_parse, "exact_s": t_exact, "sampling_s": t_sample,
                      "decisions_s": t_dec, "total_s": time.perf_counter() - t_all}
-    out["solver"] = {"name": NAME, "version": VERSION, "git_commit": _commit()}
+    bi = _build_info()
+    out["solver"] = {"name": NAME, "version": VERSION, "git_commit": _commit(),
+                     "source": bi.get("source", "github.com/CL0908/adb-quantum-challenge"),
+                     "methods": {"exact": "closed form on the 100-state annual law (reference)",
+                                 "mc": "plain Monte Carlo, Wilson interval for probabilities",
+                                 "exponential_twisting": "one tilt of the total loss, defensive mixture; ESS flag",
+                                 "rdpo": "learned state-dependent sampler (multilevel cross-entropy), training "
+                                         "charged, batch-means t interval; ESS flag"}}
     log.info("done in %.3f s", out["timing"]["total_s"])
     return out
