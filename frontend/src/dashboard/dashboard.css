@@ -231,3 +231,13 @@ h2 { font: 500 19px/1.2 var(--sans); letter-spacing: -0.03em; }
 .covbar u { position: absolute; left: 95%; top: -3px; bottom: -3px; width: 1.5px; background: var(--text); text-decoration: none; }
 .scope { margin-top: 6px; font-size: var(--t-xs); color: var(--mute); max-width: 46em; }
 .kf-sc { grid-column: 1 / -1; padding: 10px 22px 0; margin: 0; font-size: 12px; font-weight: 600; color: var(--accent); }
+
+/* QCentroid Platform re-run (band 4) */
+.plat .plat-k { border: 1px solid var(--line); border-radius: 10px; margin: 4px 0 14px; }
+.plat-k > div:first-child b { color: var(--text); }
+.plat-k > div.win b { color: var(--teal); }
+.plat-lead { margin: 0 0 8px; font-size: 13.5px; color: var(--text2); }
+.plat-t .tr { grid-template-columns: minmax(170px, 1.5fr) repeat(3, minmax(100px, 1fr)) minmax(110px, 0.8fr); }
+.plat-t .c-v.win b { color: var(--teal); }
+@media (max-width: 960px) { .plat-t .tr { grid-template-columns: minmax(140px, 1.3fr) repeat(3, minmax(90px, 1fr)) minmax(100px, 0.8fr); gap: 10px; } }
+@media (max-width: 760px) { .plat-t .tr { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

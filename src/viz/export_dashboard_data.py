@@ -21,6 +21,9 @@ SCENARIO_LABEL = {
     "adb-base": "Base", "adb-independent": "Independent", "adb-common-shock": "Common shock",
     "adb-rain-stress": "Rain stress", "adb-rain-cover": "Rain cover",
 }
+# raw output of a QCentroid Platform job run with validation_seeds > 0 (solver/README.md)
+PLATFORM_FILE = "phase2/platform/job_10102_validation.json"
+PLATFORM_METHODS = ["mc", "exponential_twisting", "rdpo"]
 # result file -> (script that writes it, what the dashboard uses it for)
 RUNS = {
     "exact.json": ("src/model/exact.py", "Brief Table 5: exact values of the five scenarios"),
@@ -29,9 +32,10 @@ RUNS = {
     "realdata_rain.json": ("src/realdata/rain_check.py", "Station-data rain shared share"),
     "wp2_carec.json": ("src/realdata/carec_pool.py", "CAREC 10-country pool: exact references and RDPO"),
     "wp2_asia_pacific.json": ("src/realdata/asia_pacific_pool.py", "Asia-Pacific 28-country pool: exact references and RDPO"),
+    PLATFORM_FILE: ("solver/qcentroid.py", "QCentroid Platform job: base case, three samplers re-run on fresh seeds"),
 }
 POOL_RUNS = {
-    "kgtj": ["exact.json", "finance.json", "rdpo_e1.json", "realdata_rain.json"],
+    "kgtj": ["exact.json", "finance.json", "rdpo_e1.json", "realdata_rain.json", PLATFORM_FILE],
     "carec": ["wp2_carec.json", "realdata_rain.json"],
     "ap": ["wp2_asia_pacific.json", "realdata_rain.json"],
 }
@@ -130,6 +134,24 @@ def provenance(names: list) -> list:
     return runs
 
 
+def platform() -> dict:
+    """The Platform re-run: per target and method, interval coverage over fresh seeds and interval width."""
+    j = load(PLATFORM_FILE)
+    v, sv = j["validation"], j["solver"]
+    keep = ("covered", "runs", "coverage", "median_rel_half_width", "median_abs_rel_error", "max_abs_rel_error",
+            "unreliable_intervals")
+    return {
+        "job": Path(PLATFORM_FILE).stem.split("_")[1], "file": f"results/{PLATFORM_FILE}",
+        "solver_version": sv["version"], "solver_commit": sv["git_commit"], "runtime": sv["runtime"],
+        "runs": v["runs"], "paths": v["paths_per_run"], "seconds_one_run": j["timing"]["sampling_s"],
+        "seconds_validation": v["seconds"],
+        "pooled": {m: {k: v["pooled"][m][k] for k in ("covered", "intervals", "coverage", "coverage_ci95",
+                                                      "max_abs_rel_error")} for m in PLATFORM_METHODS},
+        "targets": {t: {m: {k: v["targets"][VALUE_KEY[t]][m][k] for k in keep} for m in PLATFORM_METHODS}
+                    for t in TARGETS},
+    }
+
+
 def main() -> dict:
     carec, ap = load("wp2_carec.json"), load("wp2_asia_pacific.json")
     apc = ap["cases"]["asia_pacific"]
@@ -150,7 +172,7 @@ def main() -> dict:
     used = [r for p in pools.values() for r in p["runs"]]
     latest = max(used, key=lambda r: r["date"])
     out = {"asof": {"date": latest["date"], "commit": latest["commit"], "file": latest["file"]}, "pools": pools,
-           "scenario_order": list(SCENARIOS)}
+           "scenario_order": list(SCENARIOS), "platform": platform()}
     OUT.write_text(json.dumps(out, indent=1))
     return out
 

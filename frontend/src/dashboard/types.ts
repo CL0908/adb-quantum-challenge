@@ -52,10 +52,35 @@ export interface Pool {
   reps?: number
   curve?: { x: number[]; y: number[] }
 }
+export type PlatMethod = 'mc' | 'exponential_twisting' | 'rdpo'
+export interface PlatCell {
+  covered: number
+  runs: number
+  coverage: number
+  median_rel_half_width: number
+  median_abs_rel_error: number
+  max_abs_rel_error: number
+  unreliable_intervals: number
+}
+/** One QCentroid Platform job run with multi-seed validation (base case). */
+export interface Platform {
+  job: string
+  file: string
+  solver_version: string
+  solver_commit: string
+  runtime: { python: string; numpy: string; scipy: string }
+  runs: number
+  paths: number
+  seconds_one_run: number
+  seconds_validation: number
+  pooled: Record<PlatMethod, { covered: number; intervals: number; coverage: number; coverage_ci95: [number, number]; max_abs_rel_error: number }>
+  targets: Record<TargetName, Record<PlatMethod, PlatCell>>
+}
 export interface DashData {
   asof: { date: string; commit: string; file: string }
   pools: Record<'kgtj' | 'carec' | 'ap', Pool>
   scenario_order: string[]
+  platform: Platform
 }
 export interface GridPoint {
   eq: number

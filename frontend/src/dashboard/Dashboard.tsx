@@ -3,7 +3,7 @@ import { DivBars, Donut, LineChart, VBars, type Bar, type DBar, type Mark, type 
 import { delta, moduleCmd, pct, prob, probText, relErr, sci, sciSvg, TARGET_HINT, TARGET_LABEL, usd } from './fmt'
 import { SiteNav } from '../shared/SiteNav'
 import { Segmented } from '../shared/Controls'
-import type { DashData, Grid, Pool, Scenario, TargetName } from './types'
+import type { DashData, Grid, PlatMethod, Platform, Pool, Scenario, TargetName } from './types'
 
 type PoolId = 'kgtj' | 'carec' | 'ap'
 type RainMode = 'both' | 'brief' | 'data'
@@ -263,7 +263,7 @@ export default function Dashboard() {
             {/* 4 · trust: exact values, and how close the fast estimator gets to them */}
             <section className="band" aria-labelledby="b4-h">
               <BandHead id="b4-h" q="Can these numbers be trusted?"
-                a={isKG && jx ? <>Every figure above is an exact calculation. The fast estimator (RDPO) lands within <b className="t">{relErr(jx.rdpo_rel_rmse)}</b> of it on the joint risk, and its 95% range held the exact value in {Math.round(jx.rdpo_coverage * jx.reps)} of {jx.reps} runs.</> : <>Every figure is exact; the fast estimators are checked against it below.</>} />
+                a={isKG && jx ? <>Every figure above is an exact calculation. The fast estimator (RDPO) lands within <b className="t">{relErr(jx.rdpo_rel_rmse)}</b> of it on the joint risk, and its 95% range held the exact value in {Math.round(jx.rdpo_coverage * jx.reps)} of {jx.reps} runs. Re-run on the QCentroid Platform, <b>{d.platform.pooled.rdpo.covered} of {d.platform.pooled.rdpo.intervals}</b> of its ranges held.</> : <>Every figure is exact; the fast estimators are checked against it below.</>} />
               {poolId === 'ap' && (
                 <section className="panel trend" aria-label="Estimator error by method">
                   <div className="ph"><div><h2>Estimator error by method</h2><p className="sub">{`Relative error of each estimator at ${pool.targets![0].budget?.toLocaleString('en-US')} paths, ${pool.reps} replications. Exact references come from ${pool.exact_label}.`}</p></div></div>
@@ -271,6 +271,7 @@ export default function Dashboard() {
                 </section>
               )}
               <Register pool={pool} poolId={poolId} scen={scen} scLabel={sc?.label} scDesc={sc?.desc} />
+              {isKG && <PlatformCheck p={d.platform} />}
               <div className="prov">
               <section className="panel runs" aria-labelledby="runs-h">
                 <div className="ph">
@@ -619,6 +620,78 @@ function Register({ pool, poolId, scen, scLabel, scDesc }: { pool: Pool; poolId:
           )
         })}
       </div>
+    </section>
+  )
+}
+
+const PLAT_METHODS: { id: PlatMethod; label: string }[] = [
+  { id: 'mc', label: 'Plain Monte Carlo' },
+  { id: 'exponential_twisting', label: 'Exponential twisting' },
+  { id: 'rdpo', label: 'RDPO' },
+]
+const PLAT_TARGETS: TargetName[] = ['expected_loss', 'joint_attachment', 'exceedance', 'stop_loss', 'joint_exhaustion']
+/** Half-width of a 95% range as a share of the exact value; above 100% it reads better as a multiple. */
+const halfWidth = (x: number) => (x >= 1 ? `±${x.toFixed(1)}× the value` : `±${(x * 100).toFixed(x < 0.1 ? 2 : 1)}%`)
+const errText = (x: number) => `${(x * 100).toFixed(x < 1 ? 1 : 0)}%`
+
+/** The base case re-run on the QCentroid Platform: every method on fresh seeds, every range checked against the exact value. */
+function PlatformCheck({ p }: { p: Platform }) {
+  return (
+    <section className="panel plat" aria-labelledby="plat-h">
+      <div className="ph">
+        <div>
+          <h2 id="plat-h">Re-run on the QCentroid Platform</h2>
+          <p className="sub">
+            Job {p.job}, base case. Each method was re-run on {p.runs} fresh seeds with the same {p.paths.toLocaleString('en-US')} paths
+            (RDPO&rsquo;s training paths included), and every 95% range was checked against the exact value.
+          </p>
+        </div>
+      </div>
+      <section className="keyfig plat-k" aria-label="Ranges that held the exact value, all five targets">
+        {PLAT_METHODS.map((m) => {
+          const q = p.pooled[m.id]
+          return (
+            <div key={m.id} className={m.id === 'rdpo' ? 'win' : undefined}>
+              <span>{m.label}</span>
+              <b>{q.covered} of {q.intervals}</b>
+              <small>ranges held the exact value · worst error {errText(q.max_abs_rel_error)}</small>
+            </div>
+          )
+        })}
+      </section>
+      <p className="plat-lead">All three are honest at about 95%. What differs is how narrow the range is: the half-width (±) of each 95% range, as a share of the exact value.</p>
+      <div className="tbl plat-t" role="table" aria-label="Width of the 95% range by target and method">
+        <div className="tr th" role="row">
+          <span role="columnheader">Target</span>
+          {PLAT_METHODS.map((m) => <span role="columnheader" key={m.id}>{m.label}</span>)}
+          <span role="columnheader">RDPO vs twisting</span>
+        </div>
+        {PLAT_TARGETS.map((t) => {
+          const c = p.targets[t]
+          return (
+            <div className="tr" role="row" key={t}>
+              <span role="cell" className="c-t" data-l="Target"><b>{TARGET_LABEL[t]}</b><small>{TARGET_HINT[t]}</small></span>
+              {PLAT_METHODS.map((m) => {
+                const q = c[m.id]
+                return (
+                  <span role="cell" className={`c-v${m.id === 'rdpo' ? ' win' : ''}`} data-l={m.label} key={m.id}>
+                    <b>{halfWidth(q.median_rel_half_width)}</b>
+                    <small>held {q.covered} of {q.runs}{q.unreliable_intervals > 0 ? `; flagged unreliable in ${q.unreliable_intervals}` : ''}</small>
+                  </span>
+                )
+              })}
+              <span role="cell" data-l="RDPO vs twisting">
+                <Pill tone="teal">{`${(c.exponential_twisting.median_rel_half_width / c.rdpo.median_rel_half_width).toFixed(1)}× narrower`}</Pill>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      <p className="src">
+        Median over {p.runs} runs. Solver {p.solver_version} (commit <code>{p.solver_commit}</code>) on Python {p.runtime.python},
+        numpy {p.runtime.numpy}, scipy {p.runtime.scipy}; one run of all three methods took {p.seconds_one_run.toFixed(1)} s. A local run
+        with the same numpy and scipy reproduces this job exactly. Raw output: <code>{p.file}</code>.
+      </p>
     </section>
   )
 }

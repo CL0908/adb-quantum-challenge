@@ -1,8 +1,8 @@
 {
  "asof": {
-  "date": "2026-11-10",
-  "commit": "31c09c7",
-  "file": "results/exact.json"
+  "date": "2026-12-12",
+  "commit": "19149f6",
+  "file": "results/phase2/platform/job_10102_validation.json"
  },
  "pools": {
   "kgtj": {
@@ -333,31 +333,38 @@
      "file": "results/exact.json",
      "script": "src/model/exact.py",
      "use": "Brief Table 5: exact values of the five scenarios",
-     "commit": "31c09c7",
-     "date": "2026-11-10"
+     "commit": "fb3021b",
+     "date": "2026-11-18"
     },
     {
      "file": "results/finance.json",
      "script": "src/finance/analysis.py",
      "use": "Pooling analysis: exact grid, shared-limit payout",
-     "commit": "b4e9939",
-     "date": "2026-11-10",
+     "commit": "fb3021b",
+     "date": "2026-11-18",
      "seed": 4242
     },
     {
      "file": "results/rdpo_e1.json",
      "script": "src/rdpo/experiments.py",
      "use": "RDPO error and coverage per scenario and target",
-     "commit": "31c09c7",
-     "date": "2026-11-10",
+     "commit": "fb3021b",
+     "date": "2026-11-18",
      "reps": 40
     },
     {
      "file": "results/realdata_rain.json",
      "script": "src/realdata/rain_check.py",
      "use": "Station-data rain shared share",
-     "commit": "31c09c7",
-     "date": "2026-11-10"
+     "commit": "fb3021b",
+     "date": "2026-11-18"
+    },
+    {
+     "file": "results/phase2/platform/job_10102_validation.json",
+     "script": "solver/qcentroid.py",
+     "use": "QCentroid Platform job: base case, three samplers re-run on fresh seeds",
+     "commit": "19149f6",
+     "date": "2026-12-12"
     }
    ]
   },
@@ -532,16 +539,16 @@
      "file": "results/wp2_carec.json",
      "script": "src/realdata/carec_pool.py",
      "use": "CAREC 10-country pool: exact references and RDPO",
-     "commit": "31c09c7",
-     "date": "2026-11-10",
+     "commit": "fb3021b",
+     "date": "2026-11-18",
      "reps": 24
     },
     {
      "file": "results/realdata_rain.json",
      "script": "src/realdata/rain_check.py",
      "use": "Station-data rain shared share",
-     "commit": "31c09c7",
-     "date": "2026-11-10"
+     "commit": "fb3021b",
+     "date": "2026-11-18"
     }
    ]
   },
@@ -616,16 +623,16 @@
      "file": "results/wp2_asia_pacific.json",
      "script": "src/realdata/asia_pacific_pool.py",
      "use": "Asia-Pacific 28-country pool: exact references and RDPO",
-     "commit": "31c09c7",
-     "date": "2026-11-10",
+     "commit": "fb3021b",
+     "date": "2026-11-18",
      "reps": 24
     },
     {
      "file": "results/realdata_rain.json",
      "script": "src/realdata/rain_check.py",
      "use": "Station-data rain shared share",
-     "commit": "31c09c7",
-     "date": "2026-11-10"
+     "commit": "fb3021b",
+     "date": "2026-11-18"
     }
    ]
   }
@@ -636,5 +643,199 @@
   "adb-common-shock",
   "adb-rain-stress",
   "adb-rain-cover"
- ]
+ ],
+ "platform": {
+  "job": "10102",
+  "file": "results/phase2/platform/job_10102_validation.json",
+  "solver_version": "0.2.5",
+  "solver_commit": "f9ef595",
+  "runtime": {
+   "python": "3.11.18",
+   "numpy": "2.3.3",
+   "scipy": "1.16.2"
+  },
+  "runs": 20,
+  "paths": 16384,
+  "seconds_one_run": 3.0193204919999914,
+  "seconds_validation": 62.17881849,
+  "pooled": {
+   "mc": {
+    "covered": 95,
+    "intervals": 100,
+    "coverage": 0.95,
+    "coverage_ci95": [
+     0.8882480347279118,
+     0.9784566385436864
+    ],
+    "max_abs_rel_error": 1.0
+   },
+   "exponential_twisting": {
+    "covered": 96,
+    "intervals": 100,
+    "coverage": 0.96,
+    "coverage_ci95": [
+     0.9016278276739262,
+     0.984336949448152
+    ],
+    "max_abs_rel_error": 0.14521050829060855
+   },
+   "rdpo": {
+    "covered": 97,
+    "intervals": 100,
+    "coverage": 0.97,
+    "coverage_ci95": [
+     0.915479219195973,
+     0.9897456617765851
+    ],
+    "max_abs_rel_error": 0.01903467043371002
+   }
+  },
+  "targets": {
+   "expected_loss": {
+    "mc": {
+     "covered": 19,
+     "runs": 20,
+     "coverage": 0.95,
+     "median_rel_half_width": 0.032978925209616816,
+     "median_abs_rel_error": 0.010822360310523305,
+     "max_abs_rel_error": 0.042511958202237125,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "covered": 19,
+     "runs": 20,
+     "coverage": 0.95,
+     "median_rel_half_width": 0.015977904166450244,
+     "median_abs_rel_error": 0.007881775385897127,
+     "max_abs_rel_error": 0.01876814188515083,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.011037632070401399,
+     "median_abs_rel_error": 0.0029751757337837205,
+     "max_abs_rel_error": 0.010542248926183325,
+     "unreliable_intervals": 0
+    }
+   },
+   "joint_attachment": {
+    "mc": {
+     "covered": 16,
+     "runs": 20,
+     "coverage": 0.8,
+     "median_rel_half_width": 0.07156544030307753,
+     "median_abs_rel_error": 0.04494206742124758,
+     "max_abs_rel_error": 0.11456327204694008,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.053979831893667556,
+     "median_abs_rel_error": 0.018632814512964824,
+     "max_abs_rel_error": 0.05586322753045618,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "covered": 19,
+     "runs": 20,
+     "coverage": 0.95,
+     "median_rel_half_width": 0.010699905609057888,
+     "median_abs_rel_error": 0.002513033678381245,
+     "max_abs_rel_error": 0.01903467043371002,
+     "unreliable_intervals": 0
+    }
+   },
+   "exceedance": {
+    "mc": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.1414212290855048,
+     "median_abs_rel_error": 0.03864006871984988,
+     "max_abs_rel_error": 0.10322296505651986,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.04130256924261301,
+     "median_abs_rel_error": 0.008406940182180012,
+     "max_abs_rel_error": 0.031240881869826032,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "covered": 19,
+     "runs": 20,
+     "coverage": 0.95,
+     "median_rel_half_width": 0.009761694151140695,
+     "median_abs_rel_error": 0.0027539458878420965,
+     "max_abs_rel_error": 0.011943940575512799,
+     "unreliable_intervals": 0
+    }
+   },
+   "stop_loss": {
+    "mc": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.18163232601250373,
+     "median_abs_rel_error": 0.04326552505574778,
+     "max_abs_rel_error": 0.1235167192908053,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "covered": 17,
+     "runs": 20,
+     "coverage": 0.85,
+     "median_rel_half_width": 0.02750518833894481,
+     "median_abs_rel_error": 0.016116428561608852,
+     "max_abs_rel_error": 0.03937917922710231,
+     "unreliable_intervals": 0
+    },
+    "rdpo": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.007541806804516261,
+     "median_abs_rel_error": 0.0028465592308628994,
+     "max_abs_rel_error": 0.013624224911916023,
+     "unreliable_intervals": 0
+    }
+   },
+   "joint_exhaustion": {
+    "mc": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 3.7052658384521786,
+     "median_abs_rel_error": 1.0,
+     "max_abs_rel_error": 1.0,
+     "unreliable_intervals": 0
+    },
+    "exponential_twisting": {
+     "covered": 20,
+     "runs": 20,
+     "coverage": 1.0,
+     "median_rel_half_width": 0.20252995813193747,
+     "median_abs_rel_error": 0.03654871977636944,
+     "max_abs_rel_error": 0.14521050829060855,
+     "unreliable_intervals": 18
+    },
+    "rdpo": {
+     "covered": 19,
+     "runs": 20,
+     "coverage": 0.95,
+     "median_rel_half_width": 0.007901991685771173,
+     "median_abs_rel_error": 0.0034617418527284633,
+     "max_abs_rel_error": 0.009169915111426915,
+     "unreliable_intervals": 0
+    }
+   }
+  }
+ }
 }

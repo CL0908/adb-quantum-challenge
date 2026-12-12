@@ -53,6 +53,14 @@ for (const id of ['kgtj', 'carec', 'ap']) {
     if (id === 'carec' && !(p.curve?.x?.length > 5 && p.curve.x.length === p.curve.y.length)) bad.push('pools.carec.curve')
   }
 }
+const P = d.platform
+need('platform', P, ['job', 'file', 'solver_version', 'solver_commit'], str)
+need('platform', P, ['runs', 'paths', 'seconds_one_run'], num)
+need('platform.runtime', P?.runtime, ['python', 'numpy', 'scipy'], str)
+for (const m of ['mc', 'exponential_twisting', 'rdpo']) {
+  need(`platform.pooled.${m}`, P?.pooled?.[m], ['covered', 'intervals', 'coverage', 'max_abs_rel_error'], num)
+  for (const t of TARGETS) need(`platform.targets.${t}.${m}`, P?.targets?.[t]?.[m], ['covered', 'runs', 'median_rel_half_width', 'max_abs_rel_error', 'unreliable_intervals'], num)
+}
 for (const k of ['eq_axis', 'rain_axis']) if (!Array.isArray(g[k]) || !g[k].length) bad.push(`grid.${k}`)
 for (const k of ['exceed', 'joint_exhaustion', 'delivered']) {
   const m = g.values?.[k]
