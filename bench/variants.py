@@ -14,9 +14,11 @@ reuses the published run (results/raw/phase2_<suite>_numpy_*.jsonl) and changes 
     engine computes one law per distinct local state), so a variant can be slower at the same budget. The variant and
     the published configuration (its policies, where stored) are timed back to back at that budget (process CPU time,
     interleaved, median of 2); the ratio of the published configuration's time now to its time in the published run
-    corrects for the load of the machine now. If the variant then needs more than its cell's time S (8% tolerance),
-    its budget is cut until it fits (`calibrate_rdpo`), and that cell is no longer paired path for path. A variant
-    that is faster keeps the published budget (it could have run more paths: conservative for the variant).
+    corrects for the load of the machine now. If the variant then needs more time than the published configuration
+    did at that budget (8% tolerance; the published time is the cell's time S, or a little more where its own
+    calibration overran S), its budget is cut until it fits (`calibrate_rdpo`), and that cell is no longer paired
+    path for path. A variant that is faster keeps the published budget (it could have run more paths: conservative
+    for the variant).
 
 Writes results/raw/phase2_<suite>_numpy_<variant>_{timing,reps_w*}.jsonl and results/phase2/variants/<suite>_<variant>.json.
 """
@@ -114,7 +116,7 @@ def run_timing(args):
                 for r in range(2):
                     tr.append(timed(ref[m], n0, 100 + r, clock)[0]); tv.append(timed(run[m], n0, 100 + r, clock)[0])
                 load_ratio[m] = med(tr) / t["t_at_size"][m]
-                target = S * load_ratio[m]
+                target = max(S, t["t_at_size"][m]) * load_ratio[m]
                 n, recal[m] = n0, False
                 if med(tv) > target * (1 + TOL) and not t.get("cannot_fit_budget", {}).get(m):
                     n, _ = calibrate_rdpo(run[m], target, int(max(256, n0 * target / med(tv))), clock)
