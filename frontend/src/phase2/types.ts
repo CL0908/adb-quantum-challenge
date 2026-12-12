@@ -11,7 +11,7 @@ export interface M1Cell {
 }
 export interface VsTwist { cells: number; wins_ratio_lt_1: number; within_2x: number; median_ratio: number; worst_ratio: number }
 export interface SuiteVariant { cells: number; wins_vs_all_baselines: number; vs_twist?: VsTwist }
-export interface Suite { provenance: Prov; budget_s: string; cells: number; summary: Record<string, SuiteVariant> }
+export interface Suite { provenance: Prov; budget_s: string; cells: number; summary: Record<string, SuiteVariant>; exceedance_range?: [number, number] | null; twist_paths_per_rdpo_path?: number | null }
 export interface M1 {
   provenance: Prov[]; machine: { cpu: string }; reps: number; anchor_paths: number
   criterion: { cells: number; required: number; cold: number; amortised: number; cold_time_normalised: number | null; cold_before: number | null; amortised_before: number | null }

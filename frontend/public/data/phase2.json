@@ -5,13 +5,15 @@
     "file": "results/phase2/bench_benchmark_numpy.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_benchmark_numpy.json",
     "commit": "d0304c8",
-    "date": "2026-12-12"
+    "date": "2026-12-12",
+    "ts": 1797055915
    },
    {
     "file": "results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json",
     "commit": "d0304c8",
-    "date": "2026-12-12"
+    "date": "2026-12-12",
+    "ts": 1797055915
    }
   ],
   "machine": {
@@ -601,7 +603,8 @@
      "file": "results/phase2/bench_dense_numpy.json",
      "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_dense_numpy.json",
      "commit": "a36d733",
-     "date": "2026-12-12"
+     "date": "2026-12-12",
+     "ts": 1797057060
     },
     "budget_s": "2.0",
     "cells": 10,
@@ -776,7 +779,12 @@
       },
       "seconds": 2.0
      }
-    ]
+    ],
+    "exceedance_range": [
+     9.290463364547736e-13,
+     4.7078054827355814e-06
+    ],
+    "twist_paths_per_rdpo_path": 340.168
    },
    "scaling": null,
    "pools": null
@@ -821,13 +829,15 @@
     "file": "results/phase2/dependence_trigger.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/dependence_trigger.json",
     "commit": "30cebe0",
-    "date": "2026-12-11"
+    "date": "2026-12-11",
+    "ts": 1796994000
    },
    {
     "file": "results/finance.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/finance.json",
     "commit": "fb3021b",
-    "date": "2026-11-18"
+    "date": "2026-11-18",
+    "ts": 1794982429
    }
   ],
   "shares": {
@@ -961,7 +971,8 @@
     "file": "results/phase2/platform/job_10102_validation.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10102_validation.json",
     "commit": "19149f6",
-    "date": "2026-12-12"
+    "date": "2026-12-12",
+    "ts": 1797053018
    },
    "solver_version": "0.2.5",
    "runtime": {
@@ -1037,7 +1048,8 @@
     "file": "results/phase2/quantum_stage.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/quantum_stage.json",
     "commit": "f09e02e",
-    "date": "2026-12-12"
+    "date": "2026-12-12",
+    "ts": 1797054444
    },
    "solver": {
     "name": "adb-drb-joint-tail",
@@ -1492,7 +1504,8 @@
     "file": "results/structured.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/structured.json",
     "commit": "fb3021b",
-    "date": "2026-11-18"
+    "date": "2026-11-18",
+    "ts": 1794982429
    },
    "ft_logical_qubits": 52,
    "ft_toffoli_per_A": 156,
@@ -1503,7 +1516,8 @@
     "file": "results/phase2/solver_regional.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/solver_regional.json",
     "commit": "c36d1d7",
-    "date": "2026-12-12"
+    "date": "2026-12-12",
+    "ts": 1797055925
    },
    "solver": {
     "name": "adb-drb-joint-tail",
@@ -1691,7 +1705,8 @@
       "file": "results/phase2/platform/job_10103_adb_base_quantum.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10103_adb_base_quantum.json",
       "commit": "17ead21",
-      "date": "2026-12-12"
+      "date": "2026-12-12",
+      "ts": 1797057060
      },
      "total_s": 3.4102108770000115,
      "quantum_s": 0.3043722010000067,
@@ -1707,7 +1722,8 @@
       "file": "results/phase2/platform/job_10104_carec10.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10104_carec10.json",
       "commit": "17ead21",
-      "date": "2026-12-12"
+      "date": "2026-12-12",
+      "ts": 1797057060
      },
      "total_s": 2.421113979000012,
      "questions": 7,
@@ -1725,7 +1741,8 @@
       "file": "results/phase2/platform/job_10105_asia_pacific28.json",
       "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10105_asia_pacific28.json",
       "commit": "17ead21",
-      "date": "2026-12-12"
+      "date": "2026-12-12",
+      "ts": 1797057060
      },
      "total_s": 8.181126027000005,
      "questions": 7,
@@ -1755,7 +1772,8 @@
     "file": "results/phase2/adb_questions.json",
     "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/adb_questions.json",
     "commit": "bc5968a",
-    "date": "2026-12-11"
+    "date": "2026-12-11",
+    "ts": 1796994991
    }
   ],
   "command": "python -m jointtail adb-questions --paths 65536 --seed 0",
@@ -1983,7 +2001,7 @@
  },
  "asof": {
   "date": "2026-12-12",
-  "commit": "d0304c8",
+  "commit": "17ead21",
   "uncommitted": []
  }
 }

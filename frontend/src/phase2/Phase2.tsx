@@ -67,10 +67,12 @@ function Overview({ d }: { d: Phase2Data }) {
   const pe = d.m2.prob_exceed_80m
   const narrower = pe.primary.ci95[1] - pe.primary.ci95[0] < pe.model_free[1] - pe.model_free[0]
   const rd = d.m3.platform.pooled.rdpo
+  const dense = d.m1.suites.dense?.summary?.rdpo_cold?.vs_twist
+  const denseOk = dense ? dense.within_2x === dense.cells : null
   const cards: { id: string; n: string; obj: string; status: Status; big: ReactNode; sub: ReactNode }[] = [
-    { id: 'm1', n: '1', obj: 'Benchmark against classical methods', status: c.cold >= c.required ? 'met' : 'pending',
+    { id: 'm1', n: '1', obj: 'Benchmark against classical methods', status: c.cold < c.required ? 'pending' : denseOk ? 'met' : 'partly',
       big: <>{c.cold}<span className="dim"> of {c.cells}</span></>,
-      sub: <>cells where RDPO, trained inside the budget, beats the best of the brief&rsquo;s four methods at equal CPU time (milestone {c.required})</> },
+      sub: <>cells where RDPO, trained inside the budget, beats the best of the brief&rsquo;s four methods at equal CPU time (milestone {c.required}){dense ? (denseOk ? '; within 2× of twisting on every dense cell' : `; on dense graphs twisting stays ahead (${dense.within_2x} of ${dense.cells} cells within 2×)`) : '; dense suite still running'}</> },
     { id: 'm2', n: '2', obj: 'Extreme events across borders', status: narrower ? 'met' : 'pending',
       big: range(pe.primary.ci95[0], pe.primary.ci95[1], p1),
       sub: <>Pr(pool loss &gt; US$80m) once trigger data constrain the dependence, against {range(pe.model_free[0], pe.model_free[1], p1)} over all couplings</> },
@@ -167,6 +169,7 @@ function M1Band({ m1 }: { m1: M1 }) {
   const ba = m1.before_after ?? []
   const bmax = Math.max(...ba.map((r) => Math.max(r.before, r.after)), 1e-9)
   const suites = Object.entries(m1.suites)
+  const dn = m1.suites.dense?.summary?.rdpo_cold?.vs_twist
   const allWon = m1.by_target.filter((t) => t.cold === '5/5').map((t) => t.target)
   const noneWon = m1.by_target.filter((t) => t.cold === '0/5').map((t) => t.target)
   const noneBest = [...new Set(m1.cells.filter((x) => noneWon.includes(x.target)).map((x) => x.best_brief4))]
@@ -175,7 +178,7 @@ function M1Band({ m1 }: { m1: M1 }) {
   const bestOf = (_: Target[]) => noneBest.map((k) => IN_TEXT[k] ?? k).join(' and ')
   return (
     <Band id="m1" q="Does RDPO beat the classical methods at the same computing time?"
-      a={<>In <b className="t">{c.cold} of {c.cells}</b> benchmark cells it beats the best of the brief&rsquo;s four methods (milestone {c.required}), with its training charged; {c.amortised} of {c.cells} once a trained policy is reused.{allWon.length > 0 && <> It wins every {lower(allWon)} cell</>}{noneWon.length > 0 && <>{allWon.length > 0 ? ' and' : ' It wins'} no {lower(noneWon)} cell, where {bestOf(noneWon)} {noneBest.length > 1 ? 'are' : 'is'} already accurate</>}.</>}>
+      a={<>In <b className="t">{c.cold} of {c.cells}</b> benchmark cells it beats the best of the brief&rsquo;s four methods (milestone {c.required}), with its training charged; {c.amortised} of {c.cells} once a trained policy is reused.{allWon.length > 0 && <> It wins every {lower(allWon)} cell</>}{noneWon.length > 0 && <>{allWon.length > 0 ? ' and' : ' It wins'} no {lower(noneWon)} cell, where {bestOf(noneWon)} {noneBest.length > 1 ? 'are' : 'is'} already accurate</>}.{dn && dn.within_2x < dn.cells && <> On dense dependence graphs it does <b>not</b> keep within 2× of exponential twisting ({dn.within_2x} of {dn.cells} cells): there its training does not reach the target level within the budget, and twisting runs far more paths in the same time.</>}</>}>
       <div className="panel">
         <div className="ph">
           <div>
@@ -237,7 +240,7 @@ function M1Band({ m1 }: { m1: M1 }) {
                 {s && cold ? (
                   <>
                     <b>{cold.wins_vs_all_baselines} of {cold.cells}</b>
-                    <small>cells won by RDPO trained in budget{tw ? `; against twisting median error ratio ${tw.median_ratio.toFixed(2)}, within 2× in ${tw.within_2x} of ${tw.cells}` : ''} ({s.budget_s} s per cell)</small>
+                    <small>cells won by RDPO trained in budget ({s.budget_s} s per cell){tw ? `; against twisting its error is ${times(tw.median_ratio >= 1 ? tw.median_ratio : 1 / tw.median_ratio)}× ${tw.median_ratio >= 1 ? 'larger' : 'smaller'} (median), within 2× in ${tw.within_2x} of ${tw.cells}` : ''}{s.twist_paths_per_rdpo_path ? `; twisting runs ${s.twist_paths_per_rdpo_path.toFixed(0)} times as many paths in the same time` : ''}</small>
                   </>
                 ) : <small className="run">Running; this card fills in when the suite finishes.</small>}
               </div>

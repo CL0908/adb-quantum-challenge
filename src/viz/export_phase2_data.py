@@ -40,6 +40,15 @@ JOB_IDS = {"m3_job_quantum": 10103, "carec10": 10104, "asia-pacific28": 10105}
 SUITES = ["dense", "scaling", "pools"]
 
 
+def m1_dense_note(sd):
+    """Why the dense part fails (diagnosis in docs/phase2/BENCH.md, "Dense cells"); numbers from the suite file."""
+    rng = sd.get("exceedance_range")
+    r = sd.get("twist_paths_per_rdpo_path")
+    return ("On these graphs" + (f" (exceedance probabilities {rng[0]:.1e} to {rng[1]:.1e})" if rng else "")
+            + " RDPO's training does not reach the target level inside the budget" + (f", and in the same CPU time twisting runs {r:.0f} times as many paths (median)" if r else "")
+            + "; see BENCH.md, \"Dense cells\".")
+
+
 def git(*a):
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
@@ -50,9 +59,10 @@ def load(rel):
 
 
 def provenance(rel):
-    log = git("log", "-1", "--format=%h %cs", "--", f"results/{rel}")
-    commit, date = (log.split() + [None, None])[:2] if log else ("uncommitted", None)
-    return {"file": f"results/{rel}", "url": REPO + f"results/{rel}", "commit": commit, "date": date}
+    log = git("log", "-1", "--format=%h %cs %ct", "--", f"results/{rel}")
+    commit, date, ts = (log.split() + [None, None, None])[:3] if log else ("uncommitted", None, None)
+    return {"file": f"results/{rel}", "url": REPO + f"results/{rel}", "commit": commit, "date": date,
+            "ts": int(ts) if ts else None}
 
 
 # ---------------------------------------------------------------------------------------------- M1
@@ -100,7 +110,13 @@ def m1():
                             "budget_s": next(iter(sd["M1"])), "cells": len(sd["cells"]),
                             "summary": main, "time_normalised": b.get("time_normalised"),
                             "rows": [{"cell": c["cell"], "rel_rmse": c["rel_rmse"], "seconds": c["S_seconds"]}
-                                     for c in sd["cells"]]}
+                                     for c in sd["cells"]],
+                            "exceedance_range": [min(c["mu"] for c in sd["cells"] if c["target"] == "exceedance"),
+                                                 max(c["mu"] for c in sd["cells"] if c["target"] == "exceedance")]
+                            if any(c["target"] == "exceedance" for c in sd["cells"]) else None,
+                            "twist_paths_per_rdpo_path": sorted(c["size"]["twist"] / c["size"]["rdpo_cold"]
+                                                                for c in sd["cells"] if c["size"].get("twist"))[
+                                len(sd["cells"]) // 2] if all(c["size"].get("twist") for c in sd["cells"]) else None}
     return out
 
 
@@ -316,8 +332,8 @@ def report(o):
          f"{cr['cells']} cells** (milestone: {cr['required']}); {cr['cold_time_normalised']} of {cr['cells']} when each "
          f"run is normalised to the same time. With a policy trained once and reused (amortised): {cr['amortised']} of "
          f"{cr['cells']}.",
-         f"* Before the Phase 2 refit rule (keep refitting at the target level until the weights are spread, found on "
-         f"the QCentroid Platform): {cr['cold_before']} of {cr['cells']} cold, {cr['amortised_before']} amortised.",
+         f"* Before the Phase 2 refit rule (keep refitting at the target level until the weights are spread): "
+         f"{cr['cold_before']} of {cr['cells']} cold, {cr['amortised_before']} amortised.",
          "* By target: " + "; ".join(f"{t['label']} {t['cold']} cold, {t['amortised']} amortised" for t in a["by_target"]) + ".",
          f"* Against exponential twisting on the {a['vs_twist_cold']['cells']} threshold cells: median RMSE ratio "
          f"{a['vs_twist_cold']['median_ratio']:.2f} (cold), {a['vs_twist_amortised']['median_ratio']:.2f} (amortised); "
@@ -340,8 +356,16 @@ def report(o):
         L += [f"* `{s}` suite ({sd['cells']} cells, {sd['budget_s']} s budget): cold RDPO best of all methods in "
               f"{cold.get('wins_vs_all_baselines', '-')}/{cold.get('cells', '-')}; against twisting median ratio "
               f"{tw.get('median_ratio', float('nan')):.2f}, within 2x in {tw.get('within_2x', '-')}/{tw.get('cells', '-')}."]
-    L += ["", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in a["provenance"]) + "; details in "
-          "`docs/phase2/BENCH.md`.", ""]
+    dn = (a["suites"].get("dense") or {}).get("summary", {}).get("rdpo_cold", {}).get("vs_twist")
+    if dn:
+        ok = dn["within_2x"] == dn["cells"]
+        L += ["", f"**Milestone M1.** Benchmark part {'met' if cr['cold'] >= cr['required'] else 'not met'} "
+              f"({cr['cold']} of {cr['cells']} against {cr['required']} required). Dense part (within 2x of twisting on the "
+              f"dense threshold cells) {'met' if ok else 'not met'}: {dn['within_2x']} of {dn['cells']}."
+              + ("" if ok else " " + m1_dense_note(a["suites"]["dense"]))]
+    L += ["", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in
+                                      [*a["provenance"], *[sd["provenance"] for sd in a["suites"].values() if sd]])
+          + "; details in `docs/phase2/BENCH.md`.", ""]
 
     eq, rn, pe = b["shares"]["earthquake"], b["shares"]["rain"], b["prob_exceed_80m"]
     L += ["## 2. Extreme events across borders (M2)", "",
@@ -455,7 +479,7 @@ def main():
             [o["m3"][k]["provenance"] for k in ("platform", "quantum", "regional")] + \
             [j["provenance"] for j in (o["m3"].get("platform_v030") or {}).get("jobs", [])]
     dated = [p for p in provs if p["date"]]
-    latest = max(dated, key=lambda p: p["date"]) if dated else {"date": None, "commit": None}
+    latest = max(dated, key=lambda p: p["ts"]) if dated else {"date": None, "commit": None}
     o["asof"] = {"date": latest["date"], "commit": latest["commit"], "uncommitted": [p["file"] for p in provs if not p["date"]]}
     OUT.write_text(json.dumps(o, indent=1))
     REPORT.write_text(report(o))
