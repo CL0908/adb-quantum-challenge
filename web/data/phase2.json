@@ -1,0 +1,1738 @@
+{
+ "m1": {
+  "provenance": [
+   {
+    "file": "results/phase2/bench_benchmark_numpy.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_benchmark_numpy.json",
+    "commit": "d0304c8",
+    "date": "2026-12-12"
+   },
+   {
+    "file": "results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/archive/bench_benchmark_numpy_pre_ce_ess.json",
+    "commit": "d0304c8",
+    "date": "2026-12-12"
+   }
+  ],
+  "machine": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+  },
+  "versions": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "jax": "0.12.1"
+  },
+  "protocol": {
+   "description": "bench/equal_time.py docstring",
+   "clock": "cpu",
+   "single_thread_timing": true,
+   "everything_charged": true,
+   "rdpo_cold": "training charged",
+   "rdpo_amortised": "policy trained once beforehand, not charged here (train seconds in `train`)",
+   "budgets": [
+    "auto"
+   ],
+   "seed_base": 424200
+  },
+  "criterion": {
+   "cells": 25,
+   "required": 10,
+   "cold": 11,
+   "amortised": 16,
+   "cold_time_normalised": 12,
+   "cold_before": 8,
+   "amortised_before": 18
+  },
+  "by_target": [
+   {
+    "target": "expected_loss",
+    "label": "Expected loss",
+    "cold": "0/5",
+    "amortised": "0/5"
+   },
+   {
+    "target": "joint_attachment",
+    "label": "Joint attachment",
+    "cold": "0/5",
+    "amortised": "1/5"
+   },
+   {
+    "target": "exceedance",
+    "label": "Pool exceedance",
+    "cold": "2/5",
+    "amortised": "5/5"
+   },
+   {
+    "target": "stop_loss",
+    "label": "Stop-loss",
+    "cold": "4/5",
+    "amortised": "5/5"
+   },
+   {
+    "target": "joint_exhaustion",
+    "label": "Joint exhaustion",
+    "cold": "5/5",
+    "amortised": "5/5"
+   }
+  ],
+  "vs_twist_cold": {
+   "cells": 10,
+   "wins_ratio_lt_1": 5,
+   "within_2x": 10,
+   "median_ratio": 1.0042894612163171,
+   "worst_ratio": 1.3098428879802027
+  },
+  "vs_twist_amortised": {
+   "cells": 10,
+   "wins_ratio_lt_1": 10,
+   "within_2x": 10,
+   "median_ratio": 0.24019261455352486,
+   "worst_ratio": 0.3945682123681897
+  },
+  "reps": 24,
+  "cells": [
+   {
+    "scenario": "adb-base",
+    "scenario_label": "Base",
+    "target": "expected_loss",
+    "rel_rmse": {
+     "mc": 0.0023249618531248463,
+     "sobol": 0.00012242917909667446,
+     "stratified": 0.0008989523756855649,
+     "importance": 0.00209304424493993,
+     "smc": 0.0029008715299921974,
+     "rdpo_cold": 0.002774033387442035,
+     "rdpo_amortised": 0.0011046048861832523
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 22.658269931317264,
+    "ratio_amortised": 9.022398862210917,
+    "seconds": 0.04773264799999999,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-base",
+    "scenario_label": "Base",
+    "target": "joint_attachment",
+    "rel_rmse": {
+     "mc": 0.005783206130056308,
+     "sobol": 0.0007742176427404958,
+     "stratified": 0.003856753607875096,
+     "importance": 0.006683707036475242,
+     "smc": 0.009423475415009978,
+     "rdpo_cold": 0.0034351409813506203,
+     "rdpo_amortised": 0.0017220624856833448
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 4.436919015680478,
+    "ratio_amortised": 2.2242614874904754,
+    "seconds": 0.03507881799999968,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-base",
+    "scenario_label": "Base",
+    "target": "exceedance",
+    "rel_rmse": {
+     "mc": 0.009300850724195371,
+     "sobol": 0.0017150721076884235,
+     "stratified": 0.005004083622605957,
+     "importance": 0.0070810253870378995,
+     "smc": 0.006550275358332821,
+     "rdpo_cold": 0.0023632635900922893,
+     "rdpo_amortised": 0.0006226877910194234
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 1.3779383266150245,
+    "ratio_amortised": 0.36306799476710216,
+    "seconds": 0.051790731000000534,
+    "coverage_cold": 1.0,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-base",
+    "scenario_label": "Base",
+    "target": "stop_loss",
+    "rel_rmse": {
+     "mc": 0.016651995680745383,
+     "sobol": 0.002201549922025858,
+     "stratified": 0.007252022463020603,
+     "importance": 0.008412775579734275,
+     "smc": 0.0030415866644646775,
+     "rdpo_cold": 0.0022791113955715793,
+     "rdpo_amortised": 0.0006390459260592197
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 1.0352303950820019,
+    "ratio_amortised": 0.2902709221652226,
+    "seconds": 0.051777979000000585,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-base",
+    "scenario_label": "Base",
+    "target": "joint_exhaustion",
+    "rel_rmse": {
+     "mc": 0.18538771365364465,
+     "sobol": 0.19129981104813235,
+     "stratified": 0.12246383928518634,
+     "importance": 0.052769281271500566,
+     "smc": 0.025742701053898306,
+     "rdpo_cold": 0.006210930566861859,
+     "rdpo_amortised": 0.0010403612023917941
+    },
+    "best_brief4": "importance",
+    "ratio_cold": 0.11769973774905731,
+    "ratio_amortised": 0.019715280885466,
+    "seconds": 0.05637348399999986,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-independent",
+    "scenario_label": "Independent",
+    "target": "expected_loss",
+    "rel_rmse": {
+     "mc": 0.001848256186176359,
+     "sobol": 7.81305502629035e-05,
+     "stratified": 0.0010020518817596316,
+     "importance": 0.0021568034835090662,
+     "smc": 0.0024824976496544407,
+     "rdpo_cold": 0.0018015231277672397,
+     "rdpo_amortised": 0.0005025076247332409
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 23.057857927599997,
+    "ratio_amortised": 6.431640671188671,
+    "seconds": 0.04665682400000115,
+    "coverage_cold": 1.0,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-independent",
+    "scenario_label": "Independent",
+    "target": "joint_attachment",
+    "rel_rmse": {
+     "mc": 0.006773540021717423,
+     "sobol": 0.0015623284727961195,
+     "stratified": 0.0044632681062547275,
+     "importance": 0.005102210736442257,
+     "smc": 0.011009788227245455,
+     "rdpo_cold": 0.0033125321861159065,
+     "rdpo_amortised": 0.00034023915196153867
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 2.120253355037065,
+    "ratio_amortised": 0.2177769642465827,
+    "seconds": 0.04494819099999958,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-independent",
+    "scenario_label": "Independent",
+    "target": "exceedance",
+    "rel_rmse": {
+     "mc": 0.013855218306013148,
+     "sobol": 0.002688307409356682,
+     "stratified": 0.006506770842266284,
+     "importance": 0.00578685397631376,
+     "smc": 0.0049486560769809035,
+     "rdpo_cold": 0.0035254958832798156,
+     "rdpo_amortised": 0.0004736539051754837
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 1.3114184304255125,
+    "ratio_amortised": 0.17619038043302873,
+    "seconds": 0.0430660809999992,
+    "coverage_cold": 0.9166666666666666,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-independent",
+    "scenario_label": "Independent",
+    "target": "stop_loss",
+    "rel_rmse": {
+     "mc": 0.01894840835399669,
+     "sobol": 0.004033218938327786,
+     "stratified": 0.008517994021191725,
+     "importance": 0.007461031319489278,
+     "smc": 0.002875383071988655,
+     "rdpo_cold": 0.00311530275088285,
+     "rdpo_amortised": 0.0004257620462503952
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 0.7724110192179368,
+    "ratio_amortised": 0.10556383195674483,
+    "seconds": 0.04407840500000049,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-independent",
+    "scenario_label": "Independent",
+    "target": "joint_exhaustion",
+    "rel_rmse": {
+     "mc": 0.7978651463508053,
+     "sobol": 0.6887540548412592,
+     "stratified": 0.3952757403195042,
+     "importance": 0.1256749232888408,
+     "smc": 0.05857962803095289,
+     "rdpo_cold": 0.002447141644925358,
+     "rdpo_amortised": 0.0010230365283504248
+    },
+    "best_brief4": "importance",
+    "ratio_cold": 0.019471996328981642,
+    "ratio_amortised": 0.00814033938973778,
+    "seconds": 0.04549031499999856,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-common-shock",
+    "scenario_label": "Common shock",
+    "target": "expected_loss",
+    "rel_rmse": {
+     "mc": 0.002320905477584341,
+     "sobol": 0.00012121180078937787,
+     "stratified": 0.0008917135762627001,
+     "importance": 0.0015533313907536994,
+     "smc": 0.003589311170082686,
+     "rdpo_cold": 0.0025225897831807043,
+     "rdpo_amortised": 0.0007766874341701414
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 20.811420725974116,
+    "ratio_amortised": 6.4076882705483635,
+    "seconds": 0.04793413399999835,
+    "coverage_cold": 1.0,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-common-shock",
+    "scenario_label": "Common shock",
+    "target": "joint_attachment",
+    "rel_rmse": {
+     "mc": 0.006219208893066319,
+     "sobol": 0.001229578337016938,
+     "stratified": 0.002473167480334576,
+     "importance": 0.006628186291320965,
+     "smc": 0.008138623187859916,
+     "rdpo_cold": 0.003114835501128681,
+     "rdpo_amortised": 0.0014493713821374496
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 2.5332550252028168,
+    "ratio_amortised": 1.178754812526828,
+    "seconds": 0.0367151380000017,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-common-shock",
+    "scenario_label": "Common shock",
+    "target": "exceedance",
+    "rel_rmse": {
+     "mc": 0.007857189424028589,
+     "sobol": 0.001375203874151872,
+     "stratified": 0.005222734112297095,
+     "importance": 0.005780690236662643,
+     "smc": 0.005610562480487101,
+     "rdpo_cold": 0.002332283604345206,
+     "rdpo_amortised": 0.000516910124552946
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 1.6959547949089313,
+    "ratio_amortised": 0.375878903680183,
+    "seconds": 0.050555965000000924,
+    "coverage_cold": 0.9166666666666666,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-common-shock",
+    "scenario_label": "Common shock",
+    "target": "stop_loss",
+    "rel_rmse": {
+     "mc": 0.009961405816827749,
+     "sobol": 0.0018940505385100761,
+     "stratified": 0.004890026227306188,
+     "importance": 0.006779634526227777,
+     "smc": 0.003078174578802547,
+     "rdpo_cold": 0.00187741847849802,
+     "rdpo_amortised": 0.0005386939621372375
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 0.9912187876332278,
+    "ratio_amortised": 0.2844137213788352,
+    "seconds": 0.04869946200000186,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-common-shock",
+    "scenario_label": "Common shock",
+    "target": "joint_exhaustion",
+    "rel_rmse": {
+     "mc": 0.14445213702633736,
+     "sobol": 0.1316063384467113,
+     "stratified": 0.06410914610418161,
+     "importance": 0.03415703967136835,
+     "smc": 0.03496531053184879,
+     "rdpo_cold": 0.017946771142048554,
+     "rdpo_amortised": 0.001524820766696911
+    },
+    "best_brief4": "importance",
+    "ratio_cold": 0.525419395671229,
+    "ratio_amortised": 0.044641478926965385,
+    "seconds": 0.05337830799999921,
+    "coverage_cold": 0.875,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-stress",
+    "scenario_label": "Rain stress",
+    "target": "expected_loss",
+    "rel_rmse": {
+     "mc": 0.0031012999098393003,
+     "sobol": 0.00013702266083017687,
+     "stratified": 0.0012844909692014952,
+     "importance": 0.0016925961377366736,
+     "smc": 0.0036360542278173914,
+     "rdpo_cold": 0.0026308965702472654,
+     "rdpo_amortised": 0.0008418711598625619
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 19.200448701751206,
+    "ratio_amortised": 6.1440286939542075,
+    "seconds": 0.04498056899999625,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-stress",
+    "scenario_label": "Rain stress",
+    "target": "joint_attachment",
+    "rel_rmse": {
+     "mc": 0.003960235598146023,
+     "sobol": 0.0007913970459092736,
+     "stratified": 0.0026090279181915383,
+     "importance": 0.005928379686293871,
+     "smc": 0.006512507388667353,
+     "rdpo_cold": 0.0036165212787817647,
+     "rdpo_amortised": 0.001488693152918464
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 4.569793755834118,
+    "ratio_amortised": 1.8810951602782822,
+    "seconds": 0.04015100099999813,
+    "coverage_cold": 1.0,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-stress",
+    "scenario_label": "Rain stress",
+    "target": "exceedance",
+    "rel_rmse": {
+     "mc": 0.011867041160222054,
+     "sobol": 0.002459583262332488,
+     "stratified": 0.005561475721511953,
+     "importance": 0.005180506720952414,
+     "smc": 0.004912436169490448,
+     "rdpo_cold": 0.0018720264189892235,
+     "rdpo_amortised": 0.0006923913380841647
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 0.7611152863407971,
+    "ratio_amortised": 0.2815075824786479,
+    "seconds": 0.052460798999995006,
+    "coverage_cold": 1.0,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-stress",
+    "scenario_label": "Rain stress",
+    "target": "stop_loss",
+    "rel_rmse": {
+     "mc": 0.012963089151019585,
+     "sobol": 0.0026479847739802236,
+     "stratified": 0.006651475746771726,
+     "importance": 0.005666540774587489,
+     "smc": 0.0036399381757424073,
+     "rdpo_cold": 0.0024207651717457574,
+     "rdpo_amortised": 0.0008192490884800655
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 0.9141914997143548,
+    "ratio_amortised": 0.3093858758291274,
+    "seconds": 0.05324900400000132,
+    "coverage_cold": 0.875,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-stress",
+    "scenario_label": "Rain stress",
+    "target": "joint_exhaustion",
+    "rel_rmse": {
+     "mc": 0.11643882854021985,
+     "sobol": 0.11861416290564439,
+     "stratified": 0.10106584348713071,
+     "importance": 0.044044051111054486,
+     "smc": 0.020090369291963547,
+     "rdpo_cold": 0.00579310459768057,
+     "rdpo_amortised": 0.001309501668774571
+    },
+    "best_brief4": "importance",
+    "ratio_cold": 0.13152978555659192,
+    "ratio_amortised": 0.029731635390957554,
+    "seconds": 0.05915867400000252,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-cover",
+    "scenario_label": "Rain cover",
+    "target": "expected_loss",
+    "rel_rmse": {
+     "mc": 0.002078722775906832,
+     "sobol": 0.00014424607137197102,
+     "stratified": 0.0008193150271562406,
+     "importance": 0.002139527537438852,
+     "smc": 0.003695407400225886,
+     "rdpo_cold": 0.0033774353272592794,
+     "rdpo_amortised": 0.0017214788389198496
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 23.41440078842633,
+    "ratio_amortised": 11.934320446625048,
+    "seconds": 0.04503789399999647,
+    "coverage_cold": 0.875,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-cover",
+    "scenario_label": "Rain cover",
+    "target": "joint_attachment",
+    "rel_rmse": {
+     "mc": 0.005317758433427153,
+     "sobol": 0.0010229410350297153,
+     "stratified": 0.002898112127176383,
+     "importance": 0.005204192175161027,
+     "smc": 0.00810121657326436,
+     "rdpo_cold": 0.0036310496508921075,
+     "rdpo_amortised": 0.0018610330425063131
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 3.5496177458426326,
+    "ratio_amortised": 1.8192964978203774,
+    "seconds": 0.03619823700000069,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-cover",
+    "scenario_label": "Rain cover",
+    "target": "exceedance",
+    "rel_rmse": {
+     "mc": 0.016286289871995367,
+     "sobol": 0.003963932123910824,
+     "stratified": 0.005564834795430828,
+     "importance": 0.007407945251590605,
+     "smc": 0.0046245923590977215,
+     "rdpo_cold": 0.0029682627124396656,
+     "rdpo_amortised": 0.0009477366652159043
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 0.7488177445155572,
+    "ratio_amortised": 0.23909003373167378,
+    "seconds": 0.05451637000000176,
+    "coverage_cold": 0.9166666666666666,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-cover",
+    "scenario_label": "Rain cover",
+    "target": "stop_loss",
+    "rel_rmse": {
+     "mc": 0.014733027437992352,
+     "sobol": 0.0028211762794974164,
+     "stratified": 0.006384886850989471,
+     "importance": 0.007411909176210389,
+     "smc": 0.0034486274493772742,
+     "rdpo_cold": 0.0022683378430875586,
+     "rdpo_amortised": 0.0005948298761196523
+    },
+    "best_brief4": "sobol",
+    "ratio_cold": 0.8040397402928879,
+    "ratio_amortised": 0.2108446325890771,
+    "seconds": 0.05536662000000092,
+    "coverage_cold": 0.9166666666666666,
+    "reps": 24
+   },
+   {
+    "scenario": "adb-rain-cover",
+    "scenario_label": "Rain cover",
+    "target": "joint_exhaustion",
+    "rel_rmse": {
+     "mc": 0.18302932111822875,
+     "sobol": 0.1808563222626887,
+     "stratified": 0.1193627225620776,
+     "importance": 0.05597960812441825,
+     "smc": 0.017207087028794123,
+     "rdpo_cold": 0.0027260019173717897,
+     "rdpo_amortised": 0.000934634636013324
+    },
+    "best_brief4": "importance",
+    "ratio_cold": 0.048696337982807536,
+    "ratio_amortised": 0.01669598390070968,
+    "seconds": 0.05786906099999811,
+    "coverage_cold": 0.9583333333333334,
+    "reps": 24
+   }
+  ],
+  "suites": {
+   "dense": null,
+   "scaling": null,
+   "pools": null
+  },
+  "anchor_paths": 16384,
+  "before_after": [
+   {
+    "cell": "adb-base|joint_exhaustion",
+    "label": "Base",
+    "before": 0.0248902484707913,
+    "after": 0.006210930566861859
+   },
+   {
+    "cell": "adb-independent|joint_exhaustion",
+    "label": "Independent",
+    "before": 0.003018779034223716,
+    "after": 0.002447141644925358
+   },
+   {
+    "cell": "adb-common-shock|joint_exhaustion",
+    "label": "Common shock",
+    "before": 0.03182154128992307,
+    "after": 0.017946771142048554
+   },
+   {
+    "cell": "adb-rain-stress|joint_exhaustion",
+    "label": "Rain stress",
+    "before": 0.0462984554094456,
+    "after": 0.00579310459768057
+   },
+   {
+    "cell": "adb-rain-cover|joint_exhaustion",
+    "label": "Rain cover",
+    "before": 0.003191708853165457,
+    "after": 0.0027260019173717897
+   }
+  ]
+ },
+ "m2": {
+  "provenance": [
+   {
+    "file": "results/phase2/dependence_trigger.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/dependence_trigger.json",
+    "commit": "30cebe0",
+    "date": "2026-12-11"
+   },
+   {
+    "file": "results/finance.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/finance.json",
+    "commit": "fb3021b",
+    "date": "2026-11-18"
+   }
+  ],
+  "shares": {
+   "earthquake": {
+    "brief": 0.0745,
+    "phase1": {
+     "point": 0.55,
+     "ci95": [
+      0.25409386787461596,
+      0.8270322433271518
+     ],
+     "basis": "5 coincident loss years, Jeffreys Beta"
+    },
+    "trigger": {
+     "point": 0.36984567025959725,
+     "ci95": [
+      0.2786175693501034,
+      0.46413235513770634
+     ],
+     "design": "bbox+0.5"
+    },
+    "ground_motion": {
+     "point": 0.017699676375404528,
+     "ci95": [
+      0.006425853713114727,
+      0.04499979675855959
+     ]
+    },
+    "design_envelope_ci95": [
+     0.0,
+     0.5302080448589358
+    ]
+   },
+   "rain": {
+    "brief": 0.25,
+    "phase1": {
+     "point": 0.027472527472527472,
+     "ci95": [
+      0.004645964729405221,
+      0.06937266030741875
+     ],
+     "basis": "48 stations pooled over neighbour pairs, 1-in-5-year level"
+    },
+    "trigger": {
+     "point": 0.09288311097388027,
+     "ci95": [
+      9.526883643343142e-05,
+      0.6498819165456191
+     ],
+     "config": "gpcp_mean_k10"
+    }
+   }
+  },
+  "prob_exceed_80m": {
+   "brief": 0.012046720907534038,
+   "model_free": [
+    0.0,
+    0.08982173105633026
+   ],
+   "primary": {
+    "median": 0.02801603415588684,
+    "ci95": [
+     0.02294995258282651,
+     0.03309024393553707
+    ],
+    "min": 0.01964095097968866,
+    "max": 0.03797751843747802
+   },
+   "widest_variant": {
+    "key": "eq_all_designs__rain_grid_variants",
+    "median": 0.024530401038636736,
+    "ci95": [
+     0.0072379317949245025,
+     0.034678196558720384
+    ],
+    "min": 0.007186115728013936,
+    "max": 0.03849098130918287
+   },
+   "joint_exhaustion_primary": {
+    "median": 7.686537091586923e-05,
+    "ci95": [
+     1.522396560713001e-05,
+     0.00019424681170246736
+    ],
+    "min": 1.1661726551367959e-05,
+    "max": 0.0002533892007255594
+   },
+   "joint_exhaustion_brief": 3.163304630917887e-05,
+   "delivered_fraction_primary": {
+    "median": 0.9314677234062486,
+    "ci95": [
+     0.9182724126928233,
+     0.9436450148968508
+    ],
+    "min": 0.9066384838631859,
+    "max": 0.9515956870628342
+   }
+  },
+  "sources": {
+   "rain_grid": {
+    "gpcp": {
+     "url": "https://noaa-cdr-precip-gpcp-daily-pds.s3.amazonaws.com",
+     "licence": "NOAA CDR, no constraints on access or use"
+    },
+    "persiann": {
+     "url": "https://noaa-cdr-precip-persiann-pds.s3.amazonaws.com",
+     "licence": "NOAA CDR, no constraints on access or use"
+    },
+    "stations": {
+     "url": "https://noaa-ghcn-pds.s3.amazonaws.com",
+     "licence": "NOAA GHCN-Daily, public domain"
+    }
+   },
+   "earthquake": "data/real/usgs_m55_central_asia_wide_1965_2016.csv (USGS NEIC via plotly/datasets mirror), declustered",
+   "gmpe": "Boore, Joyner and Fumal 1997 (PGA) with Wells and Coppersmith 1994 rupture length; see eq_trigger.py",
+   "boundaries": "data/real/kg_tj_boundaries.geojson (Natural Earth derived, datasets/geo-countries)",
+   "finance": "results/finance.json (model-free coupling range), src/finance/analysis.py (exact term law, LP objectives)"
+  },
+  "choices": {
+   "rain_index": "21-day sum of daily rainfall, area-weighted country mean over grid cells (cell to the country holding most of it)",
+   "rain_level": "annual exceedance 0.02 (1-in-50) by GEV (L-moments, shape in [-0.1, 0.3]); shares measured at q in 0.5..0.05 and extrapolated by expit(a + g ln q)",
+   "eq_boxes": "country bounding box with margin 0, 0.5, 1.0 degrees, and boxes around the main population centres (+-1, +-2 degrees); thresholds tuned to 3.883% / 3.925%",
+   "pairing": "1000 independent draws of (eq share, rain share) with replacement from the bootstrap draws",
+   "symmetric_share": "mean of P(other triggers | own triggers) over the two directions; model multiplier m = share / 0.0745"
+  }
+ },
+ "m3": {
+  "platform": {
+   "job": 10102,
+   "provenance": {
+    "file": "results/phase2/platform/job_10102_validation.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/platform/job_10102_validation.json",
+    "commit": "19149f6",
+    "date": "2026-12-12"
+   },
+   "solver_version": "0.2.5",
+   "runtime": {
+    "python": "3.11.18",
+    "numpy": "2.3.3",
+    "scipy": "1.16.2"
+   },
+   "seeds": 20,
+   "seconds_one_run": 3.0193204919999914,
+   "seconds_total": 65.20100022,
+   "pooled": {
+    "mc": {
+     "covered": 95,
+     "intervals": 100,
+     "coverage": 0.95,
+     "coverage_ci95": [
+      0.8882480347279118,
+      0.9784566385436864
+     ],
+     "max_abs_rel_error": 1.0
+    },
+    "exponential_twisting": {
+     "covered": 96,
+     "intervals": 100,
+     "coverage": 0.96,
+     "coverage_ci95": [
+      0.9016278276739262,
+      0.984336949448152
+     ],
+     "max_abs_rel_error": 0.14521050829060855
+    },
+    "rdpo": {
+     "covered": 97,
+     "intervals": 100,
+     "coverage": 0.97,
+     "coverage_ci95": [
+      0.915479219195973,
+      0.9897456617765851
+     ],
+     "max_abs_rel_error": 0.01903467043371002
+    }
+   },
+   "median_half_width": {
+    "expected_loss": {
+     "mc": 0.032978925209616816,
+     "exponential_twisting": 0.015977904166450244,
+     "rdpo": 0.011037632070401399
+    },
+    "joint_attachment": {
+     "mc": 0.07156544030307753,
+     "exponential_twisting": 0.053979831893667556,
+     "rdpo": 0.010699905609057888
+    },
+    "exceedance": {
+     "mc": 0.1414212290855048,
+     "exponential_twisting": 0.04130256924261301,
+     "rdpo": 0.009761694151140695
+    },
+    "stop_loss": {
+     "mc": 0.18163232601250373,
+     "exponential_twisting": 0.02750518833894481,
+     "rdpo": 0.007541806804516261
+    },
+    "joint_exhaustion": {
+     "mc": 3.7052658384521786,
+     "exponential_twisting": 0.20252995813193747,
+     "rdpo": 0.007901991685771173
+    }
+   }
+  },
+  "quantum": {
+   "provenance": {
+    "file": "results/phase2/quantum_stage.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/quantum_stage.json",
+    "commit": "f09e02e",
+    "date": "2026-12-12"
+   },
+   "solver": {
+    "name": "adb-drb-joint-tail",
+    "version": "0.3.0",
+    "runtime": {
+     "python": "3.13.18",
+     "numpy": "2.3.3",
+     "scipy": "1.16.2"
+    }
+   },
+   "definition": "Q-RDPO guarded amplitude estimation, emulated on CPU (no quantum hardware or SDK): product-form tilted loading, amplitude a = mu/M exact from all 100^3 paths, iterative amplitude estimation (Clopper-Pearson, 100 shots per round) to relative half-width 0.01; noise = global depolarising, 250 two-qubit gates per application of A; guard = quantum interval must overlap the RDPO interval, else RDPO is reported",
+   "eps_rel": 0.01,
+   "ideal_covered": 25,
+   "cases": 25,
+   "ideal_max_rel_error": 0.0035329550112296907,
+   "per_target": [
+    {
+     "target": "expected_loss",
+     "label": "Expected loss",
+     "ratio": [
+      8.34149987108427,
+      18.401596350009424
+     ],
+     "mc_ratio": [
+      79.29610412624623,
+      143.4461698521437
+     ],
+     "gain": [
+      6.1391655794601325,
+      6.848599703591615
+     ],
+     "a_calls": [
+      9400,
+      16700
+     ]
+    },
+    {
+     "target": "joint_attachment",
+     "label": "Joint attachment",
+     "ratio": [
+      1.6854782059043039,
+      4.607698098370368
+     ],
+     "mc_ratio": [
+      83.94730812570823,
+      183.4529542281186
+     ],
+     "gain": [
+      1.0564258876378483,
+      1.3334237030249358
+     ],
+     "a_calls": [
+      18400,
+      60300
+     ]
+    },
+    {
+     "target": "exceedance",
+     "label": "Pool exceedance",
+     "ratio": [
+      1.2125101884247016,
+      5.898513165769451
+     ],
+     "mc_ratio": [
+      261.86550338185754,
+      911.3081793292729
+     ],
+     "gain": [
+      6.2614664617046785,
+      9.77964221911438
+     ],
+     "a_calls": [
+      11800,
+      33300
+     ]
+    },
+    {
+     "target": "stop_loss",
+     "label": "Stop-loss",
+     "ratio": [
+      1.9422682058009548,
+      5.658808819258114
+     ],
+     "mc_ratio": [
+      1046.368708307809,
+      2931.177794725063
+     ],
+     "gain": [
+      38.56152611912301,
+      78.33544647149266
+     ],
+     "a_calls": [
+      14100,
+      26900
+     ]
+    },
+    {
+     "target": "joint_exhaustion",
+     "label": "Joint exhaustion",
+     "ratio": [
+      0.45164607396823814,
+      0.9648800413514185
+     ],
+     "mc_ratio": [
+      24265.655894356332,
+      181798.49537059196
+     ],
+     "gain": [
+      118.68721105906569,
+      500.0578351355125
+     ],
+     "a_calls": [
+      39000,
+      225000
+     ]
+    }
+   ],
+   "break_even_us": [
+    6.873054574288144,
+    93.40586288038924
+   ],
+   "noise": [
+    {
+     "p2": 0.0,
+     "accepted": 25,
+     "cases": 25,
+     "max_reported_rel_error": 0.0035329550112296907
+    },
+    {
+     "p2": 1e-05,
+     "accepted": 24,
+     "cases": 25,
+     "max_reported_rel_error": 0.016047871731803415
+    },
+    {
+     "p2": 0.0001,
+     "accepted": 7,
+     "cases": 25,
+     "max_reported_rel_error": 0.01349406934457039
+    },
+    {
+     "p2": 0.001,
+     "accepted": 0,
+     "cases": 25,
+     "max_reported_rel_error": 0.01349406934457039
+    }
+   ],
+   "rows": [
+    {
+     "scenario": "adb-base",
+     "target": "expected_loss",
+     "amplitude": 0.39955830983570423,
+     "gain": 6.352585559034092,
+     "covers": true,
+     "rel_error": 0.0008130740112913766,
+     "a_calls": 10300,
+     "rdpo_paths": 85917.44867216799,
+     "mc_paths": 928770.0615430414,
+     "break_even_us": 44.32946736951839
+    },
+    {
+     "scenario": "adb-base",
+     "target": "joint_attachment",
+     "amplitude": 0.047372371686834655,
+     "gain": 1.073284242701894,
+     "covers": true,
+     "rel_error": 0.0008912774103857547,
+     "a_calls": 27900,
+     "rdpo_paths": 48872.50970554428,
+     "mc_paths": 2342129.8967072596,
+     "break_even_us": 8.70814780196638
+    },
+    {
+     "scenario": "adb-base",
+     "target": "exceedance",
+     "amplitude": 0.08707180108885319,
+     "gain": 7.227842477399671,
+     "covers": true,
+     "rel_error": 0.0002972347722262904,
+     "a_calls": 33300,
+     "rdpo_paths": 196420.4884201227,
+     "mc_paths": 24140919.155434903,
+     "break_even_us": 58.81643360513336
+    },
+    {
+     "scenario": "adb-base",
+     "target": "stop_loss",
+     "amplitude": 0.15744091018491602,
+     "gain": 44.607980241713115,
+     "covers": true,
+     "rel_error": 0.00010562074256478331,
+     "a_calls": 14100,
+     "rdpo_paths": 27385.981701793462,
+     "mc_paths": 14927437.300684346,
+     "break_even_us": 19.45555006324797
+    },
+    {
+     "scenario": "adb-base",
+     "target": "joint_exhaustion",
+     "amplitude": 0.005299011643557256,
+     "gain": 167.51505978163277,
+     "covers": true,
+     "rel_error": 0.001030672921091469,
+     "a_calls": 188000,
+     "rdpo_paths": 162470.7530601749,
+     "mc_paths": 16145815931.719439,
+     "break_even_us": 15.408598505080336
+    },
+    {
+     "scenario": "adb-independent",
+     "target": "expected_loss",
+     "amplitude": 0.4128563895544684,
+     "gain": 6.564011994437331,
+     "covers": true,
+     "rel_error": 0.001746320569815703,
+     "a_calls": 11900,
+     "rdpo_paths": 112287.52471404777,
+     "mc_paths": 1278781.440107945,
+     "break_even_us": 51.099634794626056
+    },
+    {
+     "scenario": "adb-independent",
+     "target": "joint_attachment",
+     "amplitude": 0.02926438202668474,
+     "gain": 1.0776248516133864,
+     "covers": true,
+     "rel_error": 0.000758738999322676,
+     "a_calls": 53900,
+     "rdpo_paths": 176984.87348153838,
+     "mc_paths": 8679253.898132907,
+     "break_even_us": 16.980135840510037
+    },
+    {
+     "scenario": "adb-independent",
+     "target": "exceedance",
+     "amplitude": 0.06253177471619828,
+     "gain": 8.701967852873453,
+     "covers": true,
+     "rel_error": 0.0010151947368218122,
+     "a_calls": 21700,
+     "rdpo_paths": 112489.5866385421,
+     "mc_paths": 12236820.41946066,
+     "break_even_us": 49.37656097716173
+    },
+    {
+     "scenario": "adb-independent",
+     "target": "stop_loss",
+     "amplitude": 0.12819068340046466,
+     "gain": 59.87894853578175,
+     "covers": true,
+     "rel_error": 0.0013253797571149725,
+     "a_calls": 26900,
+     "rdpo_paths": 152221.95723804328,
+     "mc_paths": 70318326.30969816,
+     "break_even_us": 54.41129599525764
+    },
+    {
+     "scenario": "adb-independent",
+     "target": "joint_exhaustion",
+     "amplitude": 0.001200882413903399,
+     "gain": 306.041674442713,
+     "covers": true,
+     "rel_error": 0.0018846958790292138,
+     "a_calls": 225000,
+     "rdpo_paths": 106829.27840004183,
+     "mc_paths": 40904661458.383194,
+     "break_even_us": 7.990717207920374
+    },
+    {
+     "scenario": "adb-common-shock",
+     "target": "expected_loss",
+     "amplitude": 0.3872644304193717,
+     "gain": 6.1571249243226935,
+     "covers": true,
+     "rel_error": 0.00014883667547448847,
+     "a_calls": 9400,
+     "rdpo_paths": 108386.93269333187,
+     "mc_paths": 745383.3787867146,
+     "break_even_us": 65.29176603092026
+    },
+    {
+     "scenario": "adb-common-shock",
+     "target": "joint_attachment",
+     "amplitude": 0.05402406508458126,
+     "gain": 1.0692399477331156,
+     "covers": true,
+     "rel_error": 0.00020147980775769337,
+     "a_calls": 28900,
+     "rdpo_paths": 48710.32015063438,
+     "mc_paths": 2597490.5587945925,
+     "break_even_us": 8.81835623717891
+    },
+    {
+     "scenario": "adb-common-shock",
+     "target": "exceedance",
+     "amplitude": 0.1005992872916604,
+     "gain": 6.2614664617046785,
+     "covers": true,
+     "rel_error": 0.00022537563321691173,
+     "a_calls": 11800,
+     "rdpo_paths": 14307.620223411479,
+     "mc_paths": 3090012.9399059187,
+     "break_even_us": 10.853966931822002
+    },
+    {
+     "scenario": "adb-common-shock",
+     "target": "stop_loss",
+     "amplitude": 0.18559824972334268,
+     "gain": 38.56152611912301,
+     "covers": true,
+     "rel_error": 0.003274977512058195,
+     "a_calls": 14500,
+     "rdpo_paths": 29352.27477545543,
+     "mc_paths": 15172346.27046323,
+     "break_even_us": 18.69686812406589
+    },
+    {
+     "scenario": "adb-common-shock",
+     "target": "joint_exhaustion",
+     "amplitude": 0.005222420323175489,
+     "gain": 118.68721105906569,
+     "covers": true,
+     "rel_error": 0.0005304606051289481,
+     "a_calls": 200400,
+     "rdpo_paths": 193361.96028682427,
+     "mc_paths": 13131418551.432602,
+     "break_even_us": 16.89398240820617
+    },
+    {
+     "scenario": "adb-rain-stress",
+     "target": "expected_loss",
+     "amplitude": 0.42860990183159886,
+     "gain": 6.1391655794601325,
+     "covers": true,
+     "rel_error": 0.00032802193679993516,
+     "a_calls": 16700,
+     "rdpo_paths": 293514.8338656475,
+     "mc_paths": 2395551.0365307997,
+     "break_even_us": 79.13505462798163
+    },
+    {
+     "scenario": "adb-rain-stress",
+     "target": "joint_attachment",
+     "amplitude": 0.07443988451194508,
+     "gain": 1.0564258876378483,
+     "covers": true,
+     "rel_error": 0.0008558634709382036,
+     "a_calls": 60300,
+     "rdpo_paths": 277844.1953317332,
+     "mc_paths": 11062213.139955552,
+     "break_even_us": 23.410850656894482
+    },
+    {
+     "scenario": "adb-rain-stress",
+     "target": "exceedance",
+     "amplitude": 0.09036549366160007,
+     "gain": 6.838080043320292,
+     "covers": true,
+     "rel_error": 0.0023129537349188653,
+     "a_calls": 21200,
+     "rdpo_paths": 45774.957886622215,
+     "mc_paths": 9561165.499707913,
+     "break_even_us": 19.339049123001022
+    },
+    {
+     "scenario": "adb-rain-stress",
+     "target": "stop_loss",
+     "amplitude": 0.16123124408106027,
+     "gain": 42.112627099077436,
+     "covers": true,
+     "rel_error": 3.411045022026059e-05,
+     "a_calls": 22300,
+     "rdpo_paths": 53106.14193707361,
+     "mc_paths": 35627773.40179663,
+     "break_even_us": 23.6514983596531
+    },
+    {
+     "scenario": "adb-rain-stress",
+     "target": "joint_exhaustion",
+     "amplitude": 0.010721507931035037,
+     "gain": 154.8329302424393,
+     "covers": true,
+     "rel_error": 0.0035329550112296907,
+     "a_calls": 39000,
+     "rdpo_paths": 17614.196884761288,
+     "mc_paths": 946360579.879897,
+     "break_even_us": 6.873054574288144
+    },
+    {
+     "scenario": "adb-rain-cover",
+     "target": "expected_loss",
+     "amplitude": 0.426755570938781,
+     "gain": 6.848599703591615,
+     "covers": true,
+     "rel_error": 0.00018159071029593253,
+     "a_calls": 16300,
+     "rdpo_paths": 299946.02050515363,
+     "mc_paths": 2275140.4094942943,
+     "break_even_us": 93.40586288038924
+    },
+    {
+     "scenario": "adb-rain-cover",
+     "target": "joint_attachment",
+     "amplitude": 0.058854347024339504,
+     "gain": 1.3334237030249358,
+     "covers": true,
+     "rel_error": 0.0031074908165784313,
+     "a_calls": 18400,
+     "rdpo_paths": 57311.81440104797,
+     "mc_paths": 1986504.3596600366,
+     "break_even_us": 16.278162409073506
+    },
+    {
+     "scenario": "adb-rain-cover",
+     "target": "exceedance",
+     "amplitude": 0.06842903009370578,
+     "gain": 9.77964221911438,
+     "covers": true,
+     "rel_error": 0.0008334177418794099,
+     "a_calls": 31500,
+     "rdpo_paths": 88542.36092126266,
+     "mc_paths": 28706207.648872096,
+     "break_even_us": 33.196688602025915
+    },
+    {
+     "scenario": "adb-rain-cover",
+     "target": "stop_loss",
+     "amplitude": 0.16737098727054162,
+     "gain": 78.33544647149266,
+     "covers": true,
+     "rel_error": 5.013675669554308e-05,
+     "a_calls": 26300,
+     "rdpo_paths": 112149.3170813878,
+     "mc_paths": 77089976.00126916,
+     "break_even_us": 55.4166174921527
+    },
+    {
+     "scenario": "adb-rain-cover",
+     "target": "joint_exhaustion",
+     "amplitude": 0.0158183526561094,
+     "gain": 500.0578351355125,
+     "covers": true,
+     "rel_error": 0.0008054507036824284,
+     "a_calls": 58300,
+     "rdpo_paths": 44239.326032048346,
+     "mc_paths": 4849173572.759955,
+     "break_even_us": 12.008960618515117
+    }
+   ],
+   "ft_seconds_per_call": 0.5434284546426044,
+   "ft_source": {
+    "file": "results/structured.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/structured.json",
+    "commit": "fb3021b",
+    "date": "2026-11-18"
+   },
+   "ft_logical_qubits": 52,
+   "ft_toffoli_per_A": 156,
+   "ft_physical_qubits": 89000
+  },
+  "regional": {
+   "provenance": {
+    "file": "results/phase2/solver_regional.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/solver_regional.json",
+    "commit": "c36d1d7",
+    "date": "2026-12-12"
+   },
+   "solver": {
+    "name": "adb-drb-joint-tail",
+    "version": "0.3.0",
+    "runtime": {
+     "python": "3.13.18",
+     "numpy": "2.3.3",
+     "scipy": "1.16.2",
+     "blas_single_thread": [
+      "libscipy_openblas64_-8fb3d286.so",
+      "libscipy_openblas-b75cc656.so"
+     ]
+    },
+    "engine": "jointtail 0.1.0"
+   },
+   "runs": [
+    {
+     "dataset": "jointtail-v1-carec10",
+     "pool": "carec10",
+     "n": 10,
+     "wall_s": 0.8447212949999994,
+     "peak_rss_mb": 106.6328125,
+     "questions": 7,
+     "exact": 7,
+     "answers": [
+      {
+       "type": "expected_loss",
+       "method": "pair",
+       "exact": true,
+       "value": 35271647.09486749,
+       "ci95": null,
+       "seconds": 0.03375714200001312
+      },
+      {
+       "type": "exceedance",
+       "method": "junction",
+       "exact": true,
+       "value": 0.06529311246660299,
+       "ci95": null,
+       "seconds": 0.013446053999814467
+      },
+      {
+       "type": "stop_loss",
+       "method": "junction",
+       "exact": true,
+       "value": 2187383.6852706415,
+       "ci95": null,
+       "seconds": 0.012449322000065877
+      },
+      {
+       "type": "joint_exhaustion",
+       "method": "pair",
+       "exact": true,
+       "value": 9.942843995106882e-07,
+       "ci95": null,
+       "seconds": 0.003069530000175291
+      },
+      {
+       "type": "pooled_limit",
+       "method": "junction",
+       "exact": true,
+       "value": 0.8219072200997108,
+       "ci95": null,
+       "seconds": 0.07451198699982342
+      },
+      {
+       "type": "capital_for_reliability",
+       "method": "junction",
+       "exact": true,
+       "value": 180000000.0,
+       "ci95": null,
+       "seconds": 0.07838730399998894
+      },
+      {
+       "type": "contingency",
+       "method": "junction",
+       "exact": true,
+       "value": 0.3719920576626617,
+       "ci95": null,
+       "seconds": 0.22623828399991908
+      }
+     ]
+    },
+    {
+     "dataset": "jointtail-v1-asia-pacific28",
+     "pool": "asia-pacific28",
+     "n": 28,
+     "wall_s": 2.4033723100001225,
+     "peak_rss_mb": 260.75390625,
+     "questions": 7,
+     "exact": 2,
+     "answers": [
+      {
+       "type": "expected_loss",
+       "method": "pair",
+       "exact": true,
+       "value": 141091018.13049567,
+       "ci95": null,
+       "seconds": 0.19267150499990748
+      },
+      {
+       "type": "exceedance",
+       "method": "twist",
+       "exact": false,
+       "value": 0.00595781812774974,
+       "ci95": [
+        0.00576950264603206,
+        0.00614613360946742
+       ],
+       "seconds": 0.05083798200030287
+      },
+      {
+       "type": "stop_loss",
+       "method": "twist",
+       "exact": false,
+       "value": 256622.82429618298,
+       "ci95": [
+        250462.99107046184,
+        262782.65752190416
+       ],
+       "seconds": 0.042697524999766756
+      },
+      {
+       "type": "joint_exhaustion",
+       "method": "pair",
+       "exact": true,
+       "value": 5.5506861740670665e-06,
+       "ci95": null,
+       "seconds": 0.007539362999978039
+      },
+      {
+       "type": "pooled_limit",
+       "method": "twist",
+       "exact": false,
+       "value": 0.8999303772363717,
+       "ci95": [
+        0.897971042165136,
+        0.9018897123076073
+       ],
+       "seconds": 0.41512202900003103
+      },
+      {
+       "type": "capital_for_reliability",
+       "method": "mc",
+       "exact": false,
+       "value": 377500000.0,
+       "ci95": [
+        367500000.0,
+        382500000.0
+       ],
+       "seconds": 0.32379306499979066
+      },
+      {
+       "type": "contingency",
+       "method": "mc",
+       "exact": false,
+       "value": 0.94891357421875,
+       "ci95": [
+        0.9454356791680407,
+        0.952181002701767
+       ],
+       "seconds": 0.9708114310001292
+      }
+     ]
+    }
+   ]
+  },
+  "accelerator_runs": [
+   {
+    "file": "results/phase2/bench_benchmark_jax.json",
+    "device": "cpu"
+   }
+  ],
+  "gpu_run": false
+ },
+ "m4": {
+  "provenance": [
+   {
+    "file": "results/phase2/adb_questions.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/adb_questions.json",
+    "commit": "bc5968a",
+    "date": "2026-12-11"
+   }
+  ],
+  "command": "python -m jointtail adb-questions --paths 65536 --seed 0",
+  "all_exact": true,
+  "runtime_s": 16.719369450999693,
+  "methods_used": [
+   "dense",
+   "junction",
+   "pair"
+  ],
+  "q1": {
+   "question": "How large a shared limit should the ten-country CAREC pool buy, and what does it give up against separate covers?",
+   "countries": [
+    "GE",
+    "AZ",
+    "TM",
+    "KZ",
+    "UZ",
+    "AF",
+    "PK",
+    "TJ",
+    "KG",
+    "MN"
+   ],
+   "separate_total": 800000000.0,
+   "expected_loss": 35271647.09486749,
+   "limits": [
+    {
+     "limit": 100000000.0,
+     "share": 0.8937977236790436,
+     "prob_exceed": 0.09422023230221138
+    },
+    {
+     "limit": 150000000.0,
+     "share": 0.9763251880020652,
+     "prob_exceed": 0.024061967038927348
+    },
+    {
+     "limit": 200000000.0,
+     "share": 0.9951992075185785,
+     "prob_exceed": 0.006264230467712119
+    },
+    {
+     "limit": 300000000.0,
+     "share": 0.9999141441402464,
+     "prob_exceed": 0.00011053834510278269
+    },
+    {
+     "limit": 400000000.0,
+     "share": 0.9999992593587259,
+     "prob_exceed": 1.4349312453674899e-06
+    }
+   ],
+   "capital": {
+    "0.95": {
+     "dependent": 132500000.0,
+     "independent": 107500000.0
+    },
+    "0.99": {
+     "dependent": 180000000.0,
+     "independent": 157500000.0
+    },
+    "0.995": {
+     "dependent": 210000000.0,
+     "independent": 170000000.0
+    }
+   }
+  },
+  "q2": {
+   "question": "How much does the dependence assumption move the pool tail of the Kyrgyz-Tajik bond, the pooled limit and the loading?",
+   "grid": {
+    "eq_share": [
+     0.075,
+     0.25,
+     0.48
+    ],
+    "rain_share": [
+     0.02,
+     0.25
+    ]
+   },
+   "exceedance": [
+    {
+     "eq_share": 0.075,
+     "rain_share": 0.02,
+     "value": 0.011326395134207527
+    },
+    {
+     "eq_share": 0.075,
+     "rain_share": 0.25,
+     "value": 0.012046720907534038
+    },
+    {
+     "eq_share": 0.25,
+     "rain_share": 0.02,
+     "value": 0.02079663085624222
+    },
+    {
+     "eq_share": 0.25,
+     "rain_share": 0.25,
+     "value": 0.02141149180210771
+    },
+    {
+     "eq_share": 0.48,
+     "rain_share": 0.02,
+     "value": 0.033159564622845195
+    },
+    {
+     "eq_share": 0.48,
+     "rain_share": 0.25,
+     "value": 0.03363836262495857
+    }
+   ],
+   "pooled_80m": [
+    {
+     "eq_share": 0.075,
+     "rain_share": 0.02,
+     "value": 0.9726585108707118
+    },
+    {
+     "eq_share": 0.075,
+     "rain_share": 0.25,
+     "value": 0.9719427312534458
+    },
+    {
+     "eq_share": 0.25,
+     "rain_share": 0.02,
+     "value": 0.9487564150112597
+    },
+    {
+     "eq_share": 0.25,
+     "rain_share": 0.25,
+     "value": 0.9481454346065591
+    },
+    {
+     "eq_share": 0.48,
+     "rain_share": 0.02,
+     "value": 0.9174099676422752
+    },
+    {
+     "eq_share": 0.48,
+     "rain_share": 0.25,
+     "value": 0.9169341914540684
+    }
+   ],
+   "joint_exhaustion": [
+    {
+     "eq_share": 0.075,
+     "rain_share": 0.02,
+     "value": 8.443013107022253e-06
+    },
+    {
+     "eq_share": 0.075,
+     "rain_share": 0.25,
+     "value": 3.163304630917912e-05
+    },
+    {
+     "eq_share": 0.25,
+     "rain_share": 0.02,
+     "value": 1.6147826032400876e-05
+    },
+    {
+     "eq_share": 0.25,
+     "rain_share": 0.25,
+     "value": 6.05003121753603e-05
+    },
+    {
+     "eq_share": 0.48,
+     "rain_share": 0.02,
+     "value": 2.6285760578842803e-05
+    },
+    {
+     "eq_share": 0.48,
+     "rain_share": 0.25,
+     "value": 9.848364216928103e-05
+    }
+   ],
+   "model_free": [
+    0.0,
+    0.08982173105633026
+   ],
+   "spreads": [
+    {
+     "country": "KG",
+     "el_rate": 0.02216679527275149,
+     "spread": 0.08419869511092853
+    },
+    {
+     "country": "TJ",
+     "el_rate": 0.01976451034789063,
+     "spread": 0.07507381921122738
+    }
+   ],
+   "risk_margin_multiple": 2.798415335861819
+  },
+  "q3": {
+   "question": "From an event loss table (the public-data demo event set), what is the chance of simultaneous draws on a contingent facility, how large is the liquidity gap, and who drives it?",
+   "countries": [
+    "KG",
+    "TJ",
+    "UZ",
+    "KZ",
+    "TM"
+   ],
+   "events": 2411,
+   "note": "illustrative public-data event set, not a vendor model",
+   "facility": 100000000.0,
+   "trigger": 35000000.0,
+   "prob_two_or_more": 0.10925749485093653,
+   "prob_gap": 0.09226654523219624,
+   "expected_gap": 5718490.57822152,
+   "gap_p99": 120000000.0,
+   "drivers": [
+    {
+     "country": "KG",
+     "share": 0.3211191622537161
+    },
+    {
+     "country": "TJ",
+     "share": 0.29110728396180924
+    }
+   ],
+   "earthquake_share": 0.9907036188514947
+  }
+ },
+ "asof": {
+  "date": "2026-12-12",
+  "commit": "d0304c8",
+  "uncommitted": []
+ }
+}

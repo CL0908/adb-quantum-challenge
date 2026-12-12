@@ -14,12 +14,13 @@ function prefetchSolution() {
   }
 }
 
-export type SitePage = 'home' | 'solution' | 'dashboard'
+export type SitePage = 'home' | 'solution' | 'dashboard' | 'phase2'
 
 const LINKS: { id: SitePage | 'documents'; label: string; href: string }[] = [
   { id: 'home', label: 'Home', href: '/' },
   { id: 'solution', label: 'Solution', href: '/solution/' },
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard/' },
+  { id: 'phase2', label: 'Phase 2', href: '/phase2/' },
   { id: 'documents', label: 'Documents', href: '/#documents' },
 ]
 export const PROPOSAL_PDF = '/RDPO_Proposal_Short.pdf'
