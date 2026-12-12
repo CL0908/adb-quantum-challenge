@@ -1,0 +1,483 @@
+{
+ "meta": {
+  "commit": "5e27793",
+  "date": "2026-12-12",
+  "machine": "x86_64",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "check_paths": 16384,
+  "clock": "process CPU time"
+ },
+ "cells": [
+  {
+   "cell": "band228-exceedance",
+   "mu": 9.290463364547736e-13,
+   "equal_time_paths": {
+    "twist": 860464,
+    "rdpo_cold": 2969,
+    "rdpo_amortised": 36230,
+    "rdpo_transfer": 933
+   },
+   "runs": [
+    {
+     "method": "twist",
+     "paths": 2969,
+     "rel_errors": [
+      0.8727952777066219,
+      0.0023126615171391585,
+      0.006111594025929756,
+      0.4391518270536334
+     ]
+    },
+    {
+     "method": "rdpo",
+     "paths": 2969,
+     "fits": [
+      {
+       "rel_error": -0.9749633342212165,
+       "seconds": 1.564629481,
+       "reached_level": false,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.1239013671875,
+        "estimate_rel": 0.22368101680466182,
+        "median_log10_weight_of_hits": -15.348383229793306
+       }
+      },
+      {
+       "rel_error": -0.9999997876817645,
+       "seconds": 1.4808808569999998,
+       "reached_level": false,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.03271484375,
+        "estimate_rel": 0.00012210529485665283,
+        "median_log10_weight_of_hits": -22.59445250740674
+       }
+      },
+      {
+       "rel_error": -0.9590490372836392,
+       "seconds": 1.6363606740000005,
+       "reached_level": false,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.1937255859375,
+        "estimate_rel": 0.03565725239640342,
+        "median_log10_weight_of_hits": -16.221453793009548
+       }
+      },
+      {
+       "rel_error": -0.9984396513439404,
+       "seconds": 1.5823399459999994,
+       "reached_level": false,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.01837158203125,
+        "estimate_rel": 0.015191424350793131,
+        "median_log10_weight_of_hits": -15.241230885848623
+       }
+      }
+     ]
+    },
+    {
+     "method": "rdpo_fallback",
+     "paths": 2969,
+     "fits": [
+      {
+       "rel_error": -0.08239043706845806,
+       "seconds": 1.5747064250000005,
+       "reached_level": false,
+       "selected": "warm_start_fallback",
+       "final_policy": {
+        "hit_share": 0.01580810546875,
+        "estimate_rel": 0.9316766716301654,
+        "median_log10_weight_of_hits": -10.31545620884553
+       }
+      },
+      {
+       "rel_error": 0.00857362328864486,
+       "seconds": 1.5159842769999976,
+       "reached_level": false,
+       "selected": "warm_start_fallback",
+       "final_policy": {
+        "hit_share": 0.01715087890625,
+        "estimate_rel": 0.9966702253490949,
+        "median_log10_weight_of_hits": -10.304150747876443
+       }
+      },
+      {
+       "rel_error": -0.05957562583123854,
+       "seconds": 1.629014025,
+       "reached_level": false,
+       "selected": "warm_start_fallback",
+       "final_policy": {
+        "hit_share": 0.016357421875,
+        "estimate_rel": 0.9677249389109562,
+        "median_log10_weight_of_hits": -10.310758861904583
+       }
+      },
+      {
+       "rel_error": -0.47909626091441504,
+       "seconds": 1.530892885,
+       "reached_level": false,
+       "selected": "warm_start_fallback",
+       "final_policy": {
+        "hit_share": 0.0167236328125,
+        "estimate_rel": 1.0120454634179783,
+        "median_log10_weight_of_hits": -10.30923459525279
+       }
+      }
+     ]
+    },
+    {
+     "method": "twist",
+     "paths": 16384,
+     "rel_errors": [
+      0.09278306294950056,
+      -0.0609598614202389,
+      -0.21836124896571163,
+      0.2496206650096784
+     ]
+    },
+    {
+     "method": "rdpo",
+     "paths": 16384,
+     "fits": [
+      {
+       "rel_error": -0.999999999917597,
+       "seconds": 17.695608009,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.42401123046875,
+        "estimate_rel": 7.232302209514736e-09,
+        "median_log10_weight_of_hits": -27.228104445825732
+       }
+      },
+      {
+       "rel_error": -0.9999999999745197,
+       "seconds": 23.540634596000004,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.8074951171875,
+        "estimate_rel": 1.501626875817924e-10,
+        "median_log10_weight_of_hits": -29.68750396024935
+       }
+      },
+      {
+       "rel_error": -0.9999968682208478,
+       "seconds": 34.95201080700001,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.61529541015625,
+        "estimate_rel": 7.294338022051908e-09,
+        "median_log10_weight_of_hits": -28.28346098146162
+       }
+      },
+      {
+       "rel_error": -0.9999999911037499,
+       "seconds": 40.495792701,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.531494140625,
+        "estimate_rel": 6.553155837516583e-08,
+        "median_log10_weight_of_hits": -25.880634483040346
+       }
+      }
+     ]
+    },
+    {
+     "method": "rdpo_fallback",
+     "paths": 16384,
+     "fits": [
+      {
+       "rel_error": -0.999999999917597,
+       "seconds": 20.612491448000014,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.42401123046875,
+        "estimate_rel": 7.232302209514736e-09,
+        "median_log10_weight_of_hits": -27.228104445825732
+       }
+      },
+      {
+       "rel_error": -0.9999999999745197,
+       "seconds": 25.33556211299998,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.8074951171875,
+        "estimate_rel": 1.501626875817924e-10,
+        "median_log10_weight_of_hits": -29.68750396024935
+       }
+      },
+      {
+       "rel_error": -0.9999968682208478,
+       "seconds": 37.75690825200002,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.61529541015625,
+        "estimate_rel": 7.294338022051908e-09,
+        "median_log10_weight_of_hits": -28.28346098146162
+       }
+      },
+      {
+       "rel_error": -0.9999999911037499,
+       "seconds": 37.976209474,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.531494140625,
+        "estimate_rel": 6.553155837516583e-08,
+        "median_log10_weight_of_hits": -25.880634483040346
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "cell": "band412-exceedance",
+   "mu": 4.7078054827355814e-06,
+   "equal_time_paths": {
+    "twist": 1509064,
+    "rdpo_cold": 2563,
+    "rdpo_amortised": 15970,
+    "rdpo_transfer": 788
+   },
+   "runs": [
+    {
+     "method": "twist",
+     "paths": 2563,
+     "rel_errors": [
+      -0.06888357524168687,
+      0.04195285416776806,
+      -0.10145848387790934,
+      0.0014611338276655506
+     ]
+    },
+    {
+     "method": "rdpo",
+     "paths": 2563,
+     "fits": [
+      {
+       "rel_error": 0.125497050233339,
+       "seconds": 1.8166199339999594,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.50213623046875,
+        "estimate_rel": 0.6993236319067729,
+        "median_log10_weight_of_hits": -6.233272096579517
+       }
+      },
+      {
+       "rel_error": -0.09088389805620467,
+       "seconds": 2.2892827719999786,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.59185791015625,
+        "estimate_rel": 0.9566236315947984,
+        "median_log10_weight_of_hits": -6.109744381222558
+       }
+      },
+      {
+       "rel_error": 0.13956489065426547,
+       "seconds": 3.191513241999985,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.61431884765625,
+        "estimate_rel": 0.9429226154055683,
+        "median_log10_weight_of_hits": -5.940394925434774
+       }
+      },
+      {
+       "rel_error": -0.058328089480396916,
+       "seconds": 2.596303617999979,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.59442138671875,
+        "estimate_rel": 0.9278491857466957,
+        "median_log10_weight_of_hits": -5.724782995773222
+       }
+      }
+     ]
+    },
+    {
+     "method": "rdpo_fallback",
+     "paths": 2563,
+     "fits": [
+      {
+       "rel_error": 0.125497050233339,
+       "seconds": 1.7968903999999952,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.50213623046875,
+        "estimate_rel": 0.6993236319067729,
+        "median_log10_weight_of_hits": -6.233272096579517
+       }
+      },
+      {
+       "rel_error": -0.09088389805620467,
+       "seconds": 2.356520996000029,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.59185791015625,
+        "estimate_rel": 0.9566236315947984,
+        "median_log10_weight_of_hits": -6.109744381222558
+       }
+      },
+      {
+       "rel_error": 0.13956489065426547,
+       "seconds": 3.219180110000025,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.61431884765625,
+        "estimate_rel": 0.9429226154055683,
+        "median_log10_weight_of_hits": -5.940394925434774
+       }
+      },
+      {
+       "rel_error": -0.058328089480396916,
+       "seconds": 2.4615281399999844,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.59442138671875,
+        "estimate_rel": 0.9278491857466957,
+        "median_log10_weight_of_hits": -5.724782995773222
+       }
+      }
+     ]
+    },
+    {
+     "method": "twist",
+     "paths": 16384,
+     "rel_errors": [
+      -0.03707811975192532,
+      0.01652847368906918,
+      0.026077542057696412,
+      -0.06999639354523979
+     ]
+    },
+    {
+     "method": "rdpo",
+     "paths": 16384,
+     "fits": [
+      {
+       "rel_error": 0.001054679652316759,
+       "seconds": 43.45278469599998,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.71630859375,
+        "estimate_rel": 0.998069734380223,
+        "median_log10_weight_of_hits": -5.3930032643246655
+       }
+      },
+      {
+       "rel_error": 0.00127200761669366,
+       "seconds": 40.498140043000035,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.7152099609375,
+        "estimate_rel": 0.988392037758713,
+        "median_log10_weight_of_hits": -5.391024097020629
+       }
+      },
+      {
+       "rel_error": -0.0027244645458800454,
+       "seconds": 40.259783588999994,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.69598388671875,
+        "estimate_rel": 0.9928965665088946,
+        "median_log10_weight_of_hits": -5.351826339183516
+       }
+      },
+      {
+       "rel_error": 0.01045775992783371,
+       "seconds": 21.916838874000007,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.7332763671875,
+        "estimate_rel": 0.9886337120630868,
+        "median_log10_weight_of_hits": -5.397790346577431
+       }
+      }
+     ]
+    },
+    {
+     "method": "rdpo_fallback",
+     "paths": 16384,
+     "fits": [
+      {
+       "rel_error": 0.001054679652316759,
+       "seconds": 34.97762485100003,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.71630859375,
+        "estimate_rel": 0.998069734380223,
+        "median_log10_weight_of_hits": -5.3930032643246655
+       }
+      },
+      {
+       "rel_error": 0.00127200761669366,
+       "seconds": 31.489635763000024,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.7152099609375,
+        "estimate_rel": 0.988392037758713,
+        "median_log10_weight_of_hits": -5.391024097020629
+       }
+      },
+      {
+       "rel_error": -0.0027244645458800454,
+       "seconds": 41.51460280599997,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.69598388671875,
+        "estimate_rel": 0.9928965665088946,
+        "median_log10_weight_of_hits": -5.351826339183516
+       }
+      },
+      {
+       "rel_error": 0.01045775992783371,
+       "seconds": 19.930968271999973,
+       "reached_level": true,
+       "selected": null,
+       "final_policy": {
+        "hit_share": 0.7332763671875,
+        "estimate_rel": 0.9886337120630868,
+        "median_log10_weight_of_hits": -5.397790346577431
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
