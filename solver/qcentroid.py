@@ -16,7 +16,7 @@ except ImportError:  # flat layout (hosted repository root)
     from engine import model as em, sampler, rdpo, decisions as dec
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.2.0"
+NAME, VERSION = "adb-drb-joint-tail", "0.2.1"
 TARGET_KEYS = em.TARGETS
 
 
@@ -174,6 +174,6 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
                                  "mc": "plain Monte Carlo, Wilson interval for probabilities",
                                  "exponential_twisting": "one tilt of the total loss, defensive mixture; ESS flag",
                                  "rdpo": "learned state-dependent sampler (multilevel cross-entropy), training "
-                                         "charged, batch-means t interval; ESS flag"}}
+                                         "charged, conservative interval (wider of batch-means t and i.i.d.); ESS flag"}}
     log.info("done in %.3f s", out["timing"]["total_s"])
     return out

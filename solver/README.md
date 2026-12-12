@@ -48,3 +48,9 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
 * Exponential twisting reports its effective sample size and flags its interval as unreliable when ESS < 100 (one
   tilt of the total loss is not built for joint events).
 * `solver.git_commit` is now the GitHub source commit the build came from (`github/main` in the hosted repository).
+
+## Changes in 0.2.1
+
+* RDPO interval: the wider of the batch-means Student-t and the i.i.d. normal interval (coverage 94-99% per target
+  over 150 runs, against 91-98% for batch means alone). The 0.2.0 Platform run missed the exact joint-exhaustion
+  value by 0.02% of its value; the conservative interval covers it.

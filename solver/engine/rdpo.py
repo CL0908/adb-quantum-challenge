@@ -115,14 +115,18 @@ N_BATCHES = 16
 
 
 def _estimate(w, fv):
-    """Mean of w*f with a batch-means Student-t 95% interval (robust to the heavy weight tail)."""
+    """Mean of w*f with a conservative 95% interval (wider of batch-means Student-t and i.i.d. normal)."""
     y = w * fv
     n = len(y)
     mean = float(y.mean())
     nb = min(N_BATCHES, n)
     bm = np.array([b.mean() for b in np.array_split(y, nb)])
-    se = float(bm.std(ddof=1) / np.sqrt(nb)) if nb > 1 else float("nan")
-    half = float(student_t.ppf(0.975, nb - 1)) * se
+    se_b = float(bm.std(ddof=1) / np.sqrt(nb)) if nb > 1 else float("nan")
+    se_i = float(y.std(ddof=1) / np.sqrt(n)) if n > 1 else float("nan")
+    # conservative: the wider of a batch-means t interval and the i.i.d. normal interval
+    # (coverage 94-99% per target over 150 runs; batch-means alone 91-98%)
+    half = max(float(student_t.ppf(0.975, nb - 1)) * se_b, 1.96 * se_i)
+    se = max(se_b, se_i)
     ess = float(y.sum() ** 2 / (y ** 2).sum()) if (y ** 2).sum() > 0 else 0.0
     return mean, se, half, ess
 
@@ -175,7 +179,7 @@ def fit_and_estimate(md, exact, paths=16384, seed=0, threshold=None):
         s, w, _, _ = pol.sample(n_final, rng)
         mean, se, half, ess = _estimate(w, f[i][s])
         x = exact[k]
-        out[k] = {"value": mean, "ci95": [max(mean - half, 0.0), mean + half], "ci_method": f"batch-means t({N_BATCHES - 1})",
+        out[k] = {"value": mean, "ci95": [max(mean - half, 0.0), mean + half], "ci_method": f"max(batch-means t({N_BATCHES - 1}), iid normal)",
                   "stderr": se,
                   "rel_error": abs(mean - x) / x if x else float("nan"), "paths": int(paths),
                   "training_paths": int(used), "ess": ess, "interval_reliable": bool(ess >= 100),
