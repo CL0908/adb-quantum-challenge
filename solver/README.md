@@ -61,3 +61,13 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
   the threshold), with the last fit on the excess itself. Over 40 seeds per scenario its relative error falls from
   0.8-4.0% to about 0.45% (exponential twisting: 1.0-1.9%), with 95-97.5% interval coverage. In the 0.2.0 Platform
   run it had been the one target where RDPO was less accurate than twisting.
+
+## Changes in 0.2.3
+
+* RDPO training: once the target level is reached, it keeps refitting until a batch at that level has well-spread
+  weights (weight ESS at least a quarter of the batch). Before, a fit dominated by a few heavy paths could miss part of
+  the event: on 1 seed in 50 the joint-exhaustion estimate was off by 95% (ESS 10, flagged unreliable). Over 50 seeds
+  per scenario the worst joint-exhaustion error is now 0.95% (base) and 1.35% (independent), against 95% and 5.9%.
+* `solver.runtime` reports the Python, numpy and scipy versions. The fitted sampler depends slightly on the scipy
+  release (L-BFGS-B), so `requirements.txt` now pins the versions the Platform runs (numpy 2.3.3, scipy 1.16.2);
+  a local run with these reproduces the Platform output exactly.

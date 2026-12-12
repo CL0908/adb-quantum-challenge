@@ -114,6 +114,12 @@ class _Policy:
 
 
 N_BATCHES = 16
+FIT_ESS = 0.25     # at the target level, keep refitting until the batch's weight ESS is >= this share of the batch
+
+
+def _ess(y):
+    s2 = float((y ** 2).sum())
+    return float(y.sum()) ** 2 / s2 if s2 > 0 else 0.0
 
 
 def _estimate(w, fv):
@@ -168,7 +174,9 @@ def fit_and_estimate(md, exact, paths=16384, seed=0, threshold=None):
                 gamma = min(gamma, target_level)
                 c = w * (f[i][s] if gamma >= target_level else (v >= gamma).astype(float))
                 if gamma >= target_level:
-                    if reached:
+                    # stop only once a batch at the target level has well-spread weights: a fit dominated by a few
+                    # heavy paths can miss part of the event (seen as ESS ~10 and a 95% error on 1 seed in 50)
+                    if reached and _ess(c) >= FIT_ESS * batch:
                         pol.fit(S, X, c)
                         break
                     reached = True

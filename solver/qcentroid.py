@@ -4,6 +4,7 @@ run(input_data, solver_params, extra_arguments) -> JSON-serialisable dict.
 """
 import json
 import logging
+import platform
 import subprocess
 import time
 from pathlib import Path
@@ -16,8 +17,15 @@ except ImportError:  # flat layout (hosted repository root)
     from engine import model as em, sampler, rdpo, decisions as dec
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.2.2"
+NAME, VERSION = "adb-drb-joint-tail", "0.2.3"
 TARGET_KEYS = em.TARGETS
+
+
+def _runtime():
+    """Library versions: the RDPO fit (L-BFGS-B) differs slightly between scipy releases, so results are tied to them."""
+    import numpy
+    import scipy
+    return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__}
 
 
 def _build_info():
@@ -170,6 +178,7 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
     bi = _build_info()
     out["solver"] = {"name": NAME, "version": VERSION, "git_commit": _commit(),
                      "source": bi.get("source", "github.com/CL0908/adb-quantum-challenge"),
+                     "runtime": _runtime(),
                      "methods": {"exact": "closed form on the 100-state annual law (reference)",
                                  "mc": "plain Monte Carlo, Wilson interval for probabilities",
                                  "exponential_twisting": "one tilt of the total loss, defensive mixture; ESS flag",

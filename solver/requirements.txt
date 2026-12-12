@@ -1,2 +1,3 @@
-numpy>=1.26
-scipy>=1.11
+# pinned to the versions the QCentroid Platform runs (results reproduce bit for bit with these)
+numpy==2.3.3
+scipy==1.16.2
