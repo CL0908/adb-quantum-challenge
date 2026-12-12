@@ -19,3 +19,4 @@ docs/slides/pdf.js
 repro/logs/*.log
 repro/out/
 build/
+results/raw/phase2_cache/

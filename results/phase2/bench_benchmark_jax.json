@@ -1,0 +1,2226 @@
+{
+ "meta": {
+  "machine": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39"
+  },
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+  },
+  "versions": {
+   "python": "3.13.18",
+   "numpy": "2.5.3",
+   "scipy": "1.18.1",
+   "jax": "0.12.1"
+  },
+  "backend": {
+   "backend": "jax",
+   "device": "cpu",
+   "jax": "0.12.1",
+   "jaxlib": "0.12.1",
+   "x64": true,
+   "devices": [
+    "cpu:0"
+   ],
+   "python": "3.13.18",
+   "numpy": "2.5.3"
+  },
+  "commit": "30cebe0b0d8c4f55aaf343abde049a5fd2fa960a+dirty",
+  "load_average_at_write": [
+   10.94189453125,
+   11.56787109375,
+   9.32470703125
+  ],
+  "written": "2026-12-11 13:09:45",
+  "suite": "benchmark",
+  "clock": "cpu",
+  "budgets": [
+   "auto"
+  ],
+  "workers": 2
+ },
+ "protocol": {
+  "description": "bench/equal_time.py docstring",
+  "clock": "cpu",
+  "single_thread_timing": true,
+  "everything_charged": true,
+  "rdpo_cold": "training charged",
+  "rdpo_amortised": "policy trained once beforehand, not charged here (train seconds in `train`)",
+  "budgets": [
+   "auto"
+  ],
+  "seed_base": 424200
+ },
+ "M1": {
+  "auto": {
+   "all_cells": {
+    "rdpo_cold": {
+     "cells": 25,
+     "wins_vs_brief4": 6,
+     "cells_vs_brief4": 25,
+     "wins_vs_all_baselines": 4,
+     "vs_twist": {
+      "cells": 10,
+      "wins_ratio_lt_1": 0,
+      "within_2x": 8,
+      "median_ratio": 1.3796828000115617,
+      "worst_ratio": 2.146415131858045
+     },
+     "wins_vs_brief4_by_target": {
+      "expected_loss": "0/5",
+      "joint_attachment": "0/5",
+      "exceedance": "0/5",
+      "stop_loss": "1/5",
+      "joint_exhaustion": "5/5"
+     }
+    },
+    "rdpo_amortised": {
+     "cells": 25,
+     "wins_vs_brief4": 13,
+     "cells_vs_brief4": 25,
+     "wins_vs_all_baselines": 12,
+     "vs_twist": {
+      "cells": 10,
+      "wins_ratio_lt_1": 9,
+      "within_2x": 9,
+      "median_ratio": 0.539781578943926,
+      "worst_ratio": 2.1930716332492133
+     },
+     "wins_vs_brief4_by_target": {
+      "expected_loss": "0/5",
+      "joint_attachment": "0/5",
+      "exceedance": "4/5",
+      "stop_loss": "4/5",
+      "joint_exhaustion": "5/5"
+     }
+    }
+   },
+   "M1_criterion": {
+    "cells": 25,
+    "required_wins_vs_brief4": 10,
+    "rdpo_cold_wins": 6,
+    "rdpo_amortised_wins": 13
+   }
+  }
+ },
+ "cells": [
+  {
+   "cell": "adb-base|expected_loss",
+   "target": "expected_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.062135390999999984,
+   "mu": 10063513.34895411,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.0022194724044060877,
+    "sobol": 7.437852506794997e-05,
+    "stratified": 0.0008156208777204993,
+    "importance": 0.0017802286011022964,
+    "smc": 0.002895692918508951,
+    "rdpo_cold": 0.0034881430386221055,
+    "rdpo_amortised": 0.005820934448104339
+   },
+   "rel_bias": {
+    "mc": 0.0009283735772179418,
+    "sobol": 9.008561553791908e-06,
+    "stratified": 0.0003163999675610851,
+    "importance": 0.00036960864865526015,
+    "smc": 0.00043482068034683734,
+    "rdpo_cold": -0.0003161328839274233,
+    "rdpo_amortised": -0.0012032283397167517
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 703176,
+    "sobol": 1058776,
+    "stratified": 909848,
+    "importance": 355624,
+    "smc": 363928,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 4111
+   },
+   "t_at_size_clock": {
+    "mc": 0.05309123999999876,
+    "sobol": 0.06585067099999975,
+    "stratified": 0.06651495300000043,
+    "importance": 0.05165379299999984,
+    "smc": 0.04521184100000042,
+    "rdpo_cold": 0.06252027399999882,
+    "rdpo_amortised": 0.015353057999998754
+   },
+   "first_call_s": {
+    "mc": 0.00036008099999973453,
+    "sobol": 0.0020803049999997825,
+    "stratified": 0.0002648120000001697,
+    "importance": 0.0003666589999999914,
+    "smc": 0.0005329610000002205,
+    "rdpo_cold": 3.116389303,
+    "rdpo_amortised": 0.01354931399999959
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 2.929796707,
+     "wall_seconds": 1.3524230319999333
+    }
+   },
+   "load_average": [
+    3.34765625,
+    5.91552734375,
+    6.25439453125
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-base|joint_attachment",
+   "target": "joint_attachment",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06640954799999932,
+   "mu": 0.04413776873084355,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.004226676342622675,
+    "sobol": 0.0006634937050118375,
+    "stratified": 0.002286833652626721,
+    "importance": 0.005601781732974525,
+    "smc": 0.008259544011579172,
+    "rdpo_cold": 0.004763361740002949,
+    "rdpo_amortised": 0.004923773153723259
+   },
+   "rel_bias": {
+    "mc": 0.0002489098996980645,
+    "sobol": -0.00021365486091846792,
+    "stratified": 0.0003612835715928406,
+    "importance": 0.0015189793927080284,
+    "smc": -0.0021322816785381946,
+    "rdpo_cold": 0.0005871263886178339,
+    "rdpo_amortised": 0.0002731895995195782
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9166666666666666
+   },
+   "size": {
+    "mc": 1022056,
+    "sobol": 1144632,
+    "stratified": 976064,
+    "importance": 435704,
+    "smc": 294712,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 4267
+   },
+   "t_at_size_clock": {
+    "mc": 0.08638326000000163,
+    "sobol": 0.07984539699999971,
+    "stratified": 0.0783750920000017,
+    "importance": 0.06938940199999877,
+    "smc": 0.06646050999999886,
+    "rdpo_cold": 0.07116016600000208,
+    "rdpo_amortised": 0.017238511000002177
+   },
+   "first_call_s": {
+    "mc": 0.00026986999999678574,
+    "sobol": 0.0019637719999998637,
+    "stratified": 0.00028876599999705377,
+    "importance": 0.0003762889999983088,
+    "smc": 0.004978561999998021,
+    "rdpo_cold": 3.0012227810000027,
+    "rdpo_amortised": 0.01262679000000233
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 2.82121302,
+     "wall_seconds": 1.2846742729998368
+    }
+   },
+   "load_average": [
+    3.1591796875,
+    5.83349609375,
+    6.22607421875
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-base|exceedance",
+   "target": "exceedance",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.07470480400000312,
+   "mu": 0.012046720907534038,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.007149425388084672,
+    "sobol": 0.0017567232587606145,
+    "stratified": 0.005067792599326156,
+    "importance": 0.005131770366515354,
+    "smc": 0.004771005824240504,
+    "twist": 0.0028296423239354044,
+    "twist_dev": 0.003497152340648422,
+    "rdpo_cold": 0.002835596413187147,
+    "rdpo_amortised": 0.0016537111603902174
+   },
+   "rel_bias": {
+    "mc": -0.0031079852448611333,
+    "sobol": -0.0008371310247300653,
+    "stratified": -0.0019176998256441196,
+    "importance": -0.0012693223898720377,
+    "smc": -3.995589018201757e-05,
+    "twist": 0.0003175492906006254,
+    "twist_dev": -0.001176386393215652,
+    "rdpo_cold": 0.0002422050927946848,
+    "rdpo_amortised": -0.00014631372915241802
+   },
+   "ci_coverage": {
+    "twist": 1.0,
+    "twist_dev": 0.9583333333333334,
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 1.0
+   },
+   "size": {
+    "mc": 1151488,
+    "sobol": 1178160,
+    "stratified": 1054448,
+    "importance": 480496,
+    "smc": 340136,
+    "twist": 678848,
+    "twist_dev": 477136,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 30777
+   },
+   "t_at_size_clock": {
+    "mc": 0.09763781300000218,
+    "sobol": 0.0833480119999983,
+    "stratified": 0.08719809800000178,
+    "importance": 0.07818889400000018,
+    "smc": 0.0725503389999993,
+    "twist": 0.07168066000000195,
+    "twist_dev": 0.0809163599999998,
+    "rdpo_cold": 0.06996099100000208,
+    "rdpo_amortised": 0.048620384000003014
+   },
+   "first_call_s": {
+    "mc": 0.00028627100000022665,
+    "sobol": 0.0020316099999995174,
+    "stratified": 0.0003276999999997088,
+    "importance": 0.00041156200000003196,
+    "smc": 0.004629766000000757,
+    "twist": 0.0013197639999980026,
+    "twist_dev": 0.07976569599999905,
+    "rdpo_cold": 0.3182643330000019,
+    "rdpo_amortised": 0.012065517999999997
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.4556944900000026,
+     "wall_seconds": 0.4488004849999925
+    }
+   },
+   "load_average": [
+    2.82666015625,
+    5.673828125,
+    6.16943359375
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-base|stop_loss",
+   "target": "stop_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.08519981599999937,
+   "mu": 282354.698566141,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.007980298457184174,
+    "sobol": 0.0017334703615326295,
+    "stratified": 0.004129831485098158,
+    "importance": 0.004479391133882218,
+    "smc": 0.003132308910564303,
+    "twist": 0.0016850878692555654,
+    "twist_dev": 0.0017034730904587976,
+    "rdpo_cold": 0.003616898101080577,
+    "rdpo_amortised": 0.00369551840559674
+   },
+   "rel_bias": {
+    "mc": -0.0012596927433279354,
+    "sobol": 0.0004984849518491454,
+    "stratified": -0.0027811895793687248,
+    "importance": -0.0002490682245201207,
+    "smc": -0.00019447877481202028,
+    "twist": 9.248511063142488e-07,
+    "twist_dev": -0.00014273079099024987,
+    "rdpo_cold": -8.844043324404953e-06,
+    "rdpo_amortised": -0.0005349930236410855
+   },
+   "ci_coverage": {
+    "twist": 0.9583333333333334,
+    "twist_dev": 1.0,
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 1569888,
+    "sobol": 1781504,
+    "stratified": 1353192,
+    "importance": 630616,
+    "smc": 442768,
+    "twist": 928912,
+    "twist_dev": 803128,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 5832
+   },
+   "t_at_size_clock": {
+    "mc": 0.1325543660000008,
+    "sobol": 0.09199860799999726,
+    "stratified": 0.08990421600000076,
+    "importance": 0.08962173999999834,
+    "smc": 0.07447408399999489,
+    "twist": 0.10380839300000133,
+    "twist_dev": 0.10935064399999561,
+    "rdpo_cold": 0.0676885490000032,
+    "rdpo_amortised": 0.01376814000000337
+   },
+   "first_call_s": {
+    "mc": 0.00025861400000337653,
+    "sobol": 0.002011762999998723,
+    "stratified": 0.00025492700000029345,
+    "importance": 0.00040043900000341637,
+    "smc": 0.004591107999999622,
+    "twist": 0.0009939629999990984,
+    "twist_dev": 0.793949523000002,
+    "rdpo_cold": 3.0971444189999957,
+    "rdpo_amortised": 0.011494736000003059
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 3.117825711000002,
+     "wall_seconds": 1.2689390810000987
+    }
+   },
+   "load_average": [
+    3.02001953125,
+    5.61962890625,
+    6.14599609375
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-base|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.08105021700000492,
+   "mu": 3.163304630917903e-05,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.20380353391770642,
+    "sobol": 0.1402195110583646,
+    "stratified": 0.10124796292345364,
+    "importance": 0.057513491514618154,
+    "smc": 0.023697310557923932,
+    "rdpo_cold": 0.03056570373321107,
+    "rdpo_amortised": 0.04880115820031128
+   },
+   "rel_bias": {
+    "mc": -0.041672692234167634,
+    "sobol": 0.061597544637326,
+    "stratified": 0.04086863581765024,
+    "importance": -0.0047351170314560735,
+    "smc": 0.010378305445198965,
+    "rdpo_cold": 0.008684049577820926,
+    "rdpo_amortised": 0.005323442769881587
+   },
+   "ci_coverage": {
+    "rdpo_cold": 1.0,
+    "rdpo_amortised": 0.9166666666666666
+   },
+   "size": {
+    "mc": 1039096,
+    "sobol": 1344984,
+    "stratified": 1197048,
+    "importance": 503248,
+    "smc": 269424,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 5272
+   },
+   "t_at_size_clock": {
+    "mc": 0.08738040999999441,
+    "sobol": 0.09508896900000252,
+    "stratified": 0.09943102799999792,
+    "importance": 0.08009545000000173,
+    "smc": 0.058771745999997904,
+    "rdpo_cold": 0.07851314399999865,
+    "rdpo_amortised": 0.016856285999992338
+   },
+   "first_call_s": {
+    "mc": 0.0002286100000006286,
+    "sobol": 0.0019647680000005607,
+    "stratified": 0.0002825390000040784,
+    "importance": 0.0003941539999985366,
+    "smc": 0.004578466000005221,
+    "rdpo_cold": 2.964452932999997,
+    "rdpo_amortised": 0.012488378000000466
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.3677361159999961,
+     "wall_seconds": 0.43327059000012014
+    }
+   },
+   "load_average": [
+    4.21533203125,
+    5.7958984375,
+    6.19775390625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-independent|expected_loss",
+   "target": "expected_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.059888495999999236,
+   "mu": 10063513.348954108,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.001984486319112597,
+    "sobol": 8.35593465214295e-05,
+    "stratified": 0.0006755363665796219,
+    "importance": 0.0017582341706752068,
+    "smc": 0.0025039792232404343,
+    "rdpo_cold": 0.0023545180271821427,
+    "rdpo_amortised": 0.0010411544232369048
+   },
+   "rel_bias": {
+    "mc": -0.0002491900565338041,
+    "sobol": -2.239027339292447e-06,
+    "stratified": 0.00018536155700232462,
+    "importance": 0.0006485156782281811,
+    "smc": -0.0003478322511148459,
+    "rdpo_cold": 0.0005055577275197333,
+    "rdpo_amortised": 0.0001350146397242121
+   },
+   "ci_coverage": {
+    "rdpo_cold": 1.0,
+    "rdpo_amortised": 1.0
+   },
+   "size": {
+    "mc": 942128,
+    "sobol": 992048,
+    "stratified": 901912,
+    "importance": 390784,
+    "smc": 375032,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 53993
+   },
+   "t_at_size_clock": {
+    "mc": 0.0688157609999962,
+    "sobol": 0.0557158539999989,
+    "stratified": 0.062018019999996454,
+    "importance": 0.05642494299999612,
+    "smc": 0.040294898999988504,
+    "rdpo_cold": 0.05601450999999713,
+    "rdpo_amortised": 0.053725194999998394
+   },
+   "first_call_s": {
+    "mc": 0.0003312489999984791,
+    "sobol": 0.0020295040000064546,
+    "stratified": 0.00026128899999378064,
+    "importance": 0.00036691500000074484,
+    "smc": 0.0005042100000025584,
+    "rdpo_cold": 0.037896548999995616,
+    "rdpo_amortised": 0.015072060999997916
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.06783243399999606,
+     "wall_seconds": 0.07376081600023099
+    }
+   },
+   "load_average": [
+    4.5986328125,
+    5.84912109375,
+    6.212890625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-independent|joint_attachment",
+   "target": "joint_attachment",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.054348283000010156,
+   "mu": 0.027156372630856768,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.005940070954300421,
+    "sobol": 0.001184783062247388,
+    "stratified": 0.0037384125462057243,
+    "importance": 0.00534682033907473,
+    "smc": 0.007839148141908265,
+    "rdpo_cold": 0.005492280924053943,
+    "rdpo_amortised": 0.0014201400653379552
+   },
+   "rel_bias": {
+    "mc": -1.6032168599588773e-05,
+    "sobol": -0.00019889979569057305,
+    "stratified": 0.0003286182628234883,
+    "importance": 0.0008612778704522978,
+    "smc": -0.00130434751551237,
+    "rdpo_cold": -0.0011786891494496487,
+    "rdpo_amortised": -0.0005159222086618333
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.875,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 841208,
+    "sobol": 891512,
+    "stratified": 798304,
+    "importance": 372432,
+    "smc": 242880,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 61028
+   },
+   "t_at_size_clock": {
+    "mc": 0.06323900099999946,
+    "sobol": 0.05865621699999224,
+    "stratified": 0.060346105999997235,
+    "importance": 0.05749220299999536,
+    "smc": 0.051430523999997035,
+    "rdpo_cold": 0.06552049999999099,
+    "rdpo_amortised": 0.06096428899999751
+   },
+   "first_call_s": {
+    "mc": 0.00034449499999311683,
+    "sobol": 0.003946470999991902,
+    "stratified": 0.00043712800000150764,
+    "importance": 0.0004967109999967079,
+    "smc": 0.006481911000008722,
+    "rdpo_cold": 0.04436938400000656,
+    "rdpo_amortised": 0.01420668100000455
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.07268386399999827,
+     "wall_seconds": 0.08495082299987189
+    }
+   },
+   "load_average": [
+    4.791015625,
+    5.86865234375,
+    6.21728515625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-independent|exceedance",
+   "target": "exceedance",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06027592899999945,
+   "mu": 0.007185934925690393,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.012748155494366347,
+    "sobol": 0.002810464793306655,
+    "stratified": 0.006188492066585054,
+    "importance": 0.0048002079532260145,
+    "smc": 0.005903937795996666,
+    "twist": 0.0032592676049821305,
+    "twist_dev": 0.0029948523328490275,
+    "rdpo_cold": 0.004904759354522003,
+    "rdpo_amortised": 0.0011586346687440631
+   },
+   "rel_bias": {
+    "mc": 0.0016628863058290792,
+    "sobol": -0.0005323043619823722,
+    "stratified": 0.0015071617940903231,
+    "importance": -1.3593669769918673e-05,
+    "smc": -0.00044447119978107037,
+    "twist": 0.0009025192345779661,
+    "twist_dev": -0.0001903521425242338,
+    "rdpo_cold": -0.0010365681216097807,
+    "rdpo_amortised": 0.00011120312734396819
+   },
+   "ci_coverage": {
+    "twist": 1.0,
+    "twist_dev": 0.9583333333333334,
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 911952,
+    "sobol": 926840,
+    "stratified": 921104,
+    "importance": 397816,
+    "smc": 276880,
+    "twist": 517976,
+    "twist_dev": 426120,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 61748
+   },
+   "t_at_size_clock": {
+    "mc": 0.10732335000000148,
+    "sobol": 0.0771782380000019,
+    "stratified": 0.07645414200000289,
+    "importance": 0.06771382600000209,
+    "smc": 0.060544220999986464,
+    "twist": 0.0531813079999921,
+    "twist_dev": 0.0632390419999922,
+    "rdpo_cold": 0.07153693499999747,
+    "rdpo_amortised": 0.06929965499999469
+   },
+   "first_call_s": {
+    "mc": 0.0003114869999905068,
+    "sobol": 0.002256618000004096,
+    "stratified": 0.0002552189999960319,
+    "importance": 0.0003836220000010826,
+    "smc": 0.0037565389999940635,
+    "twist": 0.0009432690000039656,
+    "twist_dev": 0.002393935999990049,
+    "rdpo_cold": 0.03414551400000221,
+    "rdpo_amortised": 0.015087531999995463
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.06317168799999706,
+     "wall_seconds": 0.08236505800005034
+    }
+   },
+   "load_average": [
+    4.88427734375,
+    5.85595703125,
+    6.20947265625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-independent|stop_loss",
+   "target": "stop_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.057078805999999815,
+   "mu": 171266.4454338066,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.018337815368387703,
+    "sobol": 0.00407174018076112,
+    "stratified": 0.01116436129642873,
+    "importance": 0.007490585445294765,
+    "smc": 0.0025967514068429816,
+    "twist": 0.0021439945770189146,
+    "twist_dev": 0.0027057015184569684,
+    "rdpo_cold": 0.0026402203998890515,
+    "rdpo_amortised": 0.0014496058095495735
+   },
+   "rel_bias": {
+    "mc": 0.006470415526635656,
+    "sobol": -2.889911664638686e-05,
+    "stratified": -0.0023087375620100352,
+    "importance": -0.0018667566166309156,
+    "smc": -0.0005678689750061012,
+    "twist": 0.0002104346529884888,
+    "twist_dev": -1.168373701179338e-05,
+    "rdpo_cold": 0.0009289595815689488,
+    "rdpo_amortised": 0.0002767178078932
+   },
+   "ci_coverage": {
+    "twist": 0.9166666666666666,
+    "twist_dev": 0.9583333333333334,
+    "rdpo_cold": 1.0,
+    "rdpo_amortised": 1.0
+   },
+   "size": {
+    "mc": 672232,
+    "sobol": 905896,
+    "stratified": 820792,
+    "importance": 319928,
+    "smc": 258584,
+    "twist": 497104,
+    "twist_dev": 280472,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 20084
+   },
+   "t_at_size_clock": {
+    "mc": 0.044330992999999985,
+    "sobol": 0.04743109699999959,
+    "stratified": 0.0516700099999996,
+    "importance": 0.04344860899999947,
+    "smc": 0.04535009599999995,
+    "twist": 0.05057757699999943,
+    "twist_dev": 0.047451286999999454,
+    "rdpo_cold": 0.048437373000000505,
+    "rdpo_amortised": 0.024850396999999802
+   },
+   "first_call_s": {
+    "mc": 0.0003521859999999766,
+    "sobol": 0.002103868999999925,
+    "stratified": 0.0002528809999999826,
+    "importance": 0.00043441100000007893,
+    "smc": 0.004147369000000012,
+    "twist": 0.0011608670000000654,
+    "twist_dev": 0.07929288299999993,
+    "rdpo_cold": 0.41234589200000005,
+    "rdpo_amortised": 0.01177980600000006
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.576534822,
+     "wall_seconds": 0.6545297349998691
+    }
+   },
+   "load_average": [
+    13.3896484375,
+    9.52490234375,
+    7.58837890625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-independent|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06576601600000043,
+   "mu": 3.9239179307530354e-06,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.6119638918031437,
+    "sobol": 0.5776942518102701,
+    "stratified": 0.2148249773020869,
+    "importance": 0.1353172494764712,
+    "smc": 0.03267824205283786,
+    "rdpo_cold": 0.002441565294051221,
+    "rdpo_amortised": 0.002608204470805134
+   },
+   "rel_bias": {
+    "mc": 0.043678406875909105,
+    "sobol": 0.03409324519136553,
+    "stratified": -0.013076406176864331,
+    "importance": 0.004317619244386588,
+    "smc": -0.0037650632852898602,
+    "rdpo_cold": 0.0005991745386888215,
+    "rdpo_amortised": 8.41547027565241e-05
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 834288,
+    "sobol": 1119272,
+    "stratified": 958416,
+    "importance": 354112,
+    "smc": 270120,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 30116
+   },
+   "t_at_size_clock": {
+    "mc": 0.06308537099999967,
+    "sobol": 0.06732586700000098,
+    "stratified": 0.06766092800000045,
+    "importance": 0.04909498800000023,
+    "smc": 0.049252865999999784,
+    "rdpo_cold": 0.06814574900000103,
+    "rdpo_amortised": 0.03552350700000062
+   },
+   "first_call_s": {
+    "mc": 0.0002659889999998555,
+    "sobol": 0.0020292130000001407,
+    "stratified": 0.00033246100000017265,
+    "importance": 0.00035046400000027234,
+    "smc": 0.0037577240000006285,
+    "rdpo_cold": 0.34632780100000016,
+    "rdpo_amortised": 0.012404978000000177
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.37672376100000005,
+     "wall_seconds": 0.44345548000001145
+    }
+   },
+   "load_average": [
+    13.59912109375,
+    9.6328125,
+    7.6337890625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-common-shock|expected_loss",
+   "target": "expected_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.054459581999999784,
+   "mu": 10063513.348954108,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.002013378600055092,
+    "sobol": 7.995597893394738e-05,
+    "stratified": 0.0007566924283977063,
+    "importance": 0.0015238101973713847,
+    "smc": 0.002917096956482889,
+    "rdpo_cold": 0.0030766653112351446,
+    "rdpo_amortised": 0.00289211692045241
+   },
+   "rel_bias": {
+    "mc": 0.0004177406513167416,
+    "sobol": -1.1986638421093274e-05,
+    "stratified": 1.1792706970152597e-05,
+    "importance": -0.00012910809418026885,
+    "smc": -0.0002913253267933205,
+    "rdpo_cold": -0.00045514781020148304,
+    "rdpo_amortised": 0.0001678203895163996
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 686360,
+    "sobol": 1042552,
+    "stratified": 849336,
+    "importance": 321768,
+    "smc": 303040,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 26464
+   },
+   "t_at_size_clock": {
+    "mc": 0.042342170999999595,
+    "sobol": 0.05394284999999854,
+    "stratified": 0.05503997100000113,
+    "importance": 0.04525845900000114,
+    "smc": 0.029918155999997254,
+    "rdpo_cold": 0.04944536300000024,
+    "rdpo_amortised": 0.027424085000003373
+   },
+   "first_call_s": {
+    "mc": 0.00022610199999917313,
+    "sobol": 0.0019409479999996648,
+    "stratified": 0.0003307229999993666,
+    "importance": 0.00035766600000108895,
+    "smc": 0.00040940300000080754,
+    "rdpo_cold": 0.2858749920000001,
+    "rdpo_amortised": 0.010835423000001398
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.45133986500000134,
+     "wall_seconds": 0.5658667550001155
+    }
+   },
+   "load_average": [
+    13.55078125,
+    9.68896484375,
+    7.6630859375
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-common-shock|joint_attachment",
+   "target": "joint_attachment",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.04468420199999912,
+   "mu": 0.05052567031293324,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.0053774614768164536,
+    "sobol": 0.0011161352547472544,
+    "stratified": 0.002200523106846608,
+    "importance": 0.005812028060790417,
+    "smc": 0.007426189644934013,
+    "rdpo_cold": 0.004339075826446695,
+    "rdpo_amortised": 0.004247887061449804
+   },
+   "rel_bias": {
+    "mc": -0.0011909368212682776,
+    "sobol": -1.868331930172391e-05,
+    "stratified": 0.00028334287548212317,
+    "importance": 0.0011843547064169398,
+    "smc": -0.0002758239429428878,
+    "rdpo_cold": -0.0012123675313116798,
+    "rdpo_amortised": -0.000661561918667338
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 700344,
+    "sobol": 679640,
+    "stratified": 703984,
+    "importance": 296624,
+    "smc": 224536,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 17792
+   },
+   "t_at_size_clock": {
+    "mc": 0.05034926400000117,
+    "sobol": 0.04736596999999776,
+    "stratified": 0.05449819299999703,
+    "importance": 0.044759493000000816,
+    "smc": 0.050773311000000376,
+    "rdpo_cold": 0.05838295999999943,
+    "rdpo_amortised": 0.02590777099999997
+   },
+   "first_call_s": {
+    "mc": 0.0002354489999980558,
+    "sobol": 0.0020325079999992113,
+    "stratified": 0.0002501399999985665,
+    "importance": 0.00039177500000064924,
+    "smc": 0.004489103000000938,
+    "rdpo_cold": 0.35428173300000054,
+    "rdpo_amortised": 0.010740815999998432
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.3613455679999973,
+     "wall_seconds": 0.45927681800003484
+    }
+   },
+   "load_average": [
+    13.42626953125,
+    9.7275390625,
+    7.6865234375
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-common-shock|exceedance",
+   "target": "exceedance",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06229356200000069,
+   "mu": 0.016066409986690622,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.007635471651466095,
+    "sobol": 0.0014862505767487652,
+    "stratified": 0.004310739895068403,
+    "importance": 0.005440487848294336,
+    "smc": 0.004911216046361311,
+    "twist": 0.002550743851933671,
+    "twist_dev": 0.0037916342742104893,
+    "rdpo_cold": 0.002999963597719278,
+    "rdpo_amortised": 0.0021019109585613794
+   },
+   "rel_bias": {
+    "mc": 0.0007383463414464526,
+    "sobol": 0.0008449940540495168,
+    "stratified": 0.0004777158595603677,
+    "importance": 0.0018190483628595438,
+    "smc": -0.0012602776137056342,
+    "twist": -0.0003037797831507881,
+    "twist_dev": -0.0005733999193243754,
+    "rdpo_cold": -0.000775270582469405,
+    "rdpo_amortised": 0.0007205723331737778
+   },
+   "ci_coverage": {
+    "twist": 1.0,
+    "twist_dev": 0.9166666666666666,
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.9166666666666666
+   },
+   "size": {
+    "mc": 755616,
+    "sobol": 1001496,
+    "stratified": 930656,
+    "importance": 381560,
+    "smc": 217872,
+    "twist": 504016,
+    "twist_dev": 407200,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 27793
+   },
+   "t_at_size_clock": {
+    "mc": 0.059094406999999904,
+    "sobol": 0.06532236899999688,
+    "stratified": 0.07156654099999926,
+    "importance": 0.058609111999999186,
+    "smc": 0.04757399999999734,
+    "twist": 0.05267560300000085,
+    "twist_dev": 0.06617227299999939,
+    "rdpo_cold": 0.05963997099999929,
+    "rdpo_amortised": 0.03209298699999863
+   },
+   "first_call_s": {
+    "mc": 0.00027289899999871636,
+    "sobol": 0.0020799850000017273,
+    "stratified": 0.0002568479999993656,
+    "importance": 0.0004183169999976144,
+    "smc": 0.004582702000000438,
+    "twist": 0.0010556150000020637,
+    "twist_dev": 0.044487608999997263,
+    "rdpo_cold": 0.31604109899999955,
+    "rdpo_amortised": 0.01162702200000254
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.3570830220000012,
+     "wall_seconds": 0.42020035300038217
+    }
+   },
+   "load_average": [
+    13.3603515625,
+    9.8359375,
+    7.744140625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-common-shock|stop_loss",
+   "target": "stop_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.05777141600000135,
+   "mu": 385043.3702234681,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.009168079276917164,
+    "sobol": 0.0013235759406625106,
+    "stratified": 0.005992701901096215,
+    "importance": 0.006156008806120753,
+    "smc": 0.003131344686838045,
+    "twist": 0.0021333190854288695,
+    "twist_dev": 0.00233446876599599,
+    "rdpo_cold": 0.0026762490188042987,
+    "rdpo_amortised": 0.0011887207924937552
+   },
+   "rel_bias": {
+    "mc": 0.0020237371593623773,
+    "sobol": 0.000124476188301001,
+    "stratified": 0.0010154748472842646,
+    "importance": -0.0014323169335827269,
+    "smc": 0.0006823089430374725,
+    "twist": 9.512324877156589e-05,
+    "twist_dev": 0.000628725280937783,
+    "rdpo_cold": 0.0007244683993632171,
+    "rdpo_amortised": 0.00015706596555457435
+   },
+   "ci_coverage": {
+    "twist": 0.9583333333333334,
+    "twist_dev": 0.9583333333333334,
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 1.0
+   },
+   "size": {
+    "mc": 994424,
+    "sobol": 1054448,
+    "stratified": 892312,
+    "importance": 396552,
+    "smc": 284136,
+    "twist": 573072,
+    "twist_dev": 432736,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 58126
+   },
+   "t_at_size_clock": {
+    "mc": 0.07180147099999346,
+    "sobol": 0.0614268409999994,
+    "stratified": 0.0661830729999977,
+    "importance": 0.07076263900000157,
+    "smc": 0.055044606999999246,
+    "twist": 0.05740881000000542,
+    "twist_dev": 0.06008180500000293,
+    "rdpo_cold": 0.05902688500000153,
+    "rdpo_amortised": 0.05626040699999635
+   },
+   "first_call_s": {
+    "mc": 0.0002491600000027461,
+    "sobol": 0.0021339570000016295,
+    "stratified": 0.0003434949999991943,
+    "importance": 0.0003716879999977607,
+    "smc": 0.004653440999998537,
+    "twist": 0.001161551999999233,
+    "twist_dev": 0.002052812999998821,
+    "rdpo_cold": 0.033740582000000074,
+    "rdpo_amortised": 0.010638242000002407
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.05887144200000094,
+     "wall_seconds": 0.07519296600003145
+    }
+   },
+   "load_average": [
+    13.3310546875,
+    9.888671875,
+    7.7724609375
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-common-shock|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.07036410500000301,
+   "mu": 4.400154217606936e-05,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.15344840662535153,
+    "sobol": 0.11544789124211248,
+    "stratified": 0.07244114409603494,
+    "importance": 0.033377600494889324,
+    "smc": 0.0247052494965848,
+    "rdpo_cold": 0.01827059865897337,
+    "rdpo_amortised": 0.0017377745854309842
+   },
+   "rel_bias": {
+    "mc": -0.011967188100430735,
+    "sobol": -0.045937840889007674,
+    "stratified": -0.010835458797258534,
+    "importance": -0.008872627829227028,
+    "smc": 0.00435329762055631,
+    "rdpo_cold": 0.003967870556930529,
+    "rdpo_amortised": 0.0002494671809854962
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.875
+   },
+   "size": {
+    "mc": 1034120,
+    "sobol": 1270440,
+    "stratified": 1075568,
+    "importance": 451712,
+    "smc": 304752,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 80790
+   },
+   "t_at_size_clock": {
+    "mc": 0.07900322000000415,
+    "sobol": 0.07891615400000518,
+    "stratified": 0.0794330139999957,
+    "importance": 0.06822503499999755,
+    "smc": 0.0597050610000025,
+    "rdpo_cold": 0.06328184699999895,
+    "rdpo_amortised": 0.06835344499999962
+   },
+   "first_call_s": {
+    "mc": 0.00023581199999966884,
+    "sobol": 0.002277290999998627,
+    "stratified": 0.0002584109999972384,
+    "importance": 0.00036271599999793125,
+    "smc": 0.004613732999999343,
+    "rdpo_cold": 0.04076127700000143,
+    "rdpo_amortised": 0.014275898999997594
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.08335371300000105,
+     "wall_seconds": 0.11454863900007695
+    }
+   },
+   "load_average": [
+    13.625,
+    10.0068359375,
+    7.822265625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-stress|expected_loss",
+   "target": "expected_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.05102524399999453,
+   "mu": 11170505.731674107,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.002179374773249984,
+    "sobol": 9.840752405218474e-05,
+    "stratified": 0.0010717433049529292,
+    "importance": 0.0015966010548757795,
+    "smc": 0.0029366062339808477,
+    "rdpo_cold": 0.0036551391575751686,
+    "rdpo_amortised": 0.0014872822550721615
+   },
+   "rel_bias": {
+    "mc": -0.0003610758979568996,
+    "sobol": -2.0775397906848076e-05,
+    "stratified": -2.1761730183484735e-05,
+    "importance": -0.00024729009209401395,
+    "smc": -0.0003763238777634231,
+    "rdpo_cold": -0.0007810988549569007,
+    "rdpo_amortised": -0.00017326791305546525
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 803808,
+    "sobol": 943936,
+    "stratified": 810632,
+    "importance": 383040,
+    "smc": 454872,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 60525
+   },
+   "t_at_size_clock": {
+    "mc": 0.061373648,
+    "sobol": 0.0660301340000018,
+    "stratified": 0.062667845,
+    "importance": 0.05840513399999736,
+    "smc": 0.06393678800000657,
+    "rdpo_cold": 0.05805724200000384,
+    "rdpo_amortised": 0.06047162199999434
+   },
+   "first_call_s": {
+    "mc": 0.00033340999999609267,
+    "sobol": 0.0019752480000008177,
+    "stratified": 0.0002484819999963861,
+    "importance": 0.00034180600000155437,
+    "smc": 0.00043045500000005177,
+    "rdpo_cold": 0.030269365999998854,
+    "rdpo_amortised": 0.011579429999997615
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.059912214000000574,
+     "wall_seconds": 0.06799451400001999
+    }
+   },
+   "load_average": [
+    13.625,
+    10.0068359375,
+    7.822265625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-stress|joint_attachment",
+   "target": "joint_attachment",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06392237600000072,
+   "mu": 0.07046389659987537,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.0038801874747119037,
+    "sobol": 0.0006928556652461243,
+    "stratified": 0.0024342814310251574,
+    "importance": 0.0054279192917483735,
+    "smc": 0.005874069760415769,
+    "rdpo_cold": 0.003574162848295207,
+    "rdpo_amortised": 0.0019457194343134856
+   },
+   "rel_bias": {
+    "mc": 0.000521538311146301,
+    "sobol": 0.00022431889466987683,
+    "stratified": -0.0002358546501100755,
+    "importance": 0.0008897276405109287,
+    "smc": 0.0009981447466200339,
+    "rdpo_cold": 0.0006330463231547077,
+    "rdpo_amortised": 0.00020851612494822758
+   },
+   "ci_coverage": {
+    "rdpo_cold": 1.0,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 683976,
+    "sobol": 762920,
+    "stratified": 744688,
+    "importance": 414504,
+    "smc": 260048,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 58320
+   },
+   "t_at_size_clock": {
+    "mc": 0.05983880699999844,
+    "sobol": 0.04792757399999914,
+    "stratified": 0.04692561699999942,
+    "importance": 0.060584476000002496,
+    "smc": 0.047079404999998076,
+    "rdpo_cold": 0.0504134949999937,
+    "rdpo_amortised": 0.05475966800000265
+   },
+   "first_call_s": {
+    "mc": 0.0003507870000021285,
+    "sobol": 0.003944408000002397,
+    "stratified": 0.0002929039999983729,
+    "importance": 0.00038809799999484085,
+    "smc": 0.005546247999994591,
+    "rdpo_cold": 0.03941971300000091,
+    "rdpo_amortised": 0.015794369000005304
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.06058216299999941,
+     "wall_seconds": 0.08720696299997144
+    }
+   },
+   "load_average": [
+    13.6552734375,
+    10.0732421875,
+    7.85546875
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-stress|exceedance",
+   "target": "exceedance",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06732394699999844,
+   "mu": 0.013215038883593148,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.010248389052057645,
+    "sobol": 0.0018046366626475825,
+    "stratified": 0.004716014321265666,
+    "importance": 0.005363513141645015,
+    "smc": 0.004244314653511012,
+    "twist": 0.0031586946502398863,
+    "twist_dev": 0.0031625515062945714,
+    "rdpo_cold": 0.0035170203965827714,
+    "rdpo_amortised": 0.001211371129021187
+   },
+   "rel_bias": {
+    "mc": -0.000561331872185637,
+    "sobol": 0.00022952258803946225,
+    "stratified": 0.0004390892951001394,
+    "importance": 0.00096478279780653,
+    "smc": -9.80361675191034e-05,
+    "twist": 0.0008559053114504316,
+    "twist_dev": -5.36898874121907e-05,
+    "rdpo_cold": -0.00020035209849100465,
+    "rdpo_amortised": -9.833817493809552e-05
+   },
+   "ci_coverage": {
+    "twist": 0.9583333333333334,
+    "twist_dev": 0.9583333333333334,
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9166666666666666
+   },
+   "size": {
+    "mc": 951616,
+    "sobol": 1190816,
+    "stratified": 1121784,
+    "importance": 439784,
+    "smc": 303224,
+    "twist": 598080,
+    "twist_dev": 628840,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 96912
+   },
+   "t_at_size_clock": {
+    "mc": 0.0825695739999972,
+    "sobol": 0.08386113499999936,
+    "stratified": 0.09033746599999404,
+    "importance": 0.06903000100000156,
+    "smc": 0.06589999000000546,
+    "twist": 0.06409712300000336,
+    "twist_dev": 0.07627858699999734,
+    "rdpo_cold": 0.05850410500000436,
+    "rdpo_amortised": 0.08095678699999809
+   },
+   "first_call_s": {
+    "mc": 0.00022415000000108876,
+    "sobol": 0.002093999999999596,
+    "stratified": 0.0002711870000027261,
+    "importance": 0.00037681199999894943,
+    "smc": 0.004460099999995748,
+    "twist": 0.0009149050000019088,
+    "twist_dev": 0.00195365500000122,
+    "rdpo_cold": 0.0313774070000008,
+    "rdpo_amortised": 0.009777161999998896
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.05943082599999627,
+     "wall_seconds": 0.0939654580001843
+    }
+   },
+   "load_average": [
+    13.76318359375,
+    10.1552734375,
+    7.89404296875
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-stress|stop_loss",
+   "target": "stop_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.0747086699999997,
+   "mu": 306285.7963275195,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.011974546913949172,
+    "sobol": 0.001689392606639988,
+    "stratified": 0.005896855915174513,
+    "importance": 0.004614489687747341,
+    "smc": 0.003583195265023125,
+    "twist": 0.0015634343238857447,
+    "twist_dev": 0.0023855082644785326,
+    "rdpo_cold": 0.0033266841920706635,
+    "rdpo_amortised": 0.0008166545485613638
+   },
+   "rel_bias": {
+    "mc": -0.004606070936834733,
+    "sobol": -0.00014310399960834342,
+    "stratified": 8.486783020811024e-05,
+    "importance": 0.0009263332699637295,
+    "smc": 0.00044652662237076646,
+    "twist": 0.0003595361639394843,
+    "twist_dev": 9.73599444029467e-05,
+    "rdpo_cold": 0.0003235662622738014,
+    "rdpo_amortised": -0.00011360169985646653
+   },
+   "ci_coverage": {
+    "twist": 0.9583333333333334,
+    "twist_dev": 0.9583333333333334,
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 1139976,
+    "sobol": 1613376,
+    "stratified": 1147720,
+    "importance": 495168,
+    "smc": 344320,
+    "twist": 701272,
+    "twist_dev": 487448,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 90366
+   },
+   "t_at_size_clock": {
+    "mc": 0.10281865599999662,
+    "sobol": 0.10992170499999787,
+    "stratified": 0.08863891299999693,
+    "importance": 0.07646490900000202,
+    "smc": 0.08019810200000421,
+    "twist": 0.08555096799999973,
+    "twist_dev": 0.06861684300000093,
+    "rdpo_cold": 0.06596642999999602,
+    "rdpo_amortised": 0.08148291700000243
+   },
+   "first_call_s": {
+    "mc": 0.00026922800000050984,
+    "sobol": 0.0021138220000054275,
+    "stratified": 0.00024268399999982648,
+    "importance": 0.00038081699999992225,
+    "smc": 0.004549566000001448,
+    "twist": 0.000989165999996544,
+    "twist_dev": 0.0024277099999991947,
+    "rdpo_cold": 0.03659629999999936,
+    "rdpo_amortised": 0.011681940000002555
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.06140515799999946,
+     "wall_seconds": 0.10725921099992775
+    }
+   },
+   "load_average": [
+    13.9423828125,
+    10.25244140625,
+    7.93798828125
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-stress|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.07711160600000255,
+   "mu": 6.924565668457676e-05,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.11750503031319737,
+    "sobol": 0.099449887737575,
+    "stratified": 0.08247958833342386,
+    "importance": 0.0376237269369427,
+    "smc": 0.01543847796047936,
+    "rdpo_cold": 0.009806860124476409,
+    "rdpo_amortised": 0.0023090195747188114
+   },
+   "rel_bias": {
+    "mc": -0.012880794221130044,
+    "sobol": 0.02424745653101118,
+    "stratified": -0.04196641116390341,
+    "importance": 0.0035628586642484114,
+    "smc": 0.0011645926743643013,
+    "rdpo_cold": 0.0014736828638393588,
+    "rdpo_amortised": -0.00016927322416715695
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9583333333333334,
+    "rdpo_amortised": 0.875
+   },
+   "size": {
+    "mc": 985072,
+    "sobol": 1273064,
+    "stratified": 1198272,
+    "importance": 488640,
+    "smc": 329616,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 82750
+   },
+   "t_at_size_clock": {
+    "mc": 0.08291461099999964,
+    "sobol": 0.09031120099999868,
+    "stratified": 0.09638425899999703,
+    "importance": 0.0754042410000011,
+    "smc": 0.07250034300000152,
+    "rdpo_cold": 0.07716661799999969,
+    "rdpo_amortised": 0.07256167799999957
+   },
+   "first_call_s": {
+    "mc": 0.0002850719999969442,
+    "sobol": 0.0020434550000061336,
+    "stratified": 0.0003523100000037971,
+    "importance": 0.0003765290000004029,
+    "smc": 0.004674164000000758,
+    "rdpo_cold": 0.03734276600000186,
+    "rdpo_amortised": 0.013869825000000446
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.08227637400000276,
+     "wall_seconds": 0.14085698999997476
+    }
+   },
+   "load_average": [
+    14.107421875,
+    10.34814453125,
+    7.9814453125
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-cover|expected_loss",
+   "target": "expected_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.058707812000001525,
+   "mu": 9970051.441960666,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.0017358472473242308,
+    "sobol": 0.00010109214788302291,
+    "stratified": 0.0007413869429537241,
+    "importance": 0.0016321467340267928,
+    "smc": 0.0030322668627055355,
+    "rdpo_cold": 0.0035499264834111003,
+    "rdpo_amortised": 0.0012620539997601477
+   },
+   "rel_bias": {
+    "mc": -5.344845964146161e-05,
+    "sobol": -4.288711737138666e-05,
+    "stratified": 6.141585555715925e-05,
+    "importance": -0.0001121361991416652,
+    "smc": -0.0007473121238202985,
+    "rdpo_cold": 0.00047340501676757207,
+    "rdpo_amortised": 1.5299609888064995e-05
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 1.0
+   },
+   "size": {
+    "mc": 911176,
+    "sobol": 969888,
+    "stratified": 868256,
+    "importance": 395192,
+    "smc": 428328,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 65381
+   },
+   "t_at_size_clock": {
+    "mc": 0.07756033700000131,
+    "sobol": 0.075725386000002,
+    "stratified": 0.07826196300000277,
+    "importance": 0.07122783999999882,
+    "smc": 0.06731323099999997,
+    "rdpo_cold": 0.07298494599999827,
+    "rdpo_amortised": 0.06232756899999714
+   },
+   "first_call_s": {
+    "mc": 0.000334740999996086,
+    "sobol": 0.0020890970000024822,
+    "stratified": 0.0002572479999969346,
+    "importance": 0.0003561660000030997,
+    "smc": 0.00043380999999698133,
+    "rdpo_cold": 0.03177062400000352,
+    "rdpo_amortised": 0.013566519000001165
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.05811857600000536,
+     "wall_seconds": 0.07000315499999488
+    }
+   },
+   "load_average": [
+    13.9384765625,
+    10.3759765625,
+    8.00341796875
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-cover|joint_attachment",
+   "target": "joint_attachment",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.05408167099999872,
+   "mu": 0.04413776873084355,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.005087328945995303,
+    "sobol": 0.0006375277331123982,
+    "stratified": 0.0025391568851407848,
+    "importance": 0.003984310452054624,
+    "smc": 0.004916460782350257,
+    "rdpo_cold": 0.005057095772514065,
+    "rdpo_amortised": 0.0017161570129457361
+   },
+   "rel_bias": {
+    "mc": -0.0011685148692367503,
+    "sobol": 0.00010207528463914746,
+    "stratified": -0.0006031129232895418,
+    "importance": -0.00011569076229430641,
+    "smc": -7.905311462955296e-05,
+    "rdpo_cold": -0.00020616382828226462,
+    "rdpo_amortised": -0.00012806065097850395
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 1.0
+   },
+   "size": {
+    "mc": 952528,
+    "sobol": 908952,
+    "stratified": 787688,
+    "importance": 341232,
+    "smc": 225952,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 54998
+   },
+   "t_at_size_clock": {
+    "mc": 0.11399842100000512,
+    "sobol": 0.07070629700000097,
+    "stratified": 0.06942369200000087,
+    "importance": 0.05830922699999519,
+    "smc": 0.05308184800000504,
+    "rdpo_cold": 0.07040310899999724,
+    "rdpo_amortised": 0.061863428000009435
+   },
+   "first_call_s": {
+    "mc": 0.00032224400000302467,
+    "sobol": 0.0026687530000018,
+    "stratified": 0.00033330400000153304,
+    "importance": 0.000548614999999586,
+    "smc": 0.005701318999996374,
+    "rdpo_cold": 0.029711636999998348,
+    "rdpo_amortised": 0.010798500999996463
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.0571401389999977,
+     "wall_seconds": 0.05990229899998667
+    }
+   },
+   "load_average": [
+    13.86328125,
+    10.419921875,
+    8.0302734375
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-cover|exceedance",
+   "target": "exceedance",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.06317617000000553,
+   "mu": 0.006997089316821918,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.012355212044641474,
+    "sobol": 0.003788573774302404,
+    "stratified": 0.006182925650195694,
+    "importance": 0.006172036993378253,
+    "smc": 0.003347000659730041,
+    "twist": 0.0025679427223079614,
+    "twist_dev": 0.0019700728532875203,
+    "rdpo_cold": 0.0038815161906467282,
+    "rdpo_amortised": 0.0009482841156206866
+   },
+   "rel_bias": {
+    "mc": 0.0022465219526737767,
+    "sobol": -0.0019339767418216375,
+    "stratified": 0.0017541111054837633,
+    "importance": 0.0011794714930829467,
+    "smc": 0.0010451063337474837,
+    "twist": -0.0006147327859085279,
+    "twist_dev": -7.383806120790595e-05,
+    "rdpo_cold": 0.0021903782155788393,
+    "rdpo_amortised": -8.03267199372829e-06
+   },
+   "ci_coverage": {
+    "twist": 0.9583333333333334,
+    "twist_dev": 1.0,
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 1296776,
+    "sobol": 1295048,
+    "stratified": 1018656,
+    "importance": 485368,
+    "smc": 372808,
+    "twist": 559536,
+    "twist_dev": 542544,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 79814
+   },
+   "t_at_size_clock": {
+    "mc": 0.11066397599999789,
+    "sobol": 0.0809459540000006,
+    "stratified": 0.0819439870000025,
+    "importance": 0.06975536899999213,
+    "smc": 0.06488551500000028,
+    "twist": 0.05558254199999624,
+    "twist_dev": 0.06116932700000177,
+    "rdpo_cold": 0.06607938799999147,
+    "rdpo_amortised": 0.06323338800000045
+   },
+   "first_call_s": {
+    "mc": 0.0002814430000057655,
+    "sobol": 0.0030248110000030692,
+    "stratified": 0.00037352399999690533,
+    "importance": 0.0004165130000046702,
+    "smc": 0.006897607999988509,
+    "twist": 0.0013387320000077807,
+    "twist_dev": 0.8161050040000077,
+    "rdpo_cold": 0.046764885000001755,
+    "rdpo_amortised": 0.010961045000001945
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.10588285100000405,
+     "wall_seconds": 0.11920757899997625
+    }
+   },
+   "load_average": [
+    13.89697265625,
+    10.53857421875,
+    8.0947265625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-cover|stop_loss",
+   "target": "stop_loss",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.07208069000000705,
+   "mu": 170927.46112726923,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.012312298340204988,
+    "sobol": 0.0027525807516975732,
+    "stratified": 0.007582572984350281,
+    "importance": 0.006764310654961049,
+    "smc": 0.0031050260719544106,
+    "twist": 0.0020217183103969833,
+    "twist_dev": 0.002349281269308269,
+    "rdpo_cold": 0.0033981194238771437,
+    "rdpo_amortised": 0.0006965631400754113
+   },
+   "rel_bias": {
+    "mc": -0.0022785701583878212,
+    "sobol": -0.00034197031644069513,
+    "stratified": -0.000794194205063409,
+    "importance": 0.00024377217811816603,
+    "smc": -0.00015872662866318508,
+    "twist": 0.0001521858492729468,
+    "twist_dev": 0.0007513429765229231,
+    "rdpo_cold": 0.0005309485607066129,
+    "rdpo_amortised": 0.00012151081507318975
+   },
+   "ci_coverage": {
+    "twist": 1.0,
+    "twist_dev": 0.875,
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9583333333333334
+   },
+   "size": {
+    "mc": 1445328,
+    "sobol": 1241976,
+    "stratified": 858168,
+    "importance": 415744,
+    "smc": 320384,
+    "twist": 637520,
+    "twist_dev": 681544,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 77804
+   },
+   "t_at_size_clock": {
+    "mc": 0.13105718100000274,
+    "sobol": 0.07316810499999349,
+    "stratified": 0.06010521799998969,
+    "importance": 0.06051572699999497,
+    "smc": 0.06099505199999555,
+    "twist": 0.06649976200000651,
+    "twist_dev": 0.09791826899999023,
+    "rdpo_cold": 0.06672464300000058,
+    "rdpo_amortised": 0.06525656099999821
+   },
+   "first_call_s": {
+    "mc": 0.0003049120000042649,
+    "sobol": 0.0030219570000014073,
+    "stratified": 0.00034535899999355024,
+    "importance": 0.00039187599999479517,
+    "smc": 0.005031640999987985,
+    "twist": 0.0009668719999922359,
+    "twist_dev": 0.7186954049999912,
+    "rdpo_cold": 0.03260454899999843,
+    "rdpo_amortised": 0.009964469000010467
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.08929351099999394,
+     "wall_seconds": 0.10368664499992519
+    }
+   },
+   "load_average": [
+    14.6689453125,
+    10.81689453125,
+    8.2119140625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "twist": false,
+    "twist_dev": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  },
+  {
+   "cell": "adb-rain-cover|joint_exhaustion",
+   "target": "joint_exhaustion",
+   "group": "benchmark",
+   "budget": "auto",
+   "S_seconds": 0.08015890500000467,
+   "mu": 3.163304630917903e-05,
+   "reps": 24,
+   "rel_rmse": {
+    "mc": 0.16651390646318268,
+    "sobol": 0.1548900571890482,
+    "stratified": 0.0856698161937848,
+    "importance": 0.04981764830352589,
+    "smc": 0.014252647225042839,
+    "rdpo_cold": 0.003591464099788518,
+    "rdpo_amortised": 0.0017255418173758798
+   },
+   "rel_bias": {
+    "mc": 0.009801804605088043,
+    "sobol": -0.0534793169141232,
+    "stratified": 0.0044345078734558535,
+    "importance": -0.004729963060569274,
+    "smc": -0.0033016955727760205,
+    "rdpo_cold": -0.0005173277767467658,
+    "rdpo_amortised": -0.0004853281592306567
+   },
+   "ci_coverage": {
+    "rdpo_cold": 0.9166666666666666,
+    "rdpo_amortised": 0.9166666666666666
+   },
+   "size": {
+    "mc": 1503976,
+    "sobol": 1514072,
+    "stratified": 1242552,
+    "importance": 588504,
+    "smc": 437800,
+    "rdpo_cold": 16384,
+    "rdpo_amortised": 105795
+   },
+   "t_at_size_clock": {
+    "mc": 0.13552201299999922,
+    "sobol": 0.09992705499999488,
+    "stratified": 0.09141570399999921,
+    "importance": 0.08516099800000632,
+    "smc": 0.09389550100000577,
+    "rdpo_cold": 0.07999862500000177,
+    "rdpo_amortised": 0.08291054499999007
+   },
+   "first_call_s": {
+    "mc": 0.000247345000005339,
+    "sobol": 0.0018995690000025434,
+    "stratified": 0.00026180300000078205,
+    "importance": 0.00033687599999154827,
+    "smc": 0.004581553999997823,
+    "rdpo_cold": 0.0293512800000002,
+    "rdpo_amortised": 0.010508530999999266
+   },
+   "train": {
+    "amortised": {
+     "paths": 16384,
+     "cpu_seconds": 0.0754760129999994,
+     "wall_seconds": 0.08881500799998321
+    }
+   },
+   "load_average": [
+    14.77587890625,
+    10.9033203125,
+    8.25390625
+   ],
+   "capped": {
+    "mc": false,
+    "sobol": false,
+    "stratified": false,
+    "importance": false,
+    "smc": false,
+    "rdpo_cold": false,
+    "rdpo_amortised": false
+   }
+  }
+ ]
+}
