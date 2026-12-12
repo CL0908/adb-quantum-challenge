@@ -24,13 +24,24 @@ Also accepted: `{"schema": "jointtail-v1", ...}` (two-country portfolios; larger
 
 ## solver_params
 `compare` (true), `paths` (16384), `seed` (0), `decisions` (true), `facility_usd` (40e6),
-`pool_limits_usd` ([80e6, 100e6, 120e6]), `reliabilities` ([0.95, 0.99]).
+`pool_limits_usd` ([80e6, 100e6, 120e6]), `reliabilities` ([0.95, 0.99]),
+`validation_seeds` (0 = off), `validation_time_s` (60).
+
+Multi-seed validation: `{"validation_seeds": 20}` reruns plain MC, exponential twisting and RDPO on seeds
+`seed+1 ... seed+20` at the same path budget and adds a `validation` block: per target and method, the share of runs
+whose 95% interval contains the exact value (`coverage`, with a Wilson `coverage_ci95`), the median interval
+half-width relative to the exact value, the median and maximum relative error and the number of intervals flagged
+unreliable; `pooled` gives each method's coverage over all targets. It stops before a run that would pass
+`validation_time_s` (`stopped_by_time_limit`), so on a slow executor it completes fewer seeds rather than time out.
+Coverage alone can flatter a method: plain MC usually sees no joint exhaustion at all, and its Wilson interval
+"covers" the exact value only because its upper end is several times that value, so read coverage with the
+half-width.
 
 ## Output
 Top level: the five `term_*` targets (exact). `estimates` (per target: `exact`, `mc`, `exponential_twisting` with
 `value`, `ci95`, `rel_error`, `paths`, `seconds`), `decisions` (pooled-limit payout share, capital for 95/99%
 reliability, contingency: probability both countries draw in the same term and liquidity-gap quantiles),
-`inputs_used`, `timing`, `solver`.
+`validation` (only when `validation_seeds` > 0), `inputs_used`, `timing`, `solver`.
 
 ## Limits
 Designed for 1/4 vCPU, 512 MB: the default call takes well under a second and a few tens of MB.
@@ -71,3 +82,11 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
 * `solver.runtime` reports the Python, numpy and scipy versions. The fitted sampler depends slightly on the scipy
   release (L-BFGS-B), so `requirements.txt` now pins the versions the Platform runs (numpy 2.3.3, scipy 1.16.2);
   a local run with these reproduces the Platform output exactly.
+
+## Changes in 0.2.4
+
+* `validation_seeds` / `validation_time_s` solver parameters: multi-seed validation of all three samplers against the
+  exact values (coverage with a Wilson interval, interval width, error spread), time-guarded. Off by default.
+  With the Platform's libraries, 20 seeds on the base case: RDPO covers 97% of 100 intervals (Wilson 92-99%) with a
+  worst relative error of 1.9%; exponential twisting covers 96% with a worst error of 14.5%, and its joint-exhaustion
+  interval is flagged unreliable in 18 of 20 runs.

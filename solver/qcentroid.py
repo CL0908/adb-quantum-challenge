@@ -11,13 +11,13 @@ from pathlib import Path
 
 try:
     from . import schema
-    from .engine import model as em, sampler, rdpo, decisions as dec
+    from .engine import model as em, sampler, rdpo, decisions as dec, validate
 except ImportError:  # flat layout (hosted repository root)
     import schema
-    from engine import model as em, sampler, rdpo, decisions as dec
+    from engine import model as em, sampler, rdpo, decisions as dec, validate
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.2.3"
+NAME, VERSION = "adb-drb-joint-tail", "0.2.4"
 TARGET_KEYS = em.TARGETS
 
 
@@ -52,12 +52,18 @@ def _params(sp):
          "seed": int(sp.get("seed", 0)), "decisions": bool(sp.get("decisions", True)),
          "facility_usd": float(sp.get("facility_usd", 40e6)),
          "pool_limits_usd": [float(x) for x in sp.get("pool_limits_usd", [80e6, 100e6, 120e6])],
-         "reliabilities": [float(x) for x in sp.get("reliabilities", [0.95, 0.99])]}
+         "reliabilities": [float(x) for x in sp.get("reliabilities", [0.95, 0.99])],
+         "validation_seeds": int(sp.get("validation_seeds", 0)),
+         "validation_time_s": float(sp.get("validation_time_s", 60.0))}
     if not 16 <= p["paths"] <= 20_000_000:
         raise ValueError("solver_params.paths must be in 16..20000000")
     for a in p["reliabilities"]:
         if not 0 < a < 1:
             raise ValueError("solver_params.reliabilities must lie in (0, 1)")
+    if not 0 <= p["validation_seeds"] <= 1000:
+        raise ValueError("solver_params.validation_seeds must be in 0..1000")
+    if not 0 < p["validation_time_s"] <= 3600:
+        raise ValueError("solver_params.validation_time_s must be in (0, 3600]")
     return p
 
 
@@ -139,6 +145,16 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
                      "ok" if r["interval_reliable"] else "unreliable")
         t_sample = time.perf_counter() - t0
 
+    val, t_val = None, 0.0
+    if pr["validation_seeds"] > 0:
+        t0 = time.perf_counter()
+        val = validate.validate(md, exact, pr["paths"], pr["seed"] + 1, pr["validation_seeds"],
+                                pr["validation_time_s"], first_run_s=t_sample or None, log=log)
+        t_val = time.perf_counter() - t0
+        for m, q in val.get("pooled", {}).items():
+            log.info("validation %s: coverage %.3f over %d intervals, max rel. error %.4f", m, q["coverage"],
+                     q["intervals"], q["max_abs_rel_error"])
+
     t0 = time.perf_counter()
     decs = (dec.decisions(md, annual, term, pr["pool_limits_usd"], pr["reliabilities"], pr["facility_usd"])
             if pr["decisions"] else None)
@@ -153,6 +169,8 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
             e["exponential_twisting"] = {**samples["twist"][k], "theta_x_threshold": samples["twist_theta_k"][k]}
             e["rdpo"] = samples["rdpo"][k]
         out["estimates"][k] = e
+    if val is not None:
+        out["validation"] = val
     if decs is not None:
         out["decisions"] = decs
     if prob.schema == "jointtail-v1":
@@ -174,7 +192,7 @@ def run(input_data: dict, solver_params: dict = None, extra_arguments: dict = No
     log.info("terms: tiers from %s, conditional from %s", prob.terms_source.get("tiers"),
              prob.terms_source.get("conditional"))
     out["timing"] = {"parse_s": t_parse, "exact_s": t_exact, "sampling_s": t_sample,
-                     "decisions_s": t_dec, "total_s": time.perf_counter() - t_all}
+                     "decisions_s": t_dec, "validation_s": t_val, "total_s": time.perf_counter() - t_all}
     bi = _build_info()
     out["solver"] = {"name": NAME, "version": VERSION, "git_commit": _commit(),
                      "source": bi.get("source", "github.com/CL0908/adb-quantum-challenge"),

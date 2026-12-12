@@ -42,7 +42,8 @@ brief's Table 5). `estimates.<target>` holds `exact`, `mc` and `exponential_twis
 from the input. `timing` and `solver` (name, version, commit) close the object. Logs appear in the
 dashboard under the `qcentroid-user-log` logger.
 
-Solver parameters: `compare`, `paths`, `seed`, `decisions`, `facility_usd`, `pool_limits_usd`, `reliabilities`.
+Solver parameters: `compare`, `paths`, `seed`, `decisions`, `facility_usd`, `pool_limits_usd`, `reliabilities`,
+`validation_seeds` (multi-seed coverage check, off by default) and `validation_time_s` (its time cap, 60 s).
 
 ## Troubleshooting
 * `ModuleNotFoundError: engine` or `schema`: the tree was not copied to the repository root, or `engine/`

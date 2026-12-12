@@ -153,3 +153,30 @@ def test_built_flat_tree_runs():
     p = subprocess.run([sys.executable, "-I", "-c", code], cwd=out, capture_output=True, text=True)
     assert p.returncode == 0, p.stderr
     assert float(p.stdout) == pytest.approx(EXACT["adb-base"]["values"][KEYS[1]], rel=1e-9)
+
+
+def test_validation_seeds():
+    out = run(load("adb-base"), {"paths": 2048, "validation_seeds": 3, "decisions": False}, {})
+    v = out["validation"]
+    assert v["runs"] == 3 and v["seeds"] == [1, 3] and not v["stopped_by_time_limit"]
+    for k in KEYS:
+        for m in ("mc", "exponential_twisting", "rdpo"):
+            q = v["targets"][k][m]
+            assert q["runs"] == 3 and 0 <= q["covered"] <= 3
+            assert q["coverage_ci95"][0] <= q["coverage"] <= q["coverage_ci95"][1]
+            # with this tiny budget a sampler can see no event and report [0, 0]: legitimate for plain MC, and
+            # flagged unreliable (ESS 0) for the importance samplers
+            assert q["median_rel_half_width"] >= 0
+            if m != "mc" and q["unreliable_intervals"] == 0:
+                assert q["median_rel_half_width"] > 0
+    assert set(v["pooled"]) == {"mc", "exponential_twisting", "rdpo"}
+    assert out["timing"]["validation_s"] > 0
+    json.dumps(out)
+
+
+def test_validation_off_by_default_and_time_guard():
+    assert "validation" not in run(load("adb-base"), {"paths": 2048}, {})
+    v = run(load("adb-base"), {"paths": 2048, "validation_seeds": 50, "validation_time_s": 1e-6}, {})["validation"]
+    assert v["runs"] == 0 and v["stopped_by_time_limit"]
+    with pytest.raises(ValueError):
+        run(load("adb-base"), {"validation_seeds": -1}, {})
