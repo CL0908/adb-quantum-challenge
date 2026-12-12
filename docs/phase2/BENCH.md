@@ -243,7 +243,10 @@ each final policy on a fresh rollout.
   estimate it gives is far below the exact value: it has moved past the region that carries the probability, and the
   likelihood ratios of its hits are tiny. Its 95% range then misses the exact value. The refit rule does not cure this
   (the same failure appears with it switched off), and it lengthens training when the batches stay degenerate.
-* **Short budgets add a second problem.** At the few thousand paths that fit in 2 s, training also stops before its
+* **Where training works, it does not fit in the budget.** On the less rare cell, RDPO trained at the anchor is far
+  more accurate per path than twisting, but that training takes many times the 2 s budget; at the paths that fit in
+  2 s it is biased low.
+* **Short budgets add a further problem.** At the few thousand paths that fit in 2 s, training also stops before its
   level check passes. Estimating with the warm start in that case (`fallback_unreached`, off by default) brings the
   error back to that of twisting with the same number of paths, which is still far behind twisting with the paths it
   runs in the same time.
