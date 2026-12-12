@@ -16,7 +16,7 @@ except ImportError:  # flat layout (hosted repository root)
     from engine import model as em, sampler, rdpo, decisions as dec
 
 log = logging.getLogger("qcentroid-user-log")
-NAME, VERSION = "adb-drb-joint-tail", "0.2.1"
+NAME, VERSION = "adb-drb-joint-tail", "0.2.2"
 TARGET_KEYS = em.TARGETS
 
 

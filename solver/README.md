@@ -54,3 +54,10 @@ about 4e-6 in the independent scenario) is optimistic at the default budget; use
 * RDPO interval: the wider of the batch-means Student-t and the i.i.d. normal interval (coverage 94-99% per target
   over 150 runs, against 91-98% for batch means alone). The 0.2.0 Platform run missed the exact joint-exhaustion
   value by 0.02% of its value; the conservative interval covers it.
+
+## Changes in 0.2.2
+
+* RDPO stop-loss: trained with the same multilevel schedule as the exceedance probability (stop-loss pays only above
+  the threshold), with the last fit on the excess itself. Over 40 seeds per scenario its relative error falls from
+  0.8-4.0% to about 0.45% (exponential twisting: 1.0-1.9%), with 95-97.5% interval coverage. In the 0.2.0 Platform
+  run it had been the one target where RDPO was less accurate than twisting.

@@ -45,7 +45,9 @@ def _scores(md, threshold):
         "term_expected_principal_loss_usd": None,
         "term_joint_attachment_probability": None,
         "term_portfolio_loss_exceedance_probability": L1 + L2,
-        "term_portfolio_stop_loss_usd": None,
+        # same schedule as the exceedance probability (stop-loss pays only above the threshold); the last fit is on
+        # the excess itself. Fitting on the excess from the start sees ~1% non-zero paths and was 2x worse than twisting
+        "term_portfolio_stop_loss_usd": L1 + L2,
         # total shortfall to joint exhaustion: one more trigger in either country is progress (a min() of the two
         # ratios is flat once both earthquake sub-limits are paid, and the schedule then stalls)
         "term_both_bonds_exhausted_probability": 1.0 - ((F1 - L1) + (F2 - L2)) / (F1 + F2),
