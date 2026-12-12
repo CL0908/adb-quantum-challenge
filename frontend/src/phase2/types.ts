@@ -12,6 +12,17 @@ export interface M1Cell {
 export interface VsTwist { cells: number; wins_ratio_lt_1: number; within_2x: number; median_ratio: number; worst_ratio: number }
 export interface SuiteVariant { cells: number; wins_vs_all_baselines: number; vs_twist?: VsTwist }
 export interface Suite { provenance: Prov; budget_s: string; cells: number; summary: Record<string, SuiteVariant>; exceedance_range?: [number, number] | null; twist_paths_per_rdpo_path?: number | null }
+export interface VBrief { cells: number; wins_vs_brief4: number | null; cells_vs_brief4: number | null; wins_vs_all: number; twist: { median_ratio: number; within_2x: number; cells: number } | null }
+export interface VSuite {
+  cells: number; before: Record<string, VBrief | null>; after: Record<string, VBrief | null>
+  cold_fits: number; cold_tripped: number; cold_fallback: number; budget_cut: number; cold_better: number; cold_worse: number
+  rows: { cell: string; before: number | null; after: number | null; twist: number | null }[]
+}
+export interface TrainingChange {
+  variant: 'fallback' | 'overshoot' | 'both'; label: string; what: string; suites: Record<string, VSuite | null>
+  per_query: Record<string, { wins_vs_brief4_before: number; wins_vs_brief4_after: number; cells: number }> | null
+  fit_seconds: { problem: string; before: number; after: number }[] | null; complete: boolean; provenance: Prov[]
+}
 export interface M1 {
   provenance: Prov[]; machine: { cpu: string }; reps: number; anchor_paths: number
   criterion: { cells: number; required: number; cold: number; amortised: number; cold_time_normalised: number | null; cold_before: number | null; amortised_before: number | null }
@@ -20,6 +31,7 @@ export interface M1 {
   cells: M1Cell[]
   before_after?: { cell: string; label: string; before: number; after: number }[]
   suites: Record<string, Suite | null>
+  variants?: TrainingChange[]
 }
 
 export interface M2 {

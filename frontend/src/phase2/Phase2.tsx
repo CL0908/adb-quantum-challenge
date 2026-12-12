@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { SiteNav } from '../shared/SiteNav'
 import { Segmented } from '../shared/Controls'
 import { prob, sci, usd } from '../dashboard/fmt'
-import type { M1, M1Cell, M2, M3, M4, Phase2Data, Prov, Target } from './types'
+import type { M1, M1Cell, M2, M3, M4, Phase2Data, Prov, Target, TrainingChange, VBrief, VSuite } from './types'
 
 const REPORT = 'https://github.com/CL0908/adb-quantum-challenge/blob/main/docs/phase2/REPORT.md'
 const TARGETS: Target[] = ['expected_loss', 'joint_attachment', 'exceedance', 'stop_loss', 'joint_exhaustion']
@@ -249,7 +249,123 @@ function M1Band({ m1 }: { m1: M1 }) {
         </div>
         <Sources list={[...m1.provenance, ...suites.flatMap(([, s]) => (s ? [s.provenance] : []))]} />
       </div>
+      {m1.variants && <Changes vs={m1.variants} />}
     </Band>
+  )
+}
+
+/* ------------------------------------------------- M1: training changes, before / after */
+type CRow = { suite: string; m: string; label: string; pick: (b: VBrief) => [number, string] | null; higher: boolean }
+const within = (b: VBrief): [number, string] | null => (b.twist ? [b.twist.within_2x, `${b.twist.within_2x} of ${b.twist.cells}`] : null)
+const C_ROWS: CRow[] = [
+  { suite: 'dense', m: 'rdpo_cold', label: 'Dense graphs: cells within 2× of twisting', pick: within, higher: true },
+  { suite: 'dense', m: 'rdpo_cold', label: 'Dense graphs: error against twisting (median)', pick: (b) => (b.twist ? [b.twist.median_ratio, `${times(b.twist.median_ratio)}×`] : null), higher: false },
+  { suite: 'dense', m: 'rdpo_amortised', label: 'Dense graphs, policy reused: within 2×', pick: within, higher: true },
+  { suite: 'scaling', m: 'rdpo_cold', label: 'Pool size scaling: within 2× of twisting', pick: within, higher: true },
+  { suite: 'pools', m: 'rdpo_cold', label: 'Regional pools: within 2× of twisting', pick: within, higher: true },
+  { suite: 'benchmark', m: 'rdpo_cold', label: 'Benchmark: wins against the brief’s four', pick: (b) => (b.wins_vs_brief4 != null ? [b.wins_vs_brief4, `${b.wins_vs_brief4} of ${b.cells_vs_brief4}`] : null), higher: true },
+]
+function Changes({ vs }: { vs: TrainingChange[] }) {
+  const ready = vs.filter((v) => Object.values(v.suites).some(Boolean))
+  const [sel, setSel] = useState<string>(ready.find((v) => v.variant === 'both' && v.suites.dense)?.variant ?? ready.find((v) => v.suites.dense)?.variant ?? '')
+  if (!ready.length) return null
+  const base = (r: CRow) => ready.map((v) => v.suites[r.suite]).find(Boolean) as VSuite | undefined
+  const fired = (v: TrainingChange) => {
+    const ss = Object.values(v.suites).filter(Boolean) as VSuite[]
+    return { fits: ss.reduce((a, x) => a + x.cold_fits, 0), tripped: ss.reduce((a, x) => a + x.cold_tripped, 0), fb: ss.reduce((a, x) => a + x.cold_fallback, 0) }
+  }
+  const pq = ready.find((v) => v.per_query)?.per_query?.rdpo_cold
+  const dv = ready.find((v) => v.variant === sel)
+  const rows = dv?.suites.dense?.rows.filter((r) => r.before != null && r.after != null && r.twist) ?? []
+  const ratios = rows.flatMap((r) => [r.before! / r.twist!, r.after! / r.twist!])
+  const lo = Math.floor(Math.log10(Math.min(0.5, ...ratios))), hi = Math.ceil(Math.log10(Math.max(4, ...ratios)))
+  const x = (v: number) => `${((Math.log10(v) - lo) / (hi - lo)) * 100}%`
+  const ticks = Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i))
+  return (
+    <div className="panel">
+      <h2>Two changes to training, before and after</h2>
+      <p className="sub">Each change reruns every RDPO column of the suites above with the same budgets and seeds; the classical methods&rsquo; runs are unchanged. Where a changed policy is slower per path, its budget is cut so the time stays equal.</p>
+      <ul className="p2-chg">
+        {ready.filter((v) => v.variant !== 'both').map((v) => {
+          const f = fired(v)
+          return (
+            <li key={v.variant}>
+              <b>{v.label}</b>
+              <span>{v.what.charAt(0).toUpperCase() + v.what.slice(1)}.</span>
+              <small>{v.variant === 'fallback' ? `Used in ${f.fb} of ${f.fits.toLocaleString('en-US')}` : `Fired in ${f.tripped} of ${f.fits.toLocaleString('en-US')}`} fits trained in budget{v.complete ? '' : ' so far'}.</small>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="p2-vt">
+        <table>
+          <thead>
+            <tr><th scope="col">RDPO trained in budget unless noted</th><th scope="col">Before</th>{ready.map((v) => <th scope="col" key={v.variant}>{v.label}</th>)}</tr>
+          </thead>
+          <tbody>
+            {C_ROWS.map((r) => {
+              const b = base(r)?.before[r.m]
+              const bp = b ? r.pick(b) : null
+              return (
+                <tr key={r.label}>
+                  <th scope="row">{r.label}</th>
+                  <td>{bp ? bp[1] : '–'}</td>
+                  {ready.map((v) => {
+                    const a = v.suites[r.suite]?.after[r.m]
+                    const ap = a ? r.pick(a) : null
+                    const d = ap && bp ? (r.higher ? ap[0] - bp[0] : bp[0] - ap[0]) : 0
+                    const rel = ap && bp && !r.higher ? Math.abs(Math.log(ap[0] / bp[0])) > 0.05 : true
+                    return <td key={v.variant} className={ap && rel ? (d > 0 ? 'up' : d < 0 ? 'down' : '') : ''}>{ap ? ap[1] : <span className="run">running</span>}</td>
+                  })}
+                </tr>
+              )
+            })}
+            {pq && (
+              <tr>
+                <th scope="row">Benchmark at equal paths: wins against the brief&rsquo;s four</th>
+                <td>{pq.wins_vs_brief4_before} of {pq.cells}</td>
+                {ready.map((v) => {
+                  const q = v.per_query?.rdpo_cold
+                  const d = q ? q.wins_vs_brief4_after - q.wins_vs_brief4_before : 0
+                  return <td key={v.variant} className={q ? (d > 0 ? 'up' : d < 0 ? 'down' : '') : ''}>{q ? `${q.wins_vs_brief4_after} of ${q.cells}` : <span className="run">running</span>}</td>
+                })}
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 0 && (
+        <>
+          <div className="ph p2-dots-h">
+            <div>
+              <h3>Dense cells, error against twisting at equal time</h3>
+              <p className="sub">Hollow: before. Filled: with the change. Left of the dashed line is within 2× of twisting.</p>
+            </div>
+            <Segmented label="Change" value={sel} onChange={setSel} options={ready.filter((v) => v.suites.dense).map((v) => ({ id: v.variant, label: v.label }))} />
+          </div>
+          <ul className="p2-dots">
+            {rows.map((r) => {
+              const b = r.before! / r.twist!, a = r.after! / r.twist!
+              const l = Math.min(b, a), h = Math.max(b, a)
+              return (
+                <li key={r.cell}>
+                  <span className="l">{r.cell.replace('-exceedance', ', exceedance').replace('-stop_loss', ', stop-loss')}</span>
+                  <span className="trk">
+                    <i className="two" style={{ left: x(2) }} />
+                    <i className="seg" style={{ left: x(l), width: `calc(${x(h)} - ${x(l)})` }} />
+                    <i className="dot before" style={{ left: x(b) }} title={`before: ${times(b)}× twisting's error`} />
+                    <i className={`dot after ${a < b ? 'win' : a > b ? 'loss' : ''}`} style={{ left: x(a) }} title={`after: ${times(a)}× twisting's error`} />
+                  </span>
+                  <span className="v"><b>{times(a)}×</b><small>was {times(b)}×</small></span>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="p2-dots-ax" aria-hidden="true"><span /><span className="ax">{ticks.map((t) => <i key={t} style={{ left: x(t) }}>{t >= 1 ? `${t}×` : `${t}×`}</i>)}</span><span /></div>
+        </>
+      )}
+      <Sources list={ready.flatMap((v) => v.provenance)} />
+    </div>
   )
 }
 

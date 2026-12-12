@@ -101,6 +101,7 @@ def m1():
         out["before_after"] = [{"cell": c["scenario"] + "|" + c["target"], "label": c["scenario_label"],
                                 "before": bc[c["scenario"] + "|" + c["target"]]["rel_rmse"]["rdpo_cold"],
                                 "after": c["rel_rmse"]["rdpo_cold"]} for c in cells if c["target"] == "joint_exhaustion"]
+    out["variants"] = m1_variants()
     pq = load("phase2/bench_per_query_benchmark_numpy.json")
     out["equal_paths"] = ({"provenance": provenance("phase2/bench_per_query_benchmark_numpy.json"), **pq["summary"]}
                           if pq else None)
@@ -122,6 +123,64 @@ def m1():
                             "twist_paths_per_rdpo_path": sorted(c["size"]["twist"] / c["size"]["rdpo_cold"]
                                                                 for c in sd["cells"] if c["size"].get("twist"))[
                                 len(sd["cells"]) // 2] if all(c["size"].get("twist") for c in sd["cells"]) else None}
+    return out
+
+
+# ---------------------------------------------------------------------- M1: training changes, before / after
+VARIANT_ORDER = ["fallback", "overshoot", "both"]
+VARIANT_LABEL = {"fallback": "Warm-start fallback", "overshoot": "Overshoot check", "both": "Both changes"}
+VARIANT_WHAT = {
+    "fallback": "if training never reaches the target level, estimate with the warm start it began from (the exponential twist)",
+    "overshoot": "stop training when a training batch's estimate falls below 1/100 of the largest so far, and estimate with "
+                 "the policy that drew the largest, from fresh paths",
+    "both": "the two changes together"}
+EQ_SUITES = ["benchmark", "dense", "scaling", "pools"]
+RDPO_V = ["rdpo_cold", "rdpo_amortised", "rdpo_transfer"]
+
+
+def _m1_brief(o):
+    if not o:
+        return None
+    tw = o.get("vs_twist")
+    return {"cells": o["cells"], "wins_vs_brief4": o.get("wins_vs_brief4"), "cells_vs_brief4": o.get("cells_vs_brief4"),
+            "wins_vs_all": o["wins_vs_all_baselines"],
+            "twist": {"median_ratio": tw["median_ratio"], "within_2x": tw["within_2x"], "cells": tw["cells"]} if tw else None}
+
+
+def m1_variants():
+    """Before / after of the two training changes (bench/variants.py: published budgets and seeds, baselines reused)."""
+    out = []
+    for v in VARIANT_ORDER:
+        suites, provs = {}, []
+        for s in EQ_SUITES:
+            rel = f"phase2/variants/{s}_{v}.json"
+            d = load(rel)
+            if not d or d["cells_done"] < d["cells_total"]:
+                suites[s] = None
+                continue
+            provs.append(provenance(rel))
+            fi = [c["fit_info"]["rdpo_cold"] for c in d["cells"] if c["fit_info"].get("rdpo_cold")]
+
+            def moved(m, sign):
+                return sum(1 for c in d["cells"] if m in c["rel_rmse_after"] and
+                           sign * (c["rel_rmse_after"][m] - c["rel_rmse_before"][m]) > 1e-9 * c["rel_rmse_before"][m])
+            suites[s] = {"cells": d["cells_done"],
+                         "before": {m: _m1_brief(d["M1_before"].get(m)) for m in RDPO_V if m in d["M1_before"]},
+                         "after": {m: _m1_brief(d["M1_after"].get(m)) for m in RDPO_V if m in d["M1_after"]},
+                         "cold_fits": sum(f["reps"] for f in fi), "cold_tripped": sum(f["overshoot_tripped"] for f in fi),
+                         "cold_fallback": sum(f["warm_start_fallback"] for f in fi),
+                         "budget_cut": sum(1 for c in d["cells"] for x in c["recalibrated"].values() if x),
+                         "cold_better": moved("rdpo_cold", -1), "cold_worse": moved("rdpo_cold", 1),
+                         "rows": [{"cell": c["cell"], "before": c["rel_rmse_before"].get("rdpo_cold"),
+                                   "after": c["rel_rmse_after"].get("rdpo_cold"), "twist": c["rel_rmse_before"].get("twist")}
+                                  for c in d["cells"]]}
+        pq, th = load(f"phase2/variants/per_query_{v}.json"), load(f"phase2/variants/throughput_{v}.json")
+        provs += [provenance(f"phase2/variants/{k}_{v}.json") for k, x in (("per_query", pq), ("throughput", th)) if x]
+        out.append({"variant": v, "label": VARIANT_LABEL[v], "what": VARIANT_WHAT[v], "suites": suites,
+                    "per_query": pq["summary"] if pq else None,
+                    "fit_seconds": [{"problem": r["problem"], "before": r["fit_seconds_default"], "after": r["fit_seconds_variant"]}
+                                    for r in th["rows"]] if th else None,
+                    "complete": all(suites.values()) and bool(pq) and bool(th), "provenance": provs})
     return out
 
 
@@ -394,8 +453,10 @@ def report(o):
         out_files = [provenance("phase2/dense_diagnosis.json")]
     else:
         out_files = []
+    L += variants_report(a.get("variants") or [])
     L += ["", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in
                                       [*a["provenance"], *[sd["provenance"] for sd in a["suites"].values() if sd],
+                                       *[p for v in a.get("variants") or [] for p in v["provenance"]],
                                        *([a["equal_paths"]["provenance"]] if a.get("equal_paths") else []), *out_files])
           + "; details in `docs/phase2/BENCH.md`.", ""]
 
@@ -505,6 +566,64 @@ def report(o):
     return "\n".join(L) + "\n"
 
 
+def variants_report(vs):
+    vs = [v for v in vs if any(v["suites"].values())]
+    if not vs:
+        return []
+    L = ["", "### Two training changes for the dense cells, before and after", "",
+         "Each change reruns the RDPO columns of every suite with the change switched on, at the published budgets and "
+         "seeds, with the baselines' published runs reused (`python -m bench variant`, protocol in `bench/variants.py`). "
+         "Equal time is checked: where the changed RDPO needs more than the cell's time, its budget is cut until it fits.",
+         ""]
+    L += [f"* **{v['label']}**: {v['what']}." for v in vs]
+
+    def cell(v, s, m, key):
+        sd = v["suites"].get(s)
+        if not sd or not sd["after"].get(m):
+            return "-"
+        return key(sd["after"][m])
+
+    first = next(v for v in vs if v["suites"].get("dense") or v["suites"].get("benchmark"))
+    def before(s, m, key):
+        sd = first["suites"].get(s)
+        return key(sd["before"][m]) if sd and sd["before"].get(m) else "-"
+    wins4 = lambda o: f"{o['wins_vs_brief4']}/{o['cells_vs_brief4']}"
+    w2 = lambda o: f"{o['twist']['within_2x']}/{o['twist']['cells']} (median {o['twist']['median_ratio']:.2f})" if o["twist"] else "-"
+    allw = lambda o: f"{o['wins_vs_all']}/{o['cells']}"
+    rows = [("benchmark", "rdpo_cold", "cold: wins against the best of the brief's four", wins4),
+            ("benchmark", "rdpo_amortised", "amortised: wins against the best of the brief's four", wins4),
+            ("dense", "rdpo_cold", "cold: within 2x of twisting (median RMSE ratio)", w2),
+            ("dense", "rdpo_amortised", "amortised: within 2x of twisting", w2),
+            ("dense", "rdpo_transfer", "transfer: within 2x of twisting", w2),
+            ("scaling", "rdpo_cold", "cold: within 2x of twisting", w2),
+            ("scaling", "rdpo_amortised", "amortised: within 2x of twisting", w2),
+            ("pools", "rdpo_cold", "cold: best of all methods", allw),
+            ("pools", "rdpo_cold", "cold: within 2x of twisting", w2),
+            ("pools", "rdpo_amortised", "amortised: within 2x of twisting", w2)]
+    L += ["", "| suite | measure | before | " + " | ".join(v["label"] for v in vs) + " |",
+          "|---|---|---|" + "---|" * len(vs)]
+    for s, m, lab, key in rows:
+        L += [f"| {s} | {lab} | {before(s, m, key)} | " + " | ".join(cell(v, s, m, key) for v in vs) + " |"]
+    pqs = [v for v in vs if v.get("per_query")]
+    if pqs:
+        pb = pqs[0]["per_query"]
+        L += [f"| benchmark, equal paths | cold: wins against the best of the brief's four | "
+              f"{pb['rdpo_cold']['wins_vs_brief4_before']}/{pb['rdpo_cold']['cells']} | "
+              + " | ".join(f"{v['per_query']['rdpo_cold']['wins_vs_brief4_after']}/{v['per_query']['rdpo_cold']['cells']}"
+                           if v.get("per_query") else "-" for v in vs) + " |"]
+    L += ["", "What changed in the cold fits (all equal-time suites; a cell counts as better or worse when its relative "
+          "RMSE moved at all, since an unchanged fit reproduces the published estimates exactly):", ""]
+    for v in vs:
+        ss = [x for x in v["suites"].values() if x]
+        fits = sum(x["cold_fits"] for x in ss)
+        L += [f"* {v['label']}: the check fired in {sum(x['cold_tripped'] for x in ss)} and the fallback in "
+              f"{sum(x['cold_fallback'] for x in ss)} of {fits} cold fits; cold RMSE lower in "
+              f"{sum(x['cold_better'] for x in ss)} cells, higher in {sum(x['cold_worse'] for x in ss)}, of "
+              f"{sum(x['cells'] for x in ss)}; budgets cut to keep equal time in {sum(x['budget_cut'] for x in ss)} "
+              f"cell-variant pairs."]
+    return L
+
+
 def main():
     o = {"m1": m1(), "m2": m2(), "m3": m3(), "m4": m4()}
     provs = [p for k in ("m1", "m2", "m4") for p in o[k]["provenance"]] + \
@@ -512,7 +631,8 @@ def main():
             [j["provenance"] for j in (o["m3"].get("platform_v030") or {}).get("jobs", [])] + \
             [sd["provenance"] for sd in o["m1"]["suites"].values() if sd] + \
             ([o["m1"]["equal_paths"]["provenance"]] if o["m1"].get("equal_paths") else []) + \
-            ([provenance("phase2/dense_diagnosis.json")] if load("phase2/dense_diagnosis.json") else [])
+            ([provenance("phase2/dense_diagnosis.json")] if load("phase2/dense_diagnosis.json") else []) + \
+            [p for v in o["m1"].get("variants", []) for p in v["provenance"]]
     dated = [p for p in provs if p["date"]]
     latest = max(dated, key=lambda p: p["ts"]) if dated else {"date": None, "commit": None}
     o["asof"] = {"date": latest["date"], "commit": latest["commit"], "uncommitted": [p["file"] for p in provs if not p["date"]]}

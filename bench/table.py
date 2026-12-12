@@ -83,6 +83,34 @@ def per_query_table(backend="numpy"):
     return "\n".join(rows)
 
 
+def variants_table(suite, method="rdpo_cold"):
+    """Per-cell relative RMSE of one RDPO column, published (before) vs each training change (results/phase2/variants)."""
+    names = [("fallback", "warm-start fallback"), ("overshoot", "overshoot check"), ("both", "both")]
+    ds = {v: load(f"variants/{suite}_{v}.json") for v, _ in names}
+    ds = {v: d for v, d in ds.items() if d and d["cells_done"]}
+    if not ds:
+        return "(not run)"
+    first = next(iter(ds.values()))
+    has_twist = any("twist" in c["rel_rmse_before"] for c in first["cells"])
+    rows = ["| cell | " + ("twisting | " if has_twist else "") + "before | " + " | ".join(l for v, l in names if v in ds) + " |",
+            "|---|" + ("---|" if has_twist else "") + "---|" + "---|" * len(ds)]
+    by = {v: {(c["cell"], c["budget"]): c for c in d["cells"]} for v, d in ds.items()}
+    for c in first["cells"]:
+        k = (c["cell"], c["budget"])
+        after = []
+        for v in ds:
+            x = by[v].get(k)
+            if x is None or method not in x["rel_rmse_after"]:
+                after.append("-")
+                continue
+            cut = "*" if x["recalibrated"].get(method) else ""
+            after.append(fmt(x["rel_rmse_after"][method]) + cut)
+        rows.append(f"| {c['cell']} | " + (f"{fmt(c['rel_rmse_before'].get('twist'))} | " if has_twist else "")
+                    + f"{fmt(c['rel_rmse_before'].get(method))} | " + " | ".join(after) + " |")
+    rows += ["", "\\* budget cut to keep equal time (the changed policy is slower per path)."]
+    return "\n".join(rows)
+
+
 BLOCKS = {
     "m1": m1_table,
     "benchmark_numpy": lambda: cells_table("benchmark", "numpy", ["mc", "sobol", "stratified", "importance", "twist", "smc", "rdpo_cold", "rdpo_amortised"]),
@@ -93,6 +121,10 @@ BLOCKS = {
     "throughput": throughput_table,
     "per_query_numpy": lambda: per_query_table("numpy"),
     "per_query_jax": lambda: per_query_table("jax"),
+    "variants_dense_cold": lambda: variants_table("dense", "rdpo_cold"),
+    "variants_dense_amortised": lambda: variants_table("dense", "rdpo_amortised"),
+    "variants_scaling_cold": lambda: variants_table("scaling", "rdpo_cold"),
+    "variants_pools_cold": lambda: variants_table("pools", "rdpo_cold"),
 }
 
 
