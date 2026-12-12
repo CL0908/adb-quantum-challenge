@@ -231,6 +231,31 @@ The counts, the comparison with exponential twisting and the before/after figure
 * **Dense, scaling, pools, throughput and per-query** sections read "(not run)" until those suites finish; the same
   command fills them.
 
+### Dense cells
+
+The dense suite fails the second half of M1 (within 2x of twisting on the dense threshold cells): at 2 s per cell
+exponential twisting is the most accurate method in every cell, and RDPO trained in budget is often off by its whole
+value. `tools/dense_diagnosis.py` (output `results/phase2/dense_diagnosis.json`, table in `REPORT.md`) reruns two of
+the cells with four seeds, at the paths RDPO could afford in the equal-time run and at the suite's anchor, and checks
+each final policy on a fresh rollout.
+
+* **The trained policy overshoots.** The final policy lands on the event on a sizeable share of its paths, yet the
+  estimate it gives is far below the exact value: it has moved past the region that carries the probability, and the
+  likelihood ratios of its hits are tiny. Its 95% range then misses the exact value. The refit rule does not cure this
+  (the same failure appears with it switched off), and it lengthens training when the batches stay degenerate.
+* **Short budgets add a second problem.** At the few thousand paths that fit in 2 s, training also stops before its
+  level check passes. Estimating with the warm start in that case (`fallback_unreached`, off by default) brings the
+  error back to that of twisting with the same number of paths, which is still far behind twisting with the paths it
+  runs in the same time.
+
+Phase 1 pointed the same way on these graphs: RDPO ahead of twisting per path at much larger budgets
+(`results/dense_exact.json`), behind it at equal CPU time (`results/equal_time.json`). What this changes for the
+product: the jointtail router already
+sends large dense pools to the exact junction solver or to twisting rather than to RDPO (`docs/phase2/JOINTTAIL.md`);
+RDPO is the tool for the bond-scale joint targets, where it wins. The fallback and an overshoot check (stop
+training when the share of hits rises while the batch estimate falls) are the next method changes to test; neither
+is in the reported numbers.
+
 ## Running on the sandbox GPU (Phase 2 credits)
 
 Nothing in the code is CPU specific; `get_backend("auto")` selects jax when an accelerator is visible. Exact commands:

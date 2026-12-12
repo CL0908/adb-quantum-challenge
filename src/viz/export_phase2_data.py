@@ -8,6 +8,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "results"
 P2 = R / "phase2"
@@ -363,8 +365,28 @@ def report(o):
               f"({cr['cold']} of {cr['cells']} against {cr['required']} required). Dense part (within 2x of twisting on the "
               f"dense threshold cells) {'met' if ok else 'not met'}: {dn['within_2x']} of {dn['cells']}."
               + ("" if ok else " " + m1_dense_note(a["suites"]["dense"]))]
+    dg = load("phase2/dense_diagnosis.json")
+    if dg:
+        med = lambda xs: float(np.median(xs))
+        L += ["", "Dense diagnosis (`tools/dense_diagnosis.py`, four seeds; median absolute relative error; the last two "
+              "columns are a fresh rollout of the final RDPO policy):", "",
+              "| cell | paths | twisting | RDPO | runs that reached the level | RDPO with warm-start fallback | share of paths hitting the event | its estimate / exact |",
+              "|---|---|---|---|---|---|---|---|"]
+        for c in dg["cells"]:
+            by = {}
+            for r in c["runs"]:
+                by.setdefault(r["paths"], {})[r["method"]] = r
+            for B, m in sorted(by.items()):
+                tw = m["twist"]["rel_errors"]; rd = m["rdpo"]["fits"]; fb = m["rdpo_fallback"]["fits"]
+                L += [f"| {c['cell']} | {B:,} | {pct(med(np.abs(tw)), 1)} | {pct(med([abs(f['rel_error']) for f in rd]), 1)} | "
+                      f"{sum(f['reached_level'] for f in rd)} of {len(rd)} | {pct(med([abs(f['rel_error']) for f in fb]), 1)} | "
+                      f"{pct(med([f['final_policy']['hit_share'] for f in rd]), 1)} | "
+                      f"{med([f['final_policy']['estimate_rel'] for f in rd]):.2g} |"]
+        out_files = [provenance("phase2/dense_diagnosis.json")]
+    else:
+        out_files = []
     L += ["", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in
-                                      [*a["provenance"], *[sd["provenance"] for sd in a["suites"].values() if sd]])
+                                      [*a["provenance"], *[sd["provenance"] for sd in a["suites"].values() if sd], *out_files])
           + "; details in `docs/phase2/BENCH.md`.", ""]
 
     eq, rn, pe = b["shares"]["earthquake"], b["shares"]["rain"], b["prob_exceed_80m"]

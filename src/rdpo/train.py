@@ -45,6 +45,7 @@ class RDPOConfig:
     kappa: float = 1e-3
     beta: float = 0.7
     ce_extra: int = 1                # CE iterations after reaching the level
+    fallback_unreached: bool = False  # Phase 2 diagnosis: estimate with the warm start if training never reached the level
     ce_ess: float = 0.0              # Phase 2: after ce_extra, keep refitting at the level until a batch's weight ESS
                                      # (w f) is >= ce_ess * b (0 = off, the Phase 1 rule); a fit dominated by a few
                                      # heavy paths can miss part of the event and gives rare large errors
@@ -216,6 +217,11 @@ def rdpo_estimate(prob: PortfolioProblem, budget: int, rng, cfg: RDPOConfig = RD
             pol.theta = init_theta; log["selected"] = "initial"
 
     # ---- stage 3: estimation ------------------------------------------------------------------
+    if not eligible and cfg.fallback_unreached and eta is not None:
+        # training never reached the target level: its policy is fitted to a lower level and can be worse than the
+        # warm start it began from (the exponential twist at eta*), so estimate with the warm start (off by default;
+        # measured in tools/dense_diagnosis.py)
+        pol.theta = init_theta; log["selected"] = "warm_start_fallback"
     final_policy_is_eligible = eligible
     eligible = True                       # stage-3 batches always count (selected policy)
     if cfg.qmc and budget - used >= cfg.n_scrambles * 64:
