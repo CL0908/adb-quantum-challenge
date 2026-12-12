@@ -14,7 +14,9 @@ reuses the published run (results/raw/phase2_<suite>_numpy_*.jsonl) and changes 
     engine computes one law per distinct local state), so a variant can be slower at the same budget. The variant and
     the published configuration (its policies, where stored) are timed back to back at that budget (process CPU time,
     interleaved, median of 2); the ratio of the published configuration's time now to its time in the published run
-    corrects for the load of the machine now. If the variant then needs more time than the published configuration
+    corrects for the load of the machine now (more repeats where a run takes milliseconds). Where the change provably
+    leaves the computation as published (the policy it reuses is unchanged and it did not act in any timed fit), the
+    cost is the published cost and nothing is cut. Otherwise, if the variant needs more time than the published configuration
     did at that budget (8% tolerance; the published time is the cell's time S, or a little more where its own
     calibration overran S), its budget is cut until it fits (`calibrate_rdpo`), and that cell is no longer paired
     path for path. A variant that is faster keeps the published budget (it could have run more paths: conservative
@@ -105,27 +107,45 @@ def run_timing(args):
             if "rdpo_transfer" in methods:
                 theta_tr, c, w = train_policy(cell, be, seed=777, neighbour=True)
                 train["transfer"] = {"cpu_seconds": c, "wall_seconds": w, "neighbour": "dependence m x 1.2"}
-            run = {m: make_runner(m, cell, be, be_np, theta_am if m == "rdpo_amortised" else theta_tr) for m in methods}
+            run = {m: _runner_with_info(m, cell, be, be_np, theta_am if m == "rdpo_amortised" else theta_tr) for m in methods}
             ref = {m: make_runner(m, cell, be_np, be_np, t["theta_amortised"] if m == "rdpo_amortised" else t["theta_transfer"])
                    for m in methods}                                      # the published configuration and policies
-            S, secs, size, load_ratio, recal = t["S"], {}, {}, {}, {}
+            S, secs, size, load_ratio, recal, identical = t["S"], {}, {}, {}, {}, {}
+            n_t = 2 if S >= 0.5 else int(min(15, np.ceil(1.0 / S)))      # more repeats where a run takes milliseconds
+
+            def time_var(m, n, seed0, info):
+                out = []
+                for r in range(n_t):
+                    c0 = clock.now(); run[m](n, seed0 + r, info); out.append(clock.now() - c0)
+                return out
             for m in methods:
-                n0 = t["size"][m]
-                run[m](min(2048, n0), 1); ref[m](min(2048, n0), 1)      # warm caches
+                n0, info = t["size"][m], []
+                run[m](min(2048, n0), 1, []); ref[m](min(2048, n0), 1)  # warm caches
                 tv, tr = [], []
-                for r in range(2):
-                    tr.append(timed(ref[m], n0, 100 + r, clock)[0]); tv.append(timed(run[m], n0, 100 + r, clock)[0])
+                for r in range(n_t):
+                    tr.append(timed(ref[m], n0, 100 + r, clock)[0])
+                    c0 = clock.now(); run[m](n0, 100 + r, info); tv.append(clock.now() - c0)
+                # the change leaves the computation exactly as published when the policy it reuses is unchanged and it
+                # did not act in any timed fit: then the cost is the published cost and no budget is cut (timing noise)
+                th_pub = t["theta_amortised"] if m == "rdpo_amortised" else t["theta_transfer"]
+                th_var = theta_am if m == "rdpo_amortised" else theta_tr
+                same_policy = th_pub is None or th_var is None or np.array_equal(np.asarray(th_pub), np.asarray(th_var))
+                acted = any(f["overshoot_tripped"] or f["selected"] == "warm_start_fallback" for f in info)
+                identical[m] = bool(same_policy and not acted)
                 load_ratio[m] = med(tr) / t["t_at_size"][m]
                 target = max(S, t["t_at_size"][m]) * load_ratio[m]
                 n, recal[m] = n0, False
-                if med(tv) > target * (1 + TOL) and not t.get("cannot_fit_budget", {}).get(m):
-                    n, _ = calibrate_rdpo(run[m], target, int(max(256, n0 * target / med(tv))), clock)
-                    n, recal[m] = min(n, n0), True
-                    tv = [timed(run[m], n, 110 + r, clock)[0] for r in range(2)]
+                if not identical[m] and med(tv) > target * (1 + TOL) and not t.get("cannot_fit_budget", {}).get(m):
+                    n, _ = calibrate_rdpo(lambda B, seed, m=m: run[m](B, seed, []), target,
+                                          int(max(256, n0 * target / med(tv))), clock)
+                    n = min(n, n0)
+                    recal[m] = n < n0
+                    tv = time_var(m, n, 110, [])
                 size[m], secs[m] = n, med(tv) / load_ratio[m]           # time on the published run's footing
             rec = {"cell": cid, "idx": ci, "budget": lab, "S": t["S"], "variant": args.variant,
                    "overrides": VARIANTS[args.variant], "methods": methods, "size": size,
                    "published_size": {m: t["size"][m] for m in methods}, "recalibrated": recal, "load_ratio": load_ratio,
+                   "identical_to_published": identical, "timing_repeats": n_t,
                    "t_at_size": secs, "published_t_at_size": {m: t["t_at_size"][m] for m in methods},
                    "cannot_fit_budget": {m: v for m, v in t.get("cannot_fit_budget", {}).items() if m in methods},
                    "train": train, "theta_amortised": theta_am, "theta_transfer": theta_tr,
