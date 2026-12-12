@@ -101,6 +101,9 @@ def m1():
         out["before_after"] = [{"cell": c["scenario"] + "|" + c["target"], "label": c["scenario_label"],
                                 "before": bc[c["scenario"] + "|" + c["target"]]["rel_rmse"]["rdpo_cold"],
                                 "after": c["rel_rmse"]["rdpo_cold"]} for c in cells if c["target"] == "joint_exhaustion"]
+    pq = load("phase2/bench_per_query_benchmark_numpy.json")
+    out["equal_paths"] = ({"provenance": provenance("phase2/bench_per_query_benchmark_numpy.json"), **pq["summary"]}
+                          if pq else None)
     for s in SUITES:
         sd = load(f"phase2/bench_{s}_numpy.json")
         if not sd:
@@ -340,6 +343,11 @@ def report(o):
          f"* Against exponential twisting on the {a['vs_twist_cold']['cells']} threshold cells: median RMSE ratio "
          f"{a['vs_twist_cold']['median_ratio']:.2f} (cold), {a['vs_twist_amortised']['median_ratio']:.2f} (amortised); "
          f"within 2x in {a['vs_twist_cold']['within_2x']}/{a['vs_twist_cold']['cells']} cells.",
+         *([f"* At equal paths instead of equal time (the Phase 1 protocol), cold RDPO beats the best of the four in "
+            f"{a['equal_paths']['rdpo_cold']['wins_vs_brief4']} of {a['equal_paths']['rdpo_cold']['cells']} cells (median "
+            f"{a['equal_paths']['rdpo_cold']['median_ratio_best_baseline_over_rdpo']:.1f}x lower RMSE), amortised in "
+            f"{a['equal_paths']['rdpo_amortised']['wins_vs_brief4']}: the gap to equal time is the cost of training and "
+            f"of RDPO's slower paths."] if a.get("equal_paths") else []),
          "* Where RDPO does not win: expected loss and joint attachment are common events, where Sobol and stratified "
          "sampling are cheap and already accurate; RDPO's training cost does not pay off there.",
          ""]
@@ -387,7 +395,8 @@ def report(o):
     else:
         out_files = []
     L += ["", "Sources: " + ", ".join(f"[`{p['file']}`]({p['url']})" for p in
-                                      [*a["provenance"], *[sd["provenance"] for sd in a["suites"].values() if sd], *out_files])
+                                      [*a["provenance"], *[sd["provenance"] for sd in a["suites"].values() if sd],
+                                       *([a["equal_paths"]["provenance"]] if a.get("equal_paths") else []), *out_files])
           + "; details in `docs/phase2/BENCH.md`.", ""]
 
     eq, rn, pe = b["shares"]["earthquake"], b["shares"]["rain"], b["prob_exceed_80m"]
@@ -502,6 +511,7 @@ def main():
             [o["m3"][k]["provenance"] for k in ("platform", "quantum", "regional")] + \
             [j["provenance"] for j in (o["m3"].get("platform_v030") or {}).get("jobs", [])] + \
             [sd["provenance"] for sd in o["m1"]["suites"].values() if sd] + \
+            ([o["m1"]["equal_paths"]["provenance"]] if o["m1"].get("equal_paths") else []) + \
             ([provenance("phase2/dense_diagnosis.json")] if load("phase2/dense_diagnosis.json") else [])
     dated = [p for p in provs if p["date"]]
     latest = max(dated, key=lambda p: p["ts"]) if dated else {"date": None, "commit": None}

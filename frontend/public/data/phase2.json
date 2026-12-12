@@ -1221,7 +1221,26 @@
     "before": 0.003191708853165457,
     "after": 0.0027260019173717897
    }
-  ]
+  ],
+  "equal_paths": {
+   "provenance": {
+    "file": "results/phase2/bench_per_query_benchmark_numpy.json",
+    "url": "https://github.com/CL0908/adb-quantum-challenge/blob/main/results/phase2/bench_per_query_benchmark_numpy.json",
+    "commit": "7ccf484",
+    "date": "2026-12-12",
+    "ts": 1797063736
+   },
+   "rdpo_cold": {
+    "wins_vs_brief4": 21,
+    "cells": 25,
+    "median_ratio_best_baseline_over_rdpo": 5.549247196861209
+   },
+   "rdpo_amortised": {
+    "wins_vs_brief4": 24,
+    "cells": 25,
+    "median_ratio_best_baseline_over_rdpo": 12.353270276674465
+   }
+  }
  },
  "m2": {
   "provenance": [
@@ -2401,7 +2420,7 @@
  },
  "asof": {
   "date": "2026-12-12",
-  "commit": "788e4e0",
+  "commit": "7ccf484",
   "uncommitted": []
  }
 }
