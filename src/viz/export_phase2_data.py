@@ -499,7 +499,9 @@ def main():
     o = {"m1": m1(), "m2": m2(), "m3": m3(), "m4": m4()}
     provs = [p for k in ("m1", "m2", "m4") for p in o[k]["provenance"]] + \
             [o["m3"][k]["provenance"] for k in ("platform", "quantum", "regional")] + \
-            [j["provenance"] for j in (o["m3"].get("platform_v030") or {}).get("jobs", [])]
+            [j["provenance"] for j in (o["m3"].get("platform_v030") or {}).get("jobs", [])] + \
+            [sd["provenance"] for sd in o["m1"]["suites"].values() if sd] + \
+            ([provenance("phase2/dense_diagnosis.json")] if load("phase2/dense_diagnosis.json") else [])
     dated = [p for p in provs if p["date"]]
     latest = max(dated, key=lambda p: p["ts"]) if dated else {"date": None, "commit": None}
     o["asof"] = {"date": latest["date"], "commit": latest["commit"], "uncommitted": [p["file"] for p in provs if not p["date"]]}
