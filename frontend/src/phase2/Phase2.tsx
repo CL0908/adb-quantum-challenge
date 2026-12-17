@@ -3,7 +3,7 @@ import { SiteNav } from '../shared/SiteNav'
 import { Segmented } from '../shared/Controls'
 import { prob, sci, usd } from '../dashboard/fmt'
 import type { M1, M1Cell, M2, M3, M4, Phase2Data, Prov, Target, TrainingChange, VBrief, VSuite } from './types'
-import { objectives, STATUS_LABEL, type Objective, type Status } from './objectives'
+import { objectives, STATUS_LABEL, type Objective } from './objectives'
 
 const REPORT = 'https://github.com/CL0908/adb-quantum-challenge/blob/main/docs/phase2/REPORT.md'
 const TARGETS: Target[] = ['expected_loss', 'joint_attachment', 'exceedance', 'stop_loss', 'joint_exhaustion']
@@ -20,6 +20,7 @@ const M_LABEL: Record<string, string> = {
 }
 const SCEN_ORDER = ['adb-base', 'adb-independent', 'adb-common-shock', 'adb-rain-stress', 'adb-rain-cover']
 
+const fmtDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const p1 = (x: number) => `${(x * 100).toFixed(1)}%`
 const p2 = (x: number) => `${(x * 100).toFixed(2)}%`
 const times = (x: number) => (x >= 10 ? x.toFixed(0) : x >= 2 ? x.toFixed(1) : x.toFixed(2))
@@ -33,8 +34,6 @@ function pow10(x: number) {
   const sup = String(e).split('').map((ch) => SUP[ch]).join('')
   return `${Math.abs(m - 1) < 1e-6 ? '' : `${m.toFixed(1)}×`}10${sup}`
 }
-
-const PILL: Record<Status, string> = { met: 'pill teal', partly: 'pill sand', pending: 'pill flat' }
 
 /** The results files behind a panel. Up to three are listed inline; a longer list folds away behind its count. */
 function Sources({ list }: { list: Prov[] }) {
@@ -50,31 +49,54 @@ function Sources({ list }: { list: Prov[] }) {
   )
 }
 
-function Band({ id, q, a, children }: { id: string; q: string; a: ReactNode; children: ReactNode }) {
+type Fact = { big: ReactNode; label: ReactNode; tone?: 'good' | 'bad' }
+
+/** One objective: what was asked, the answer in plain words, the figures that carry it, then the evidence. */
+function Chapter({ o, q, a, facts, children }: { o: Objective; q: string; a: ReactNode; facts?: Fact[]; children: ReactNode }) {
   return (
-    <section className="band" id={id} aria-labelledby={`${id}-h`}>
-      <div className="band-h">
-        <h2 id={`${id}-h`} className="band-q">{q}</h2>
-        <p className="band-a">{a}</p>
-      </div>
-      {children}
+    <section className="ch" id={o.id} aria-labelledby={`${o.id}-h`}>
+      <header className="ch-h">
+        <p className="ch-k">
+          <span className="ch-n">Objective {o.n}</span>
+          <span className="ch-o">{o.obj}</span>
+          <span className={`ch-st ${o.status}`}><i aria-hidden="true" />{STATUS_LABEL[o.status]}</span>
+        </p>
+        <h2 id={`${o.id}-h`} className="ch-q">{q}</h2>
+        <div className="ch-a">{a}</div>
+        {facts && facts.length > 0 && (
+          <ul className="ch-f">
+            {facts.map((f, i) => <li key={i} className={f.tone}><b>{f.big}</b><span>{f.label}</span></li>)}
+          </ul>
+        )}
+      </header>
+      <div className="ch-b">{children}</div>
     </section>
+  )
+}
+
+/** Evidence most readers can skip: a summary line that says what is inside, the content on request. */
+function More({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
+  return (
+    <details className="ch-more">
+      <summary><span className="t">{title}</span>{sub && <span className="s">{sub}</span>}</summary>
+      <div className="ch-more-b">{children}</div>
+    </details>
   )
 }
 
 /* ---------------------------------------------------------------- overview */
 function Overview({ items }: { items: Objective[] }) {
   return (
-    <section className="p2-ov" aria-label="The four objectives">
+    <nav className="sc" aria-label="The four objectives">
       {items.map((k) => (
-        <a key={k.id} className="p2-card" href={`#${k.id}`}>
-          <span className="p2-obj"><i aria-hidden="true">{k.n}</i>{k.obj}</span>
-          <b className="big">{k.big}</b>
-          <small>{k.sub}</small>
-          <span className={PILL[k.status]}>{STATUS_LABEL[k.status]}</span>
+        <a key={k.id} className={`sc-t ${k.status}`} href={`#${k.id}`}>
+          <span className="sc-st"><i aria-hidden="true" />{STATUS_LABEL[k.status]}</span>
+          <span className="sc-o"><span className="n">{k.n}</span>{k.obj}</span>
+          <b className="sc-big">{k.big}</b>
+          <span className="sc-sub">{k.sub}</span>
         </a>
       ))}
-    </section>
+    </nav>
   )
 }
 
@@ -192,7 +214,7 @@ function Heat({ m1, v }: { m1: M1; v: Variant }) {
   )
 }
 
-function M1Band({ m1 }: { m1: M1 }) {
+function M1Band({ m1, o }: { m1: M1; o: Objective }) {
   const [v, setV] = useState<Variant>('cold')
   const c = m1.criterion
   const ba = m1.before_after ?? []
@@ -212,22 +234,30 @@ function M1Band({ m1 }: { m1: M1 }) {
     return { phrase: PHRASE[v.variant], before: b.median_ratio, after: a.median_ratio, within: a.within_2x }
   }, null)
   return (
-    <Band id="m1" q="Does RDPO beat the classical methods at the same computing time?"
-      a={<>In <b className="t">{c.cold} of {c.cells}</b> benchmark cells it beats the best of the brief&rsquo;s four methods (milestone {c.required}), with its training charged; {c.amortised} of {c.cells} once a trained policy is reused.{allWon.length > 0 && <> It wins every {lower(allWon)} cell</>}{noneWon.length > 0 && <>{allWon.length > 0 ? ' and' : ' It wins'} no {lower(noneWon)} cell, where {bestOf(noneWon)} {noneBest.length > 1 ? 'are' : 'is'} already accurate</>}.{dn && dn.within_2x < dn.cells && <> On dense dependence graphs it does <b>not</b> keep within 2× of exponential twisting ({dn.within_2x} of {dn.cells} cells): twisting runs far more paths in the same time, and RDPO&rsquo;s training stops short of the target level or overshoots it.{bestDense && <> {bestDense.phrase} narrows the gap from {times(bestDense.before)}× to {times(bestDense.after)}× (median){bestDense.within ? `, with ${bestDense.within} cells within 2×` : ' but closes it in no cell'}.</>}</>}</>}>
+    <Chapter o={o} q="Does RDPO beat the classical methods at the same computing time?"
+      a={<p>RDPO, trained inside the same CPU budget as the classical methods, beats the best of the brief&rsquo;s four in <b className="t">{c.cold} of {c.cells}</b> benchmark cells; the milestone asks for {c.required}.{dn && dn.within_2x < dn.cells && <> On dense dependence graphs it keeps within 2× of exponential twisting, a standard rare-event sampler, in <b>{dn.within_2x === 0 ? 'none' : `${dn.within_2x}`} of the {dn.cells} cells</b>: twisting runs far more paths in the same time.</>}</p>}
+      facts={[
+        { big: <>{c.cold}<span className="dim"> of {c.cells}</span></>, label: 'benchmark cells won, training time included', tone: c.cold >= c.required ? 'good' : 'bad' },
+        { big: <>{c.amortised}<span className="dim"> of {c.cells}</span></>, label: 'won when a trained policy is reused' },
+        ...(dn ? [{ big: <>{dn.within_2x}<span className="dim"> of {dn.cells}</span></>, label: 'dense-graph cells within 2× of twisting', tone: (dn.within_2x === dn.cells ? 'good' : 'bad') as Fact['tone'] }] : []),
+      ]}>
       <div className="panel">
         <div className="ph">
           <div>
-            <h2>How much more accurate than the best classical method</h2>
-            <p className="sub">Each cell: RDPO&rsquo;s error against the best of Monte Carlo, Sobol, stratified and importance sampling, all given the same CPU time (the time RDPO needs at {m1.anchor_paths.toLocaleString('en-US')} paths, training included). Hover or focus a cell for every method.</p>
+            <h3 className="pt">RDPO against the best classical method, cell by cell</h3>
+            <p className="sub">How many times smaller (green) or larger (red) RDPO&rsquo;s error is than the best of Monte Carlo, Sobol, stratified and importance sampling, all given the same CPU time: the time RDPO needs at {m1.anchor_paths.toLocaleString('en-US')} paths, training included. Hover or tap a cell for every method.</p>
           </div>
-          <Segmented label="RDPO variant" value={v} onChange={setV} options={[{ id: 'cold', label: 'Trained in budget' }, { id: 'amortised', label: 'Policy reused' }]} />
+          <div className="seg-w">
+            <Segmented label="RDPO variant" value={v} onChange={setV} options={[{ id: 'cold', label: 'Trained in budget' }, { id: 'amortised', label: 'Policy reused' }]} />
+            <small>{v === 'cold' ? 'Training counts against the time.' : 'A policy trained earlier is reused; only sampling is timed.'}</small>
+          </div>
         </div>
         <Heat m1={m1} v={v} />
       </div>
       <div className="duo">
         <div className="panel">
-          <h2>Wins by target</h2>
-          <p className="sub">Cells won out of five scenarios.</p>
+          <h3 className="pt">Wins by question</h3>
+          <p className="sub">Cells won out of the five scenarios.{allWon.length > 0 && <> RDPO wins every {lower(allWon)} cell</>}{noneWon.length > 0 && <>{allWon.length > 0 ? ' and' : ' It wins'} no {lower(noneWon)} cell, where {bestOf(noneWon)} {noneBest.length > 1 ? 'are' : 'is'} already accurate</>}.</p>
           <ul className="p2-wins">
             {m1.by_target.map((t) => {
               const n = Number((v === 'cold' ? t.cold : t.amortised).split('/')[0])
@@ -245,8 +275,8 @@ function M1Band({ m1 }: { m1: M1 }) {
           )}
         </div>
         <div className="panel">
-          <h2>Joint exhaustion: the refit rule</h2>
-          <p className="sub">RDPO trained in budget, relative error before and after the Phase 2 refit rule: keep refitting at the target level until no handful of heavy paths carries the weights. A fit that misses part of the event gives rare large errors.</p>
+          <h3 className="pt">Both bonds exhausted: the refit rule</h3>
+          <p className="sub">RDPO&rsquo;s relative error before and after the Phase 2 refit rule, which keeps refitting at the target level until no handful of heavy paths carries the weights. A fit that misses part of the event gives rare large errors.</p>
           <ul className="p2-ba">
             {ba.map((r) => (
               <li key={r.cell}>
@@ -263,7 +293,7 @@ function M1Band({ m1 }: { m1: M1 }) {
         </div>
       </div>
       <div className="panel">
-        <h2>Larger pools and longer budgets</h2>
+        <h3 className="pt">Harder cases: dense graphs, larger pools</h3>
         <p className="sub">The same harness on dense dependence graphs, growing pool sizes and the regional pools: RDPO against all methods and against exponential twisting, its strongest rival on threshold questions.</p>
         <div className="p2-suites">
           {suites.map(([name, s]) => {
@@ -284,8 +314,13 @@ function M1Band({ m1 }: { m1: M1 }) {
         </div>
         <Sources list={[...m1.provenance, ...suites.flatMap(([, s]) => (s ? [s.provenance] : []))]} />
       </div>
-      {m1.variants && <Changes vs={m1.variants} />}
-    </Band>
+      {m1.variants && (
+        <More title="Two training changes tried on the dense cells"
+          sub={bestDense ? <>{bestDense.phrase} narrows the dense gap from {times(bestDense.before)}× to {times(bestDense.after)}× (median){bestDense.within ? `, with ${bestDense.within} cells within 2×` : ', but closes it in no cell'}. Every suite rerun, before and after.</> : 'Every suite rerun, before and after.'}>
+          <Changes vs={m1.variants} />
+        </More>
+      )}
+    </Chapter>
   )
 }
 
@@ -318,8 +353,7 @@ function Changes({ vs }: { vs: TrainingChange[] }) {
   const x = (v: number) => `${((Math.log10(v) - lo) / (hi - lo)) * 100}%`
   const ticks = Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i))
   return (
-    <div className="panel">
-      <h2>Two changes to training, before and after</h2>
+    <div className="chg">
       <p className="sub">Each change reruns every RDPO column of the suites above with the same budgets and seeds; the classical methods&rsquo; runs are unchanged. Where a changed policy is slower per path, its budget is cut so the time stays equal.</p>
       <ul className="p2-chg">
         {ready.filter((v) => v.variant !== 'both').map((v) => {
@@ -429,15 +463,20 @@ function Axis({ max, ticks, fmt }: { max: number; ticks: number[]; fmt: (x: numb
   )
 }
 
-function M2Band({ m2 }: { m2: M2 }) {
+function M2Band({ m2, o }: { m2: M2; o: Objective }) {
   const eq = m2.shares.earthquake, rn = m2.shares.rain, pe = m2.prob_exceed_80m
   const pct0 = (x: number) => `${Math.round(x * 100)}%`
   return (
-    <Band id="m2" q="How strongly do the two countries’ disasters move together?"
-      a={<>At the level of the bond&rsquo;s triggers, public data put the shared-earthquake share near <b>{p1(eq.trigger.point)}</b> (brief {p1(eq.brief)}) and the shared-rain share near {p1(rn.trigger.point)} (brief {p1(rn.brief)}). That pins the pool&rsquo;s payout probability to <b className="t">{range(pe.primary.ci95[0], pe.primary.ci95[1], p2)}</b>, where any dependence allowed {range(pe.model_free[0], pe.model_free[1], p1)}.</>}>
+    <Chapter o={o} q="How strongly do the two countries’ disasters move together?"
+      a={<p>Measured at the level of the bond&rsquo;s own triggers, public data put the chance that the pool pays more than US$80m in a three-year term at <b className="t">{range(pe.primary.ci95[0], pe.primary.ci95[1], p2)}</b>. Without that data, any dependence was allowed and the same chance could be anywhere from {range(pe.model_free[0], pe.model_free[1], p1)}.</p>}
+      facts={[
+        { big: p1(eq.trigger.point), label: <>of earthquake triggers hit both countries (brief {p1(eq.brief)})</> },
+        { big: p1(rn.trigger.point), label: <>of extreme-rain triggers hit both (brief {p1(rn.brief)})</> },
+        { big: range(pe.primary.ci95[0], pe.primary.ci95[1], p2), label: 'chance the pool pays over US$80m in a term, 95% range', tone: 'good' },
+      ]}>
       <div className="duo">
         <div className="panel">
-          <h2>Shared share of triggers, with 95% ranges</h2>
+          <h3 className="pt">How often a trigger hits both countries, with 95% ranges</h3>
           <p className="sub">Probability that the other country also triggers in a year when one does. Phase 2 measures it at the trigger level: gridded rainfall over each country and earthquakes inside each country&rsquo;s box.</p>
           {[{ k: 'Earthquake', s: eq, sub1: 'coincident loss years' }, { k: 'Rain', s: rn, sub1: 'station pairs' }].map(({ k, s, sub1 }) => (
             <div key={k} className="p2-ivgrp">
@@ -452,7 +491,7 @@ function M2Band({ m2 }: { m2: M2 }) {
           ))}
         </div>
         <div className="panel">
-          <h2>Pool payout probability, Pr(loss &gt; US$80m)</h2>
+          <h3 className="pt">Chance the pool pays more than US$80m</h3>
           <p className="sub">Per three-year term. The brief&rsquo;s marginals allow anything in the grey range; the trigger data narrow it to the teal one. The rain share stays uncertain, but the pool tail is driven by earthquakes.</p>
           <ul className="p2-iv wide">
             <IntervalRow label="Any dependence" sub="all couplings of the brief’s marginals" lo={pe.model_free[0]} hi={pe.model_free[1]} max={0.1} fmt={p1} />
@@ -465,23 +504,31 @@ function M2Band({ m2 }: { m2: M2 }) {
           <Sources list={m2.provenance} />
         </div>
       </div>
-    </Band>
+    </Chapter>
   )
 }
 
 /* ---------------------------------------------------------------- M3 */
 const PLAT = [{ id: 'mc', label: 'Plain Monte Carlo' }, { id: 'exponential_twisting', label: 'Exponential twisting' }, { id: 'rdpo', label: 'RDPO' }]
-function M3Band({ m3 }: { m3: M3 }) {
+function M3Band({ m3, o }: { m3: M3; o: Objective }) {
   const pl = m3.platform, q = m3.quantum, v3 = m3.platform_v030
   const jobOf = (pool: string) => v3?.jobs.find((j) => j.pool === pool)
   const qJob = v3?.jobs.find((j) => j.pool == null)
   const maxRep = Math.max(...q.noise.map((n) => n.max_reported_rel_error))
+  const big = m3.regional.runs.reduce((a, r) => (r.n > a.n ? r : a), m3.regional.runs[0])
+  const bigJob = big ? jobOf(big.pool) : undefined
+  const rd = pl.pooled.rdpo
   return (
-    <Band id="m3" q="Does it run on today’s hardware, and what would a quantum computer add?"
-      a={<>The solver runs as a QCentroid Platform job in seconds, for the bond and for pools of up to 28 countries. Its quantum stage, emulated, matches the exact values, but RDPO already needs about as few samples as the quantum algorithm needs circuit calls, so <b>no quantum advantage is claimed</b> for this bond.</>}>
+    <Chapter o={o} q="Does it run on today’s hardware, and what would a quantum computer add?"
+      a={<p>The solver runs as a QCentroid Platform job in seconds, for the bond and for pools of up to {big?.n ?? 28} countries. Its quantum stage, emulated on a CPU, matches the exact values, but RDPO already needs about as few samples as the quantum algorithm needs circuit calls, so <b>no quantum advantage is claimed</b> for this bond.{m3.gpu_run ? '' : ' There is no GPU run yet.'}</p>}
+      facts={[
+        { big: <>{rd.covered}<span className="dim"> of {rd.intervals}</span></>, label: 'RDPO 95% ranges that held the exact value on the Platform', tone: 'good' },
+        ...(big ? [{ big: <>{(bigJob ? bigJob.total_s : big.wall_s).toFixed(1)}<span className="dim"> s</span></>, label: <>for the {big.n}-country pool{bigJob ? ' on the Platform' : ', local run'}, against a 120 s limit</> }] : []),
+        { big: <>{q.ideal_covered}<span className="dim"> of {q.cases}</span></>, label: 'emulated quantum answers that covered the exact value, without noise' },
+      ]}>
       <div className="panel">
         <div className="ph"><div>
-          <h2>Re-run on the QCentroid Platform</h2>
+          <h3 className="pt">Re-run on the QCentroid Platform</h3>
           <p className="sub">Job {pl.job}, solver {pl.solver_version}, base case on {pl.seeds} fresh seeds (1/4 vCPU; Python {pl.runtime.python}, numpy {pl.runtime.numpy}, scipy {pl.runtime.scipy}). One run of all three methods took {pl.seconds_one_run.toFixed(1)} s. Details on the <a className="lnk" href="/dashboard/#plat-h">Dashboard</a>.</p>
         </div></div>
         <section className="keyfig plat-k" aria-label="95% ranges that held the exact value">
@@ -491,14 +538,14 @@ function M3Band({ m3 }: { m3: M3 }) {
               <div key={m.id} className={m.id === 'rdpo' ? 'win' : undefined}>
                 <span>{m.label}</span>
                 <b>{c.covered} of {c.intervals}</b>
-                <small>ranges held the exact value · worst error {(c.max_abs_rel_error * 100).toFixed(c.max_abs_rel_error < 1 ? 1 : 0)}%</small>
+                <small>ranges held the exact value, worst error {(c.max_abs_rel_error * 100).toFixed(c.max_abs_rel_error < 1 ? 1 : 0)}%</small>
               </div>
             )
           })}
         </section>
       </div>
       <div className="panel">
-        <h2>Regional pools on the Platform&rsquo;s budget</h2>
+        <h3 className="pt">Regional pools on the Platform&rsquo;s budget</h3>
         <p className="sub">From solver 0.3.0 the Platform build carries the jointtail library. Each pool answers seven questions in one job; an exact solve that would need more than 150 MB of working memory is sampled instead, with a 95% range. Times are the Platform jobs; peak memory is from a local run with the Platform&rsquo;s library versions, which gave the same answers.</p>
         <div className="tbl p2-reg" role="table" aria-label="Regional pools run by the solver">
           <div className="tr th" role="row"><span role="columnheader">Pool</span><span role="columnheader">Exact answers</span><span role="columnheader">Time on the Platform</span><span role="columnheader">Peak memory</span></div>
@@ -507,7 +554,7 @@ function M3Band({ m3 }: { m3: M3 }) {
               <span role="cell"><b>{r.pool === 'carec10' ? 'CAREC' : r.pool === 'asia-pacific28' ? 'Asia–Pacific' : r.pool}</b><small>{r.n} countries</small></span>
               <span role="cell" data-l="Exact answers"><b>{r.exact} of {r.questions}</b><small>{r.questions - r.exact > 0 ? `${r.questions - r.exact} sampled with a 95% range` : 'no sampling needed'}</small></span>
               {(() => { const j = jobOf(r.pool); return j
-                ? <span role="cell" data-l="Time on the Platform"><b>{j.total_s.toFixed(1)} s</b><small>job {j.job}, limit 120 s · {j.matching === j.fields ? 'same answers as the local run' : `${j.matching} of ${j.fields} answers as local`}</small></span>
+                ? <span role="cell" data-l="Time on the Platform"><b>{j.total_s.toFixed(1)} s</b><small>job {j.job}, limit 120 s; {j.matching === j.fields ? 'same answers as the local run' : `${j.matching} of ${j.fields} answers as local`}</small></span>
                 : <span role="cell" data-l="Time (local)"><b>{r.wall_s.toFixed(1)} s</b><small>local run, limit 120 s</small></span> })()}
               <span role="cell" data-l="Peak memory"><b>{r.peak_rss_mb.toFixed(0)} MB</b><small>limit 512 MB</small></span>
             </div>
@@ -515,7 +562,7 @@ function M3Band({ m3 }: { m3: M3 }) {
         </div>
       </div>
       <div className="panel">
-        <h2>Guarded quantum stage, emulated</h2>
+        <h3 className="pt">Guarded quantum stage, emulated</h3>
         <p className="sub">Every job also runs the quantum estimation stage of the method on a CPU emulation (no quantum hardware): the bond&rsquo;s three-year law loaded in a tilted form, amplitude estimation to ±{(q.eps_rel * 100).toFixed(0)}%, and a guard that returns RDPO&rsquo;s answer when the quantum range disagrees. Without noise it covered the exact value in {q.ideal_covered} of {q.cases} cases (worst error {p2(q.ideal_max_rel_error)}).</p>
         <div className="tbl p2-q" role="table" aria-label="Classical samples per quantum circuit call at the same accuracy">
           <div className="tr th" role="row"><span role="columnheader">Target</span><span role="columnheader">Plain Monte Carlo samples per call</span><span role="columnheader">RDPO samples per call</span><span role="columnheader">Loading gain from tilting</span></div>
@@ -551,21 +598,21 @@ function M3Band({ m3 }: { m3: M3 }) {
         <p className="p2-note">{m3.gpu_run ? 'A GPU run is recorded in the benchmark files.' : 'No GPU was available to the team in this phase: the jax backend has been run on CPU only, so its GPU path is untested.'}</p>
         <Sources list={[pl.provenance, m3.regional.provenance, q.provenance, ...(v3 ? v3.jobs.map((j) => j.provenance) : []), ...(q.ft_source ? [q.ft_source] : [])]} />
       </div>
-    </Band>
+    </Chapter>
   )
 }
 
 /* ---------------------------------------------------------------- M4 */
-function M4Band({ m4 }: { m4: M4 }) {
+function M4Band({ m4, o }: { m4: M4; o: Objective }) {
   const { q1, q2, q3 } = m4
   const ex = q2.exceedance.map((r) => r.value), pl = q2.pooled_80m.map((r) => r.value)
   const c99 = q1.capital['0.99']
   return (
-    <Band id="m4" q="Can a risk team get ADB’s decisions out of it?"
-      a={<>Three questions, answered end to end in {m4.runtime_s.toFixed(0)} s by one command, <code>{m4.command}</code>; {m4.all_exact ? 'every number is exact' : 'some numbers are sampled'}.</>}>
+    <Chapter o={o} q="Can a risk team get ADB’s decisions out of it?"
+      a={<><p>One command answers three questions a risk team at ADB would ask, end to end in {m4.runtime_s.toFixed(0)} s; {m4.all_exact ? 'every number is exact' : 'some numbers are sampled'}.</p><pre className="ch-cmd"><code>{m4.command}</code></pre></>}>
       <div className="p2-q4">
         <article className="panel">
-          <span className="jt-eyebrow exact">Pooling · CAREC, {q1.countries.length} countries</span>
+          <span className="qk exact">Pooling, CAREC, {q1.countries.length} countries</span>
           <h2>{q1.question}</h2>
           <ul className="p2-lim">
             {q1.limits.map((x) => (
@@ -579,7 +626,7 @@ function M4Band({ m4 }: { m4: M4 }) {
           <p className="p2-note">Share of expected claims a shared limit pays, against {usd(q1.separate_total)} of separate covers. For 99% reliability the pool needs {usd(c99.dependent)}; {usd(c99.independent)} if the countries were independent.</p>
         </article>
         <article className="panel">
-          <span className="jt-eyebrow joint">Pricing · Kyrgyz–Tajik bond</span>
+          <span className="qk joint">Pricing, Kyrgyz–Tajik bond</span>
           <h2>{q2.question}</h2>
           <dl className="p2-dl">
             <div><dt>Pr(loss &gt; US$80m) over plausible dependence</dt><dd>{range(Math.min(...ex), Math.max(...ex), p2)}</dd></div>
@@ -590,7 +637,7 @@ function M4Band({ m4 }: { m4: M4 }) {
           <p className="p2-note">Spreads use the issued notes&rsquo; risk margin, {q2.risk_margin_multiple.toFixed(2)}× expected loss.</p>
         </article>
         <article className="panel">
-          <span className="jt-eyebrow">Contingency · {q3.countries.length}-country event table</span>
+          <span className="qk">Contingency, {q3.countries.length}-country event table</span>
           <h2>{q3.question}</h2>
           <dl className="p2-dl">
             <div><dt>At least two countries draw in the same term</dt><dd>{prob(q3.prob_two_or_more)}</dd></div>
@@ -601,8 +648,8 @@ function M4Band({ m4 }: { m4: M4 }) {
           <p className="p2-note">A country draws when its loss reaches {usd(q3.trigger)}. Earthquakes make {p1(q3.earthquake_share)} of the tail. The event table is an illustrative public-data set, not a vendor model.</p>
         </article>
       </div>
-      <div className="panel"><Sources list={m4.provenance} /></div>
-    </Band>
+      <Sources list={m4.provenance} />
+    </Chapter>
   )
 }
 
@@ -623,28 +670,25 @@ export default function Phase2() {
   if (err) return <><SiteNav theme="light" current="phase2" /><div className="shell state">The data file could not be loaded. Reload the page.</div></>
   if (!d) return <><SiteNav theme="light" current="phase2" /><div className="shell state" aria-busy="true">Loading Phase 2 results</div></>
   const items = objectives(d)
+  const met = items.filter((k) => k.status === 'met').length, partly = items.filter((k) => k.status === 'partly').length
   return (
     <>
       <SiteNav theme="light" current="phase2" />
       <SectionBar items={items} after={ov} />
-      <main className="page p2" id="top">
-        <div className="shell">
-          <header className="topbar">
-            <div className="tb-l">
-              <h1>Phase 2 <em className="jt-serif">progress</em></h1>
-              <span className="note">Deep Development, against the organisers&rsquo; four objectives. Every number is read from the results files in the repository.</span>
-            </div>
-            <div className="tb-r">
-              {d.asof.date && <span className="asof">Data as of <b>{d.asof.date}</b>{d.asof.commit && <> · <code>{d.asof.commit}</code></>}</span>}
-              <a className="pillbtn" href={REPORT}>Written report</a>
-            </div>
-          </header>
-          <div ref={ov}><Overview items={items} /></div>
-          <M1Band m1={d.m1} />
-          <M2Band m2={d.m2} />
-          <M3Band m3={d.m3} />
-          <M4Band m4={d.m4} />
-        </div>
+      <main className="p2" id="top">
+        <header className="p2-head">
+          <h1>Phase 2 <em className="jt-serif">progress</em></h1>
+          <p className="p2-lede">{met} of {items.length} objectives met{partly ? `, ${partly} partly met` : ''}. Deep Development, measured against the four objectives the organisers set; every figure on this page is read from the results files in the repository.</p>
+          <div className="p2-meta">
+            {d.asof.date && <span>Results as of {fmtDate(d.asof.date)}{d.asof.commit && <>, commit <code>{d.asof.commit}</code></>}</span>}
+            <a className="p2-btn" href={REPORT}>Read the written report</a>
+          </div>
+        </header>
+        <div ref={ov}><Overview items={items} /></div>
+        <M1Band m1={d.m1} o={items[0]} />
+        <M2Band m2={d.m2} o={items[1]} />
+        <M3Band m3={d.m3} o={items[2]} />
+        <M4Band m4={d.m4} o={items[3]} />
       </main>
     </>
   )
