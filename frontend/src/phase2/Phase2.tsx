@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { SiteNav } from '../shared/SiteNav'
 import { Segmented } from '../shared/Controls'
 import { prob, sci, usd } from '../dashboard/fmt'
 import type { M1, M1Cell, M2, M3, M4, Phase2Data, Prov, Target, TrainingChange, VBrief, VSuite } from './types'
+import { objectives, STATUS_LABEL, type Objective, type Status } from './objectives'
 
 const REPORT = 'https://github.com/CL0908/adb-quantum-challenge/blob/main/docs/phase2/REPORT.md'
 const TARGETS: Target[] = ['expected_loss', 'joint_attachment', 'exceedance', 'stop_loss', 'joint_exhaustion']
@@ -33,19 +34,19 @@ function pow10(x: number) {
   return `${Math.abs(m - 1) < 1e-6 ? '' : `${m.toFixed(1)}×`}10${sup}`
 }
 
-type Status = 'met' | 'partly' | 'pending'
-const STATUS: Record<Status, { label: string; cls: string }> = {
-  met: { label: 'Milestone met', cls: 'pill teal' }, partly: { label: 'Partly met', cls: 'pill sand' }, pending: { label: 'In progress', cls: 'pill flat' },
-}
+const PILL: Record<Status, string> = { met: 'pill teal', partly: 'pill sand', pending: 'pill flat' }
 
+/** The results files behind a panel. Up to three are listed inline; a longer list folds away behind its count. */
 function Sources({ list }: { list: Prov[] }) {
+  const items = list.map((p, i) => (
+    <span key={p.file}>{i > 0 && ', '}<a className="lnk" href={p.url}>{p.file}</a>{p.date ? ` (${p.date}, ${p.commit})` : ''}</span>
+  ))
+  if (list.length <= 3) return <p className="p2-src">Source{list.length > 1 ? 's' : ''}: {items}</p>
   return (
-    <p className="p2-src">
-      Source{list.length > 1 ? 's' : ''}:{' '}
-      {list.map((p, i) => (
-        <span key={p.file}>{i > 0 && ', '}<a className="lnk" href={p.url}>{p.file}</a>{p.date ? ` (${p.date}, ${p.commit})` : ''}</span>
-      ))}
-    </p>
+    <details className="p2-src">
+      <summary>Sources: {list.length} results files</summary>
+      <p>{items}</p>
+    </details>
   )
 }
 
@@ -62,38 +63,66 @@ function Band({ id, q, a, children }: { id: string; q: string; a: ReactNode; chi
 }
 
 /* ---------------------------------------------------------------- overview */
-function Overview({ d }: { d: Phase2Data }) {
-  const c = d.m1.criterion
-  const pe = d.m2.prob_exceed_80m
-  const narrower = pe.primary.ci95[1] - pe.primary.ci95[0] < pe.model_free[1] - pe.model_free[0]
-  const rd = d.m3.platform.pooled.rdpo
-  const dense = d.m1.suites.dense?.summary?.rdpo_cold?.vs_twist
-  const denseOk = dense ? dense.within_2x === dense.cells : null
-  const cards: { id: string; n: string; obj: string; status: Status; big: ReactNode; sub: ReactNode }[] = [
-    { id: 'm1', n: '1', obj: 'Benchmark against classical methods', status: c.cold < c.required ? 'pending' : denseOk ? 'met' : 'partly',
-      big: <>{c.cold}<span className="dim"> of {c.cells}</span></>,
-      sub: <>cells where RDPO, trained inside the budget, beats the best of the brief&rsquo;s four methods at equal CPU time (milestone {c.required}){dense ? (denseOk ? '; within 2× of twisting on every dense cell' : `; on dense graphs twisting stays ahead (${dense.within_2x} of ${dense.cells} cells within 2×)`) : '; dense suite still running'}</> },
-    { id: 'm2', n: '2', obj: 'Extreme events across borders', status: narrower ? 'met' : 'pending',
-      big: range(pe.primary.ci95[0], pe.primary.ci95[1], p1),
-      sub: <>Pr(pool loss &gt; US$80m) once trigger data constrain the dependence, against {range(pe.model_free[0], pe.model_free[1], p1)} over all couplings</> },
-    { id: 'm3', n: '3', obj: 'Feasibility on current hardware', status: d.m3.gpu_run ? 'met' : 'partly',
-      big: <>{rd.covered}<span className="dim"> of {rd.intervals}</span></>,
-      sub: <>RDPO ranges that held the exact value on the QCentroid Platform; solver {d.m3.platform_v030 ? `${d.m3.platform_v030.solver_version} reproduced there, quantum stage emulated` : 'quantum stage emulated'}{d.m3.gpu_run ? '' : '; no GPU run yet'}</> },
-    { id: 'm4', n: '4', obj: 'Connect to real decisions', status: 'met',
-      big: <>3<span className="dim"> questions</span></>,
-      sub: <>answered end to end by one command in {d.m4.runtime_s.toFixed(0)} s, {d.m4.all_exact ? 'every answer exact' : 'partly sampled'}</> },
-  ]
+function Overview({ items }: { items: Objective[] }) {
   return (
     <section className="p2-ov" aria-label="The four objectives">
-      {cards.map((k) => (
+      {items.map((k) => (
         <a key={k.id} className="p2-card" href={`#${k.id}`}>
           <span className="p2-obj"><i aria-hidden="true">{k.n}</i>{k.obj}</span>
           <b className="big">{k.big}</b>
           <small>{k.sub}</small>
-          <span className={STATUS[k.status].cls}>{STATUS[k.status].label}</span>
+          <span className={PILL[k.status]}>{STATUS_LABEL[k.status]}</span>
         </a>
       ))}
     </section>
+  )
+}
+
+/** A bar that pins under the site navigation once the overview cards have scrolled away, so any objective is one tap
+ *  away on a long page. The current section is marked as the reader scrolls. */
+function SectionBar({ items, after }: { items: Objective[]; after: RefObject<HTMLElement | null> }) {
+  const [show, setShow] = useState(false)
+  const [cur, setCur] = useState<string | null>(null)
+  const row = useRef<HTMLDivElement>(null)
+  // on a narrow screen the bar scrolls sideways: keep the current objective in view without moving the page
+  useEffect(() => {
+    const r = row.current, a = r?.querySelector<HTMLElement>('a[aria-current]')
+    if (!r || !a || r.scrollWidth <= r.clientWidth) return
+    r.scrollTo({ left: a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2 })
+  }, [cur])
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const ov = after.current
+      setShow(!!ov && ov.getBoundingClientRect().bottom < 80)
+      let at: string | null = null
+      for (const k of items) {
+        const el = document.getElementById(k.id)
+        if (el && el.getBoundingClientRect().top < 180) at = k.id
+      }
+      // the last section can be too short to reach the line: at the foot of the page it is the current one
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) at = items[items.length - 1].id
+      setCur(at)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf) }
+  }, [items, after])
+  return (
+    <nav className={`p2-bar ${show ? 'on' : ''}`} aria-label="Objectives on this page" aria-hidden={!show} inert={!show}>
+      <div className="p2-bar-in" ref={row}>
+        {items.map((k) => (
+          <a key={k.id} href={`#${k.id}`} aria-current={cur === k.id ? 'location' : undefined}>
+            <i className={`st ${k.status}`} title={STATUS_LABEL[k.status]} aria-hidden="true" />
+            <span className="n">{k.n}</span><span className="lb">{k.short}</span>
+            <span className="jt-sr">, {STATUS_LABEL[k.status].toLowerCase()}</span>
+          </a>
+        ))}
+      </div>
+    </nav>
   )
 }
 
@@ -581,14 +610,23 @@ function M4Band({ m4 }: { m4: M4 }) {
 export default function Phase2() {
   const [d, setD] = useState<Phase2Data | null>(null)
   const [err, setErr] = useState(false)
+  const ov = useRef<HTMLDivElement>(null)
+  // links from other pages land on a section (/phase2/#m3), which exists only once the data has arrived
+  useEffect(() => {
+    if (!d || !location.hash) return
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'auto' }))
+  }, [d])
   useEffect(() => {
     fetch('/data/phase2.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error('phase2.json')))).then(setD).catch(() => setErr(true))
   }, [])
   if (err) return <><SiteNav theme="light" current="phase2" /><div className="shell state">The data file could not be loaded. Reload the page.</div></>
   if (!d) return <><SiteNav theme="light" current="phase2" /><div className="shell state" aria-busy="true">Loading Phase 2 results</div></>
+  const items = objectives(d)
   return (
     <>
       <SiteNav theme="light" current="phase2" />
+      <SectionBar items={items} after={ov} />
       <main className="page p2" id="top">
         <div className="shell">
           <header className="topbar">
@@ -601,7 +639,7 @@ export default function Phase2() {
               <a className="pillbtn" href={REPORT}>Written report</a>
             </div>
           </header>
-          <Overview d={d} />
+          <div ref={ov}><Overview items={items} /></div>
           <M1Band m1={d.m1} />
           <M2Band m2={d.m2} />
           <M3Band m3={d.m3} />

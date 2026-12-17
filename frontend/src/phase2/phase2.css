@@ -219,3 +219,31 @@ body { background: var(--bg); }
   .p2-wins .dots i { width: 11px; height: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .p2-card { transition: none; } }
+
+/* ---- section bar: pins under the site navigation once the overview cards scroll away ---- */
+html { scroll-padding-top: 128px; }
+.p2-bar { position: fixed; z-index: 55; top: 72px; left: 50%; transform: translate(-50%, -8px); opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; max-width: calc(100vw - 2 * var(--gut)); }
+.p2-bar.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.p2-bar-in { display: flex; gap: 2px; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pill); background: color-mix(in srgb, var(--panel) 96%, transparent); border: 1px solid var(--glass-edge); box-shadow: var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.p2-bar-in::-webkit-scrollbar { display: none; }
+.p2-bar a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: var(--r-pill); font: 450 13px var(--sans); color: var(--ink2); text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.p2-bar a:hover { background: var(--hair); color: var(--ink); }
+.p2-bar a[aria-current='location'] { background: var(--accent-soft); color: var(--teal); font-weight: 550; }
+.p2-bar .n { font-weight: 600; font-variant-numeric: tabular-nums; }
+.p2-bar .st { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--c-neutral); }
+.p2-bar .st.met { background: var(--c1); }
+.p2-bar .st.partly { background: var(--hi); }
+@media (max-width: 1060px) { .p2-bar { top: 68px; } }
+@media (max-width: 560px) {
+  .p2-bar { left: var(--gut); right: var(--gut); transform: translateY(-8px); max-width: none; }
+  .p2-bar.on { transform: none; }
+  /* four labels do not fit a phone: the other objectives shrink to their number (the name stays for screen readers) */
+  .p2-bar a { padding: 8px 12px; gap: 6px; min-width: 40px; justify-content: center; }
+  .p2-bar a:not([aria-current]) .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .p2-bar-in { justify-content: space-between; }
+}
+
+/* ---- long source lists fold behind their count ---- */
+details.p2-src summary { cursor: pointer; width: fit-content; color: var(--mute); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+details.p2-src summary:hover { color: var(--text); }
+details.p2-src[open] summary { margin-bottom: 6px; }

@@ -353,3 +353,26 @@ h1 { display: flex; flex-direction: column; align-items: center; gap: 0.02em; fo
 @keyframes chdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes chflow { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .chain .cn, .chain .ce, .chain .io, .chain .ce.sol path, .chain .io path { animation: none; } .chain .flow { display: none; } }
+
+/* ---------- section notes and Phase 2 so far ---------- */
+.sec-note { max-width: 46em; font-size: var(--t-b); line-height: 1.55; color: var(--ink2); text-wrap: pretty; }
+.sec-note a { color: var(--teal); text-underline-offset: 3px; }
+.p2n { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; }
+.p2n > li { min-width: 0; }
+.p2n-it, .p2n-it > a { height: 100%; }
+.p2n-it > a { display: flex; flex-direction: column; gap: 10px; padding: 20px 0 4px; border-top: 1px solid var(--hair2); color: inherit; text-decoration: none; }
+.p2n-it > a:hover { border-top-color: var(--ink); }
+.p2n-it > a:hover .p2n-obj { color: var(--ink); }
+.p2n-obj { display: flex; gap: 10px; align-items: baseline; font: 550 var(--t-s)/1.35 var(--sans); color: var(--ink2); }
+.p2n-obj .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+.p2n-big { font: 300 clamp(36px, 3.4vw, 48px)/1.05 var(--sans); letter-spacing: -0.045em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); white-space: nowrap; }
+.p2n-big .dim { font-size: 0.42em; letter-spacing: -0.01em; color: var(--muted); margin-left: 6px; }
+.p2n-sub { flex: 1; font-size: var(--t-s); line-height: 1.5; color: var(--ink2); }
+.p2n-st { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; font: 550 var(--t-xs)/1.3 var(--sans); color: var(--ink2); }
+.p2n-st i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-neutral); }
+.p2n-st.met { color: var(--teal); } .p2n-st.met i { background: var(--c1); }
+.p2n-st.partly { color: color-mix(in srgb, var(--hi) 88%, #000); } .p2n-st.partly i { background: var(--hi); }
+.p2n .bskel { display: block; height: 210px; }
+.p2n-cta { margin-top: clamp(32px, 4vw, 48px); }
+@media (max-width: 1060px) { .p2n { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
+@media (max-width: 560px) { .p2n { grid-template-columns: minmax(0, 1fr); gap: 24px; } }

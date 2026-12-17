@@ -515,6 +515,11 @@ export default function Hero3D({ map, still, onReady, onFail, onYear, pins, pinE
         }
         if (!still && !reduce) raf = requestAnimationFrame(loop)
         cb.current.onReady?.()
+        // the pins mount only after onReady; with no render loop (reduced motion) nothing else would place them
+        if (still || reduce) {
+          const settle = (n: number) => { raf = requestAnimationFrame(() => { placePins(); if (n > 0) settle(n - 1) }) }
+          settle(3)
+        }
       } catch (e) {
         console.error('hero terrain failed', e)
         if (!dead) cb.current.onFail?.()

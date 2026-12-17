@@ -8,6 +8,8 @@ import Reveal, { useInView } from './Reveal'
 import { Bar, Checks, Heat, Ring, Sources, TimeLine } from './Visuals'
 import { HERO_ASPECT, PROBLEM_ASPECT } from './Hero3D.config'
 import { SiteNav } from '../shared/SiteNav'
+import { objectives, STATUS_LABEL } from '../phase2/objectives'
+import type { Phase2Data } from '../phase2/types'
 import '../shared/theme.css'
 import './home.css'
 import './visuals.css'
@@ -185,10 +187,11 @@ function Problem() {
 
 function How() {
   const s = useStory()
+  const p2 = usePhase2()
   const steps = [
     { n: '01', t: 'Source model', d: 'Five causes of loss per year, from public earthquake, flood and rain records, feed one two-country bond.' },
     { n: '02', t: <>Exact <Term name="tensor network">Adds up every combination of events exactly, by joining small tables one country at a time instead of listing every outcome.</Term></>, d: <>Exact joint answers for pools of up to {s ? s.scaling.ring[s.scaling.ring.length - 1][0] : 28} countries, <V k="TN_RING28_S" /> on one core.</> },
-    { n: '03', t: <>Learned sampler (<Term name="RDPO">A sampler trained to send more paths into the rare joint loss, so fewer paths reach the same accuracy.</Term>)</>, d: <>A sampler trained on the rare event; it beats the best of four standard methods in <V k="EQT_A_PATH_ALL" /> test cases at equal paths, and in <V k="EQ0_TIME" /> of <V k="EQ0_N" /> at equal CPU time.</> },
+    { n: '03', t: <>Learned sampler (<Term name="RDPO">A sampler trained to send more paths into the rare joint loss, so fewer paths reach the same accuracy.</Term>)</>, d: <>A sampler trained on the rare event. In the Phase 2 benchmark, trained inside the same CPU budget, it beats the best of four standard methods in {p2 ? <>{p2.m1.criterion.cold} of {p2.m1.criterion.cells}</> : <span className="skel" aria-hidden="true" />} cells.</> },
     { n: '04', t: 'Quantum stage', d: 'Priced, not assumed: the hardware speed-up a quantum solver needs before it pays off.' },
   ]
   return (
@@ -213,9 +216,9 @@ function How() {
                 </>
               ) : <div className="bskel" />}
             </Card>
-            <Card title="Learned sampler" sub="Accuracy against the best of four standard methods, same number of paths" className="c3">
+            <Card title="Learned sampler" sub="Accuracy against the best of four standard methods, same number of paths, Phase 1 submission" className="c3">
               <p className="kpi"><b><V k="EQT_A_PATH_ALL" /></b><span>test cases won (5 scenarios &times; 5 questions)</span></p>
-              <p className="kfoot">At equal CPU time: <b><V k="EQ0_TIME" /> of <V k="EQ0_N" /></b>. Largest gain on &ldquo;both bonds exhausted&rdquo;: <b><V k="E1_EXH_RANGE_SHORT" /></b>. <a href="#results">All 25 cases</a></p>
+              <p className="kfoot">At equal CPU time: <b><V k="EQ0_TIME" /> of <V k="EQ0_N" /></b> in Phase 1, <b>{p2 ? <>{p2.m1.criterion.cold} of {p2.m1.criterion.cells}</> : <span className="skel" aria-hidden="true" />}</b> in Phase 2. Largest gain on &ldquo;both bonds exhausted&rdquo;: <b><V k="E1_EXH_RANGE_SHORT" /></b>. <a href="#results">All 25 cases</a></p>
             </Card>
           </div>
           <div className="steps-col">
@@ -261,6 +264,7 @@ function Results() {
       <div className="wrap wide">
         <Reveal className="sec-head">
           <h2 className="h2"><span className="sans">What the evidence</span> <em>actually shows</em></h2>
+          <p className="sec-note">Results from the Phase 1 submission. Phase 2 reran the benchmark on a new harness with an updated RDPO; the current figures are under <a href="#phase2">Phase 2 so far</a>.</p>
         </Reveal>
         <div className="res">
           <Card title="Per-query wins" sub="Accuracy gain at equal paths, by question and scenario." className="r1">
@@ -280,6 +284,41 @@ function Results() {
             <PoolLimit />
           </Card>
         </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- phase 2 ---------- */
+
+const usePhase2 = () => useJSON<Phase2Data>('phase2.json')
+
+/** Where Phase 2 stands on the organisers' four objectives: the same figures and status as the Phase 2 page. */
+function Phase2Now() {
+  const d = usePhase2()
+  const items = d ? objectives(d) : null
+  return (
+    <section className="sec light tight" id="phase2" aria-labelledby="phase2-h">
+      <div className="wrap wide">
+        <Reveal className="sec-head p2n-head">
+          <h2 className="h2" id="phase2-h"><span className="sans">Phase 2</span> <em>so far</em></h2>
+          <p className="sec-note">The organisers&rsquo; four objectives for Deep Development{d?.asof.date ? <>, with results as of {new Date(`${d.asof.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</> : null}. Each one opens its section on the Phase 2 page.</p>
+        </Reveal>
+        <ol className="p2n">
+          {items ? items.map((k, i) => (
+            <li key={k.id}>
+              <Reveal delay={i * 70} className="p2n-it">
+                <a href={`/phase2/#${k.id}`}>
+                  <span className="p2n-obj"><span className="n">{k.n}</span>{k.obj}</span>
+                  <b className="p2n-big">{k.big}</b>
+                  <span className="p2n-sub">{k.sub}</span>
+                  <span className={`p2n-st ${k.status}`}><i aria-hidden="true" />{STATUS_LABEL[k.status]}</span>
+                </a>
+              </Reveal>
+            </li>
+          )) : [0, 1, 2, 3].map((i) => <li key={i} className="p2n-it"><span className="bskel" /></li>)}
+        </ol>
+        <a className="btn dark p2n-cta" href="/phase2/">Open Phase 2 progress <Arrow /></a>
       </div>
     </section>
   )
@@ -385,14 +424,15 @@ function Footer() {
           <nav aria-label="Footer">
             <a href={SOLUTION}>Solution</a>
             <a href={DASHBOARD}>Dashboard</a>
+            <a href="/phase2/">Phase 2</a>
             <a href={PDFS.proposal}>Proposal</a>
             <a href={PDFS.annex}>Technical annex</a>
             <a href={PDFS.deck}>Presentation</a>
             <a href={REPO}>GitHub</a>
           </nav>
         </div>
-        <p>Tan Chun Loong · Xu Zi Yu · ADB Quantum Innovation Challenge, Phase 1. Independent entry; not affiliated with or endorsed by the organisations whose public data we use.</p>
-        <p><b>AI use:</b> developed with Claude Code (Anthropic) as an AI pair-programmer and writing assistant, following the authors&rsquo; research plan. All numbers on this page are produced by the repository&rsquo;s scripts (<code>src/viz/export_web_data.py</code>, <code>src/viz/web_precompute.py</code>).</p>
+        <p>Tan Chun Loong · Xu Zi Yu · ADB Quantum Innovation Challenge, Phase 2 (Deep Development). Independent entry; not affiliated with or endorsed by the organisations whose public data we use.</p>
+        <p><b>AI use:</b> developed with Claude Code (Anthropic) as an AI pair-programmer and writing assistant, following the authors&rsquo; research plan. All numbers on this page are produced by the repository&rsquo;s scripts (<code>src/viz/export_web_data.py</code>, <code>src/viz/web_precompute.py</code>, <code>src/viz/export_phase2_data.py</code>).</p>
         <p><b>Data:</b> earthquakes, USGS catalogue; loss records, NOAA; rainfall, GHCN-Daily stations; boundaries, public GeoJSON. <b>Terrain:</b>{' '}
           {dem ? <>{dem.source}. {dem.licence}. Surface imagery: NASA Blue Marble Next Generation (NASA Earth Observatory), public domain. Rock texture: Poly Haven, CC0.</> : 'elevation data unavailable; the page shows a still image instead.'}</p>
       </div>
@@ -435,6 +475,7 @@ export default function Home() {
         <Problem />
         <How />
         <Results />
+        <Phase2Now />
         <Team />
         <Documents />
       </main>
