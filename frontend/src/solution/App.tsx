@@ -141,7 +141,7 @@ export default function App() {
 
       <SiteNav theme="light" current="solution" />
       <header className="top" data-inset="t">
-        <h1>Kyrgyz Republic <i>{'·'}</i> <em>Tajikistan</em></h1>
+        <h1><span className="nm">Kyrgyz Republic</span> <i>{'·'}</i> <em className="nm">Tajikistan</em></h1>
         <p>How the Disaster Relief Bonds are priced exactly, from sources to tail</p>
         {!guide && <button type="button" className="jt-btn ghost gd-open" onClick={() => { setGStep(0); setGuide(true) }}>How to use this page</button>}
       </header>

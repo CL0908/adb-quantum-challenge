@@ -96,8 +96,8 @@ export default function Run({ sol, scenario, setScenario, onRan }: { sol: Soluti
           <table className="rt">
             <tbody>
               {r.exact !== null && <tr><th><i style={{ background: C.ink }} />Exact</th><td>{fmt(r.exact, r.money)}</td><td className="d">{seconds(exactMs)}</td></tr>}
-              <tr><th><i style={{ background: C.grey }} />Plain Monte Carlo</th><td>{fmt(r.mc.estimate, r.money)}</td><td className="d">{fmt(r.mc.ci[0], r.money)} to {fmt(r.mc.ci[1], r.money)}</td></tr>
-              <tr className="hl"><th><i style={{ background: C.teal }} />RDPO</th><td>{fmt(r.estimate, r.money)}</td><td className="d">{fmt(r.ci[0], r.money)} to {fmt(r.ci[1], r.money)}</td></tr>
+              <tr><th><i style={{ background: C.grey }} />Plain Monte Carlo</th><td>{fmt(r.mc.estimate, r.money)}</td><td className="d"><span className="nw">{fmt(r.mc.ci[0], r.money)} to</span> <span className="nw">{fmt(r.mc.ci[1], r.money)}</span></td></tr>
+              <tr className="hl"><th><i style={{ background: C.teal }} />RDPO</th><td>{fmt(r.estimate, r.money)}</td><td className="d"><span className="nw">{fmt(r.ci[0], r.money)} to</span> <span className="nw">{fmt(r.ci[1], r.money)}</span></td></tr>
             </tbody>
           </table>
           <IntervalPlot r={r} />
