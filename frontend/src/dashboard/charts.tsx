@@ -128,7 +128,11 @@ export function LineChart({
             <g key={k.label} transform={`translate(${X(k.x)},${Y(k.y, k.axis)})`}>
               <circle r={8} fill={k.color} opacity={0.2} />
               <circle r={4.5} fill="var(--panel)" stroke={k.color} strokeWidth={2} />
-              {k.text && <text y={-13} textAnchor="middle" className="jt-tick mark">{k.text}</text>}
+              {k.text && (() => {
+                // keep the label inside the plot: near the axis it goes below and to the right, near the end labels it reads leftwards
+                const px = X(k.x), nearL = px - m.l < 70, nearR = W - m.r - px < 90
+                return <text x={nearL ? 10 : nearR ? 6 : 0} y={nearL ? 20 : -13} textAnchor={nearL ? 'start' : nearR ? 'end' : 'middle'} className="jt-tick mark">{k.text}</text>
+              })()}
             </g>
           ))}
           <rect x={m.l} y={m.t} width={iw} height={ih} fill="transparent" onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHx(null)} />

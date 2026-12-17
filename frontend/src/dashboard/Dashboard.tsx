@@ -162,7 +162,7 @@ export default function Dashboard() {
             </div>
             <div className="tb-r">
               <span className="asof" title={`Latest committed result file used here: ${d.asof.file}`}>
-                Data as of <b>{fmtDate(d.asof.date)}</b> · commit <code>{d.asof.commit}</code>
+                Data as of <b>{fmtDate(d.asof.date)}</b>, commit <code>{d.asof.commit}</code>
               </span>
               <span className="pillbtn">{pool.n_countries} countries</span>
             </div>
@@ -288,9 +288,9 @@ export default function Dashboard() {
                       <b>{r.file.replace('results/', '')}</b>
                       <span className="use">{r.use}</span>
                       <span className="meta">
-                        {r.script.replace('src/', '')} · commit <code>{r.commit}</code> · {fmtDate(r.date)}
-                        {r.seed !== undefined && <> · seed {r.seed}</>}
-                        {r.reps !== undefined && <> · {r.reps} reps</>}
+                        {r.script.replace('src/', '')}, commit <code>{r.commit}</code>, {fmtDate(r.date)}
+                        {r.seed !== undefined && <>, seed {r.seed}</>}
+                        {r.reps !== undefined && <>, {r.reps} reps</>}
                       </span>
                       <code className="cmd">{moduleCmd(r.script)}</code>
                     </li>
@@ -382,7 +382,7 @@ function TrendKG({ g, mode, show: which }: { g: Grid; mode: RainMode; show: Show
           {mode === 'both' && <span>solid: rain {pct(g.rain_axis[rBrief], 0)} shared; dashed: rain {pct(g.rain_axis[rData], 0)}</span>}
         </div>
       )}
-      <p className="src">Horizontal axis: share of earthquakes that hit both countries. {which === 'both' ? 'Rain is the share of extreme rain that hits both' : 'Lines end with the share of extreme rain that hits both'}{show('data') ? <>; the public-records point uses {pct(g.data.rain, 2)} rain</> : null}. Exact: every point is a full calculation on the two-country grid, no sampling. Hover for values.</p>
+      <p className="src">Horizontal axis: share of earthquakes that hit both countries. {which === 'both' ? 'Rain is the share of extreme rain that hits both' : 'Lines end with the share of extreme rain that hits both'}{show('data') ? <>; the public-records point uses {pct(g.data.rain, 2)} rain</> : null}. Exact: every point is a full calculation on the two-country grid, no sampling. Hover or tap for values.</p>
     </>
   )
 }
@@ -654,7 +654,7 @@ function PlatformCheck({ p }: { p: Platform }) {
             <div key={m.id} className={m.id === 'rdpo' ? 'win' : undefined}>
               <span>{m.label}</span>
               <b>{q.covered} of {q.intervals}</b>
-              <small>ranges held the exact value · worst error {errText(q.max_abs_rel_error)}</small>
+              <small>ranges held the exact value, worst error {errText(q.max_abs_rel_error)}</small>
             </div>
           )
         })}
